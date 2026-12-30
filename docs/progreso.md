@@ -1,5 +1,11 @@
 # Progreso
 
+## 30/12/2026: pedido del cliente, en análisis
+
+- Contraste del pedido con lo aprobado, los datos del sitio anterior y la propuesta visual en `docs/32-pedido-cliente-2026-12-30.md`.
+- Bloqueo: el pedido quita la compra en línea de Design, aprobada en `docs/31`. Requiere decisión antes de modificar los documentos y la propuesta visual.
+- Origen de las URLs duplicadas identificado con los datos de `data/legacy`. No se modificó el sitio publicado.
+
 ## 30/12/2026: propuesta visual, tercera versión (F04-01), pendiente de aprobación
 
 - La segunda versión fue rechazada. Cambios pedidos, en el mismo lienzo privado: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5. Reemplaza la dirección visual de las entradas siguientes.
