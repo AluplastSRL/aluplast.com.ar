@@ -2,6 +2,8 @@
 
 Fecha: 30/12/2026. Alcance: `CLAUDE.md`, `README.md`, `docs/01` a `docs/31`, `docs/wireframes.pdf` y `prompts/00` a `prompts/03`. Prevalece `docs/31` en caso de conflicto.
 
+Nota: después de la auditoría, `AGENTS.md` reemplazó a `CLAUDE.md` y `prompts/` quedó fuera del repositorio. Las menciones a `CLAUDE` como fuente se refieren al archivo original.
+
 ## 1. Resumen
 
 1. El repositorio remoto `AluplastSRL/aluplast.com.ar` es **público** y está vacío. La documentación exige un repositorio privado. No conviene hacer el primer push hasta cambiarlo.
@@ -102,7 +104,7 @@ R = respondida en el registro vigente. P = respondida en parte. A = abierta. No 
 |---|---|---|---|
 | 1 | VPS | P | Vultr 4 vCPU/8 GB en el registro. Faltan disco, SO confirmado y convivencia (C02) |
 | 2 | Despliegue | R | Coolify con Docker desde Git |
-| 3 | Stack | R | Definido en CLAUDE.md |
+| 3 | Stack | R | Definido en AGENTS.md |
 | 4 | Imágenes y PDF | P | Cloudinary para multimedia y R2 privado para comprobantes. Falta el destino de los PDF públicos |
 | 5 | Servicios contratados | P | Cloudflare y correo observados. Falta un inventario confirmado |
 | 6 | Titularidad del repo | P | Existe en la organización AluplastSRL. Falta confirmar titularidad y visibilidad (C01) |
@@ -161,7 +163,7 @@ R = respondida en el registro vigente. P = respondida en parte. A = abierta. No 
 | 59 | Documentación | R | Markdown separado en el repositorio |
 | 60 | Tareas ejecutables | R | `docs/25` |
 | 61 | Cobertura | R | Selectiva, flujos críticos |
-| 62 | Convenciones | R | `docs/27` y CLAUDE.md |
+| 62 | Convenciones | R | `docs/27` y AGENTS.md |
 
 ## 7. Riesgos
 

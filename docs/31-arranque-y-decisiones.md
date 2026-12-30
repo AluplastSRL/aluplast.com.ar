@@ -2,7 +2,7 @@
 
 ## Aprobado
 - VPS Vultr dedicado 4 vCPU/8 GB; Coolify instalado; Docker desde Git. Local, staging aislado y producción vieja intacta hasta aprobación. Retirar staging tras aceptación.
-- Stack indicado en CLAUDE.md; español único; código inglés. Roles admin (todo), user (contenido), comercial (solicitudes); alta por admin, borrador/publicado/archivado, preview, auditoría, publicación directa, sin 2FA ni biblioteca multimedia central visible.
+- Stack indicado en AGENTS.md; español único; código inglés. Roles admin (todo), user (contenido), comercial (solicitudes); alta por admin, borrador/publicado/archivado, preview, auditoría, publicación directa, sin 2FA ni biblioteca multimedia central visible.
 - Catálogo institucional sin precios; Design con precios, líneas NET/SOFT, renders entregados por combinación, videos; colores globales con disponibilidad por producto. Combinaciones inválidas no comprables pero consultables. Carrito múltiple, datos personales/empresa, copia al cliente, aviso por email y panel, marcar atendido, CSV/PDF, WhatsApp por sucursal y mensajes prearmados.
 - Design: transferencia o Mercado Pago con monto calculado por servidor; retorno al flujo y envío de comprobante; validación de pago y entrega manuales. El usuario modifica el contrato por ampliación de alcance. No confundir recepción con pago acreditado.
 - Cloudinary para imágenes/renders/videos optimizados al entregar; R2 para comprobantes y backups; Brevo; Sentry. Cuentas del cliente. No consumo de proveedores en CI.

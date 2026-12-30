@@ -37,10 +37,7 @@ Borrador inicial consolidado. Los requisitos explícitos del usuario prevalecen;
 
 ## Suplemento de arranque v0.6
 - [Registro vigente y gates](31-arranque-y-decisiones.md)
-- [Prompt maestro](../prompts/00-maestro.md)
-- [Extracción](../prompts/01-extraccion.md)
-- [Bootstrap](../prompts/02-bootstrap.md)
-- [Reporte](../prompts/03-reporte.md)
+- [Guía del repositorio](../AGENTS.md)
 
 ## Resultados de la fase inicial
 - [Auditoría de arranque](auditoria-arranque.md)

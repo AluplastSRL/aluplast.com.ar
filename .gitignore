@@ -17,3 +17,5 @@ test-results/
 .playwright-mcp/
 # Raw HTML and checkpoints of the legacy extraction (heavy, reproducible)
 .legacy-cache/
+# Local prompts, not part of the project
+prompts/
