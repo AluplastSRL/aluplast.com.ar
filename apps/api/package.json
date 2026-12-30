@@ -1,0 +1,27 @@
+{
+  "name": "api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "DATABASE_URL=${DATABASE_URL:-postgres://aluplast:aluplast@127.0.0.1:5440/aluplast} node --watch src/server.ts",
+    "build": "vite build",
+    "start": "node dist/server.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.2.0",
+    "@repo/config": "workspace:*",
+    "@repo/db": "workspace:*",
+    "@repo/logger": "workspace:*",
+    "hono": "5.0.7"
+  },
+  "devDependencies": {
+    "@repo/testing": "workspace:*",
+    "@types/node": "22.20.8",
+    "typescript": "6.0.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

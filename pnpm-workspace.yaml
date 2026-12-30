@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+  - scripts/*
+  - e2e
+minimumReleaseAgeExclude:
+  - node-html-parser@9.1.0
+  - tsx@4.23.18
+  - '@astrojs/runtime@0.1.7'
+  - astro@7.5.5
+  - hono@5.0.7
+# Lifecycle scripts approved explicitly. esbuild verifies its platform binary on install.
+allowBuilds:
+  esbuild: true
