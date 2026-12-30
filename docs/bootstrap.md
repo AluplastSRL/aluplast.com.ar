@@ -1,0 +1,155 @@
+# Arranque técnico (F00-04, F01-01, F01-02)
+
+Fecha: 30/12/2026. Todo lo que hay es provisorio: no existe esquema de negocio, permisos, diseño aprobado ni despliegue.
+
+## Inicio rápido
+
+Requisitos: Node 22.23.4 o posterior (línea 22), pnpm 11.29.1 (fijado en `packageManager`) y Docker con Compose.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm db:start
+pnpm dev
+```
+
+| App | URL | Qué es |
+|---|---|---|
+| web | http://localhost:4321 | Sitio institucional (Astro SSR + React) |
+| design | http://localhost:4322 | Catálogo Design (Astro SSR + React) |
+| admin | http://localhost:4323 | Panel (TanStack Start) |
+| api | http://localhost:4324/health y /ready | API (Hono) |
+
+`/health` indica que el proceso vive. `/ready` devuelve 503 si PostgreSQL no responde. PostgreSQL escucha solo en `127.0.0.1:5440`; las credenciales del Compose son de desarrollo local.
+
+### Problemas conocidos
+
+- **Versión de pnpm.** Se fijó la línea 11, la misma que usa Hospeda. Con pnpm 12, un pnpm 10 global que cambia de versión automáticamente deja el ejecutable sin instalar y Turbo falla con `Exec format error`.
+- **`pnpm dev` y agentes de IA.** Astro 7 puede dejar el servidor de desarrollo en segundo plano si detecta un agente. Se detiene con `pnpm exec astro dev stop` dentro de `apps/web` y `apps/design`.
+- **Pruebas e2e.** La primera vez hay que descargar el navegador: `pnpm --filter @repo/e2e exec playwright install --only-shell chromium`.
+
+## Comandos
+
+| Comando | Función |
+|---|---|
+| `pnpm dev` | Levanta las cuatro apps en modo desarrollo |
+| `pnpm build` | Compila las cuatro apps |
+| `pnpm lint` / `pnpm format` | Biome: verificar / formatear |
+| `pnpm typecheck` | TypeScript estricto y `astro check` |
+| `pnpm test` | Pruebas unitarias con red externa bloqueada |
+| `pnpm test:integration` | Pruebas contra PostgreSQL (requiere `pnpm db:start`) |
+| `pnpm test:e2e` | Compila y comprueba el arranque de las cuatro apps (requiere la base) |
+| `pnpm db:start` / `pnpm db:stop` | PostgreSQL local |
+| `pnpm guards` | Aislamiento del SDK de Cloudinary y URLs de proveedores en el código |
+| `pnpm guard:build` | URLs de proveedores en la salida compilada (falla si no hay salida) |
+
+## Dependencias entre paquetes
+
+```mermaid
+graph TD
+    web[apps/web] --> config[packages/config]
+    web --> media[packages/media]
+    design[apps/design] --> config
+    design --> media
+    api[apps/api] --> config
+    api --> db[packages/db]
+    api --> logger[packages/logger]
+    db --> pg[(PostgreSQL)]
+    admin[apps/admin]
+    e2e[e2e] -.-> testing[packages/testing]
+    api -.-> testing
+    config -.-> testing
+    db -.-> testing
+    logger -.-> testing
+    media -.-> testing
+    guards[scripts/guards] -.-> testing
+```
+
+Las líneas punteadas son dependencias solo de pruebas. `admin` todavía no consume paquetes internos. `scripts/legacy-catalog` solo usa `packages/testing` en sus pruebas.
+
+## Variables de entorno por app
+
+**Pendiente:** los archivos de ejemplo por app no se crearon porque la política local de seguridad bloquea el acceso a archivos de entorno. Este inventario tiene los nombres y valores locales que deberían llevar.
+
+| App | Variable | Valor local | Obligatoria |
+|---|---|---|---|
+| web | `HOST` / `PORT` | `127.0.0.1` / `4321` | No (solo al servir la compilación) |
+| web | `MEDIA_MODE` | `local` | No (predeterminado `local`) |
+| web | `CLOUDINARY_CLOUD_NAME` | sin valor | Solo con `MEDIA_MODE=cloudinary` |
+| design | `HOST` / `PORT` | `127.0.0.1` / `4322` | No |
+| design | `MEDIA_MODE`, `CLOUDINARY_CLOUD_NAME` | igual que web | igual que web |
+| admin | `HOST` / `PORT` | `127.0.0.1` / `4323` | No |
+| api | `HOST` / `PORT` | `127.0.0.1` / `4324` | No |
+| api | `DATABASE_URL` | `postgres://aluplast:aluplast@127.0.0.1:5440/aluplast` | Sí (`pnpm dev` usa este valor si falta) |
+| api | `LOG_LEVEL` | `info` | No |
+
+En las imágenes Docker, `HOST` es `0.0.0.0`. No hay secretos de compilación. Sentry no está instalado, por lo que no puede inicializarse.
+
+## Aislamiento de proveedores
+
+- `packages/testing` rechaza en las pruebas toda conexión TCP a un host no local. Las pruebas e2e aplican el mismo bloqueo a los servidores y, en el navegador, abortan pedidos externos.
+- `packages/media` es el único punto de entrada de imágenes. En modo `local` devuelve un marcador de posición. El SDK de Cloudinary no está instalado.
+- `scripts/guards` tiene pruebas que demuestran que cada guard falla con un caso malo y pasa con uno bueno.
+- Límite: el bloqueo de red cubre Node en pruebas. No cubre la compilación.
+
+## Imágenes Docker
+
+Cada app tiene un `Dockerfile` multietapa, con usuario `node` y healthcheck. El contexto es la raíz del repositorio:
+
+```sh
+docker build -f apps/api/Dockerfile -t aluplast-api .
+```
+
+## Versiones
+
+Node 22.23.5 en imágenes y CI, pnpm 11.29.1, Turbo 2.11.18, Biome 2.6.12, Astro 7.5.5, TanStack Start 1.170.3, Vite 8.4.6, Hono 5.0.7, Drizzle 0.45.4, Vitest 5.1.2, Playwright 1.66.1, PostgreSQL 17.
+
+- TypeScript queda en 6.0.3: `@astrojs/check` no admite TypeScript 7.
+- Se agregó `srvx` 1.0.11 para servir la compilación de admin, según la guía de despliegue de TanStack Start.
+- Hono 5 ya no incluye el adaptador de Node; se usa `@hono/node-server`.
+- `pnpm-workspace.yaml` aprueba de forma explícita solo el script de instalación de `esbuild`. pnpm agregó excepciones de antigüedad mínima para versiones recientes (`minimumReleaseAgeExclude`); conviene revisarlas.
+
+## Convenciones de Hospeda
+
+Referencia: `qazuor/hospeda`, commit `f7c1f112c079`.
+
+| Archivo en Hospeda | Adoptado | Rechazado o cambiado |
+|---|---|---|
+| `packages/biome-config/biome.json` | 4 espacios, ancho 100, comillas simples, sin comas finales, `noExplicitAny`, variables e imports sin uso como error | Reglas `nursery`, excepciones puntuales de sus componentes; JSON con 2 espacios; se agregó `noDefaultExport` |
+| `turbo.json` | Tareas con dependencias explícitas, `dev` persistente sin caché | Listas de variables, shards y tareas propias de su dominio |
+| `package.json` | Scripts raíz sobre Turbo, pnpm fijado, guards como comandos | `syncpack`, cobertura, CLI propia, app móvil |
+| `scripts/check-cloudinary-isolation.sh` | Solo `packages/media` puede importar el SDK | Reescrito en TypeScript, con un solo camino de búsqueda y pruebas |
+| `scripts/check-bare-cloudinary-img.sh` | Evitar URLs de Cloudinary fuera del adaptador | Generalizado a URLs literales de todos los proveedores |
+| `scripts/check-local-media-placeholders.sh` | Marcadores locales y cero pedidos a Cloudinary en CI | No se portan sus invariantes: dependen del código de Hospeda |
+| `apps/api/Dockerfile` | Multietapa, Node 22 Alpine, usuario `node` | Simplificado: la API se empaqueta en un solo archivo |
+
+No se adopta el objetivo de 90 % de cobertura.
+
+## Diferido
+
+| Elemento | Motivo |
+|---|---|
+| `packages/schemas` | No hay contratos de API (G3) |
+| `packages/email` | No hay envíos todavía |
+| `packages/storage` | No hay comprobantes ni backups todavía |
+| `packages/ui`, `packages/design-tokens` | No hay diseño aprobado |
+| Better Auth | Necesita tablas y modelo de permisos; sin consumidor sería código muerto. Versión prevista: 1.7.32 |
+| `drizzle-kit` y migraciones | No hay esquema de negocio. Versión prevista: 0.31.11 |
+| React Hook Form | No hay formularios |
+| SDK de Cloudinary y Sentry | Sin consumidor |
+| e2e en CI | Requiere descargar el navegador en cada ejecución; decidir antes de staging |
+
+## Propuesta de Coolify (NO aplicada)
+
+No se creó ni modificó nada en ningún servidor. Requiere autorización y resolver D01 (repositorio privado) y D02 (convivencia con la producción actual).
+
+| Recurso | Configuración propuesta |
+|---|---|
+| Base de datos | PostgreSQL 17 administrado por Coolify, sin puerto público, volumen propio |
+| api | Build por Dockerfile `apps/api/Dockerfile`, contexto raíz, puerto 4324, healthcheck `/health` |
+| web | `apps/web/Dockerfile`, puerto 4321, healthcheck `/` |
+| design | `apps/design/Dockerfile`, puerto 4322, healthcheck `/` |
+| admin | `apps/admin/Dockerfile`, puerto 4323, healthcheck `/`, acceso restringido mientras no haya autenticación |
+| Entorno | Staging aislado; variables cargadas en Coolify como secretos de ejecución |
+| Despliegue | Staging automático desde Git; producción solo con aprobación explícita |
+
+La disponibilidad (`/ready`) conviene monitorearla aparte: usarla como healthcheck reiniciaría la API ante una caída de la base. Falta decidir los dominios y evaluar si compilar en el mismo VPS alcanza en recursos.
