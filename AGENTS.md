@@ -64,6 +64,7 @@ Las variables locales son opcionales: copiar el `.env.example` de la app como `.
 ## Pruebas
 - Integración y recorridos críticos. No hay porcentaje de cobertura exigido.
 - Todo bug se corrige con una prueba de regresión.
+- Sin `.only` ni `.skip` en el código commiteado. Lint los rechaza.
 - Estructura Arrange, Act, Assert. Fixtures locales y dobles de los proveedores.
 
 ## Reglas que no se negocian
@@ -79,6 +80,10 @@ Requieren aprobación previa: el esquema definitivo, los permisos, el diseño fi
 
 ## Git
 - Conventional Commits, atómicos y sin líneas de atribución a herramientas o asistentes.
+- Una instalación limpia activa los hooks de `.githooks`. En una copia ya instalada, ejecutar una vez `pnpm run prepare`. Controlan lint y credenciales al commitear, y el formato del mensaje. No saltearlos con `--no-verify`.
+- Trabajar en una rama por tarea, con PR hacia `main`.
+- Antes de commitear un cambio de código no trivial, revisión independiente del diff.
+- Un PR sin checks no está en verde: significa que el CI no corrió. No mergear en ese estado sin autorización.
 - Agregar archivos de forma explícita, sin `git add .` ni `git add -A`.
 - Push y merge solo con autorización. No hacer push mientras el repositorio remoto sea público.
 

@@ -39,7 +39,7 @@ pnpm dev
 | `pnpm test:integration` | Pruebas contra PostgreSQL (requiere `pnpm db:start`) |
 | `pnpm test:e2e` | Compila y comprueba el arranque de las cuatro apps (requiere la base) |
 | `pnpm db:start` / `pnpm db:stop` | PostgreSQL local |
-| `pnpm guards` | Aislamiento del SDK de Cloudinary y URLs de proveedores en el código |
+| `pnpm guards` | Aislamiento del SDK de Cloudinary, URLs de proveedores, booleanos mal convertidos y credenciales en el código |
 | `pnpm guard:build` | URLs de proveedores en la salida compilada (falla si no hay salida) |
 
 ## Dependencias entre paquetes
@@ -124,6 +124,9 @@ Referencia: `qazuor/hospeda`, commit `f7c1f112c079`.
 | `scripts/check-cloudinary-isolation.sh` | Solo `packages/media` puede importar el SDK | Reescrito en TypeScript, con un solo camino de búsqueda y pruebas |
 | `scripts/check-bare-cloudinary-img.sh` | Evitar URLs de Cloudinary fuera del adaptador | Generalizado a URLs literales de todos los proveedores |
 | `scripts/check-local-media-placeholders.sh` | Marcadores locales y cero pedidos a Cloudinary en CI | No se portan sus invariantes: dependen del código de Hospeda |
+| `.husky/`, `commitlint.config.js` | Controles al commitear: lint, credenciales y formato del mensaje | Sin husky, commitlint ni lint-staged: `.githooks` y dos funciones con pruebas. Se agregó el rechazo de atribuciones a herramientas |
+| `scripts/check-no-disabled-tests.ts` | Prohibir pruebas desactivadas | Regla nativa de Biome (`noSkippedTests`) |
+| `scripts/check-no-coerce-boolean.ts` | Prohibir `z.coerce.boolean()` | Una expresión en `scripts/guards` |
 | `apps/api/Dockerfile` | Multietapa, Node 22 Alpine, usuario `node` | Simplificado: la API se empaqueta en un solo archivo |
 
 No se adopta el objetivo de 90 % de cobertura.
@@ -140,6 +143,11 @@ No se adopta el objetivo de 90 % de cobertura.
 | `drizzle-kit` y migraciones | No hay esquema de negocio. Versión prevista: 0.31.11 |
 | React Hook Form | No hay formularios |
 | SDK de Cloudinary y Sentry | Sin consumidor |
+| Guards de migraciones aditivas y orden (Hospeda) | Se incorporan con la primera migración (F02-01) |
+| Guards de permisos por ruta y contratos admin/API (Hospeda) | Se incorporan con el acceso y la API (F03) |
+| Límite de pagos detrás de un adaptador (Hospeda) | Se incorpora con los pagos (F10) |
+| Lighthouse y accesibilidad en CI (Hospeda) | Necesitan páginas reales (F07 y F12) |
+| CodeQL y actualización automática de dependencias | Evaluar cuando el CI funcione; CodeQL puede tener costo en un repositorio privado |
 | e2e en CI | Requiere descargar el navegador en cada ejecución; decidir antes de staging |
 
 ## Propuesta de Coolify (NO aplicada)

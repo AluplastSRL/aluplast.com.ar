@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 /** Guards available from the command line. */
-export const GUARD_NAMES = ['sdk', 'urls', 'build'] as const;
+export const GUARD_NAMES = ['sdk', 'urls', 'booleans', 'build'] as const;
 
 export type GuardName = (typeof GUARD_NAMES)[number];
 
@@ -21,6 +21,9 @@ const SDK_IMPORT =
  */
 const PROVIDER_URL =
     /res\.cloudinary\.com\/[\w-]+\/|api\.cloudinary\.com|\.r2\.cloudflarestorage\.com|api\.brevo\.com|api\.mercadopago\.com|ingest(?:\.[a-z]{2})?\.sentry\.io|api\.dsnempresas\.com\.ar/;
+
+/** `z.coerce.boolean()` turns the text "false" into true. Use `z.stringbool()` instead. */
+const COERCED_BOOLEAN = /\bcoerce\s*\.\s*boolean\s*\(/;
 
 const SOURCE_FILE = /\.(?:ts|tsx|js|mjs|cjs|jsx|astro|css|html|json)$/;
 const BUILD_FILE = /\.(?:js|mjs|cjs|css|html|json)$/;
@@ -90,6 +93,10 @@ export function runGuard({
     }
     if (name === 'urls') {
         return scan({ root, files: sourceFiles({ root }), pattern: PROVIDER_URL });
+    }
+
+    if (name === 'booleans') {
+        return scan({ root, files: sourceFiles({ root }), pattern: COERCED_BOOLEAN });
     }
 
     const files = APPS.flatMap((app) => {

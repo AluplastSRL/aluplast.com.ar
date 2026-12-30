@@ -61,6 +61,16 @@ describe('provider URLs in source', () => {
     });
 });
 
+describe('coerced booleans', () => {
+    it('fails on z.coerce.boolean and passes on z.stringbool', () => {
+        addFile({ path: 'apps/api/src/a.ts', content: 'z.stringbool();' });
+        expect(exitCode({ name: 'booleans' })).toBe(0);
+
+        addFile({ path: 'apps/api/src/b.ts', content: 'z.coerce.boolean();' });
+        expect(exitCode({ name: 'booleans' })).toBe(1);
+    });
+});
+
 describe('provider URLs in build output', () => {
     beforeEach(() => {
         for (const app of ['web', 'design', 'admin', 'api']) {
