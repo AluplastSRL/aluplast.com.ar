@@ -1,0 +1,11 @@
+# Relevamiento del sitio actual
+Inventario preliminar comunicado en la conversación, no verificado exhaustivamente en esta entrega: Aberturas (14), Barandas (6), Control solar (13), Fachadas vidriadas (5), Mamparas (19), Garaje (4), Puertas interiores (21), Vidrios (9), Muebles (pendiente). Design: líneas NET y SOFT; mesas ratonas y sillones simples/dobles identificados preliminarmente. No usar estas cifras como inventario definitivo.
+## Procedimiento obligatorio
+Recorrer navegación, sitemap y paginación; registrar cada URL, título, categoría, línea, descripción, atributos literales, fotos, documentos, variantes y precios publicados. Registrar fecha, fuente, duplicados y campos ausentes. Comparar combinaciones Design sin fusionar productos hasta validar equivalencia. Inventariar noticias, proyectos, asociados, sucursales y contactos. Confirmar discrepancias con cliente. Entregar CSV con una fila por ficha y tabla de redirecciones. No inventar datos ni descargar material ajeno al sitio sin autorización.
+
+## Revisión v0.2
+Inventario acumulado de conversaciones: 101 publicaciones informadas, 85 identificadas nominalmente (cifras preliminares, no auditoría completa). Mamparas 19, puertas interiores 21: listados recuperados muestran solo 12. Fuentes verificadas: https://aluplast.com.ar/catalogo-de-aluminio-y-pvc/mamparas y https://aluplast.com.ar/catalogo-de-aluminio-y-pvc/puertasplacainterior .
+- Línea 4000: https://aluplast.com.ar/catalogo-de-aluminio-y-pvc/linea-4000-box.html . Cuatro filas de modelos, solo primera con código inequívoco 4000-A; las restantes tienen títulos descriptivos inconsistentes. No inventar códigos. Rangos de ancho 1000–1600, 1600–2000, 1300–1800, 1400–2500 mm; alturas 1600/2000 mm. PDF 4000-Box.pdf.
+- Línea 6000: https://aluplast.com.ar/catalogo-de-aluminio-y-pvc/linea-6000open-bolt.html . Modelos 6000-C/D/E/G/H/I y 6100-B; altura 1900 mm, rangos de ancho respectivos 750–1000, 1000–1600, 1000–1300, 1000–1600, 1000–1600, 1000–1600, 1000–1600 mm. G/H tienen descripciones iguales: revisar. PDF 6000-OpenBolt.pdf.
+- Masonite Colonial: https://aluplast.com.ar/catalogo-de-aluminio-y-pvc/puertasplacacolonial.html . Tablas por sistema, marco y contacto; preservar correspondencia entre medidas interiores y exteriores.
+No se completó la paginación dinámica ni descarga de recursos. No considerar inventario cerrado.

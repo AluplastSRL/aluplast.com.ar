@@ -1,0 +1,2 @@
+# UX/UI
+Wireframes antes de diseño visual. Institucional: inicio, catálogo, categoría, ficha, carrito de presupuesto, Nosotros (incluye servicios), proyectos, noticias, asociados, sucursales, contacto. Design: inicio editorial, líneas, listado, ficha con configurador de renders, carrito, datos, pago, comprobante, confirmación. Definir navegación cruzada. Animaciones discretas, scroll y galerías dinámicas, sin bloquear interacción ni perjudicar rendimiento. Mobile-first, estados vacíos/error/carga, formularios accesibles. Validar rutas y separación de dominios con cliente.

@@ -1,0 +1,2 @@
+# SEO y migración
+Inventariar URLs y metadatos existentes, pedir Search Console/Analytics o configurar cuentas nuevas del cliente. Mapear redirecciones 301 individuales, conservar URLs útiles, canonical, sitemap, robots, Open Graph y datos estructurados verificables. No indexar staging; proteger con autenticación. Validar enlaces, imágenes, status HTTP y redirecciones antes del corte. Monitorear indexación y errores después. No inventar reseñas ni precios en datos estructurados.

@@ -1,0 +1,2 @@
+# Design system
+Crear identidad propia basada en material corporativo existente. Referencias: Leffler-Dietz para estética, HERO y fotografía/video; Alucraft para estilo, catálogo y presentación. No copiar diseños. Compartir tokens base y componentes; Design con dirección editorial propia. Definir paleta, tipografías, escala, espaciado, radios, sombras, grid, breakpoints, estados y movimiento tras revisar activos oficiales. WCAG 2.2 AA como objetivo propuesto; contraste, foco, teclado y reduced motion. No fijar colores o fuentes sin revisar marca.

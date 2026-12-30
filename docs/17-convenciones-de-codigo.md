@@ -1,0 +1,2 @@
+# Convenciones
+Código y naming en inglés; interfaz y documentación en español. TypeScript estricto, componentes funcionales compartidos, API REST, estructura por funcionalidades, schemas compartidos, imports explícitos y límites entre paquetes. Propuesta: archivos kebab-case, componentes PascalCase, funciones camelCase, Conventional Commits, ramas cortas y PR revisadas. Aplicar las convenciones verificadas en [27](27-convenciones-hospeda-verificadas.md); revisión parcial del repositorio. No copiar secretos ni lógica ajena.

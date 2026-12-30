@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.output/
+.astro/
+.turbo/
+.tanstack/
+.nitro/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+.remember/
+.playwright-mcp/
+# Raw HTML and checkpoints of the legacy extraction (heavy, reproducible)
+.legacy-cache/
