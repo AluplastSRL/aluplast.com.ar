@@ -1,5 +1,5 @@
 # Tokens y componentes — propuesta para validación
-No son colores oficiales. Validar logo y activos antes de aprobar. No copiar las referencias visuales.
+Tabla anterior a la propuesta visual: la paleta vigente en revisión está en `docs/progreso.md`. No son colores oficiales. Validar logo y activos antes de aprobar. No copiar las referencias visuales.
 
 | Token | Institucional | Design |
 |---|---|---|
@@ -18,7 +18,7 @@ Escala de espaciado: 4, 8, 12, 16, 24, 32, 48, 64, 96 px. Texto base 16 px; auxi
 ## Componentes
 - Button, Link, Input, Select, Checkbox, Radio, Dialog, Drawer, Tabs, Accordion, Tooltip, Toast: estados default, hover, focus-visible, disabled, loading, error; Radix cuando corresponda.
 - Header, Footer, Breadcrumb, SectionHeading, Hero, MediaGallery, VideoPlayer, ProductCard, FilterPanel, Pagination, EmptyState, ErrorState, Skeleton.
-- ProductConfigurator, Swatch, ModelSelector, MeasurementInput, SpecificationTable, Price, QuantityInput, CartSummary, CheckoutSteps, ReceiptUpload.
+- ProductConfigurator, Swatch, ModelSelector, MeasurementInput, SpecificationTable, Price, QuantityInput, RequestSummary, RequestSteps.
 - AdminTable, FormSection, StatusBadge, AuditTimeline, MediaField, DocumentField, ConfirmDialog.
 
 ## Reglas de aceptación

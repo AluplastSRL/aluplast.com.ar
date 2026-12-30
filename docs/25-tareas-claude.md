@@ -20,21 +20,20 @@ Cada tarea requiere PR, documentación actualizada, evidencia de pruebas y regis
 | F06-01 | Importación repetible | F00-03,F05-02 | Dry-run, reporte de errores, deduplicación y rollback |
 | F07-01 | Web institucional | F04-02,F03-02 | Inicio, listados, filtros, fichas, contacto, responsive |
 | F08-01 | Design y configurador | F04-02,F03-02 | Galería por variante, precio, combinaciones inválidas solo consulta |
-| F09-01 | Carrito y presupuestos | F07-01,F08-01 | Cantidades, snapshot, validación, referencia, confirmación |
+| F09-01 | Pedido de presupuesto | F07-01,F08-01 | Varios productos, medidas, cantidades, snapshot, precio de sillones calculado en servidor, referencia, confirmación |
 | F09-02 | Comercial y Brevo | F09-01,F03-01 | Aviso y copia, reintentos, atención, CSV/PDF con permisos |
-| F10-01 | Pedido y pagos | F09-01 | Total servidor, transferencia, MP sandbox, idempotencia, retorno seguro |
-| F10-02 | Comprobante privado | F10-01 | R2 privado, autorización, límites, confirmación y aviso comercial |
 | F11-01 | Contenido y sucursales | F05-01,F07-01 | Noticias, proyectos, asociados, datos y CTA editables según permisos |
 | F11-02 | Google/Meta | F11-01 | Permisos verificados, caché, fallback manual, sin scraping no autorizado |
-| F12-01 | SEO y rendimiento | F06-01,F07-01,F08-01 | Mapa redirects, canonical, sitemap, metadata, pruebas accesibilidad |
-| F13-01 | QA y restauración | F09-02,F10-02,F11-02,F12-01 | Happy/error paths, prueba restore, aprobación staging |
+| F12-01 | SEO y rendimiento | F06-01,F07-01,F08-01,F12-02 | Mapa redirects, canonical, sitemap, metadata, URLs sin .html y con barra final, pruebas accesibilidad |
+| F12-02 | URLs duplicadas en Search Console | — | Indexación, clics y canónica de cada duplicada; URL definitiva y 301 propuestos. Bloqueada: falta acceso |
+| F13-01 | QA y restauración | F09-02,F11-02,F12-01 | Happy/error paths, prueba restore, aprobación staging |
 | F14-01 | Corte producción | F13-01 | Backup, aprobación explícita, smoke, correo intacto, rollback ensayado |
 
 ## Detalle de ejecución
 - F00: no inferir dimensiones, precios o disponibilidad. Registrar fuentes y revisión humana; mantener URLs originales.
 - F01: variables de entorno validadas, imágenes Docker reproducibles, secretos fuera del repo. Staging y prod separados.
 - F02–F05: probar constraints, permisos y transiciones; no generar combinaciones cartesianas. El backend decide qué se publica.
-- F09–F10: probar manipulación de precio, reintentos, comprobante inválido, acceso a pedido ajeno y retorno de pago sin validación. No afirmar pago confirmado por redirect.
+- F09: probar manipulación de precio, reintentos sin duplicar y acceso a pedido ajeno. F10 (pagos y comprobantes) se retiró del alcance el 30/12/2026.
 - F12–F14: comparar URLs viejas/nuevas, preservar MX/SPF/DKIM/DMARC, verificar recepción y envío corporativo antes/después, documentar restauración y responsables.
 
 ## Definición de terminado

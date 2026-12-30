@@ -5,10 +5,14 @@ No son diseños gráficos aprobados. Validar antes de implementar.
 ~~~text
 [Logo | Catálogo | Proyectos | Nosotros | Sucursales | Design | Presupuesto]
 [ HERO foto/video de obra | titular | CTA catálogo | CTA presupuesto ]
-[ Categorías: grid de tarjetas visuales ]
-[ Proyectos destacados: imagen grande + contexto ]
-[ Capacidad industrial y servicios ]
-[ Asociados | Noticias | Sucursales ]
+[ Categorías destacadas + catálogo completo ]
+[ Aluplast Design ]
+[ Obras: imagen grande + ver más ]
+[ Reseñas de Google ]
+[ Noticias ]
+[ Fábrica por dentro: video + trayectoria ]
+[ Preguntas frecuentes ]
+[ Empresas ]
 [ Footer y contacto ]
 ~~~
 ## Ficha institucional
@@ -26,11 +30,11 @@ No son diseños gráficos aprobados. Validar antes de implementar.
 [ Beneficios | dimensiones | armado | videos ]
 [ Piezas relacionadas ]
 ~~~
-## Checkout
+## Pedido
 ~~~text
-[ Carrito > Datos > Pago > Comprobante > Confirmación ]
+[ Productos > Datos > Enviado ]
 [ Paso activo 8/12 ] [ Resumen persistente 4/12 ]
 ~~~
-En móvil: una columna, filtros en drawer, resumen plegable, CTA visible sin tapar contenido, galería antes del configurador. Mantener selecciones al volver; errores junto al campo y resumen accesible. Combinación no comprable: CTA consultar con selección preservada.
+En móvil: una columna, filtros en drawer, resumen plegable, CTA visible sin tapar contenido, galería antes del configurador. Mantener selecciones al volver; errores junto al campo y resumen accesible. Combinación no publicada: CTA consultar con selección preservada.
 ## Admin
 Sidebar por permisos; listado con filtros y acciones; editor por pestañas; barra de guardar/publicar; vista previa; confirmación de acciones destructivas. Comercial: tabla con referencia, fecha, tipo, atención y detalle; exportación según permisos.

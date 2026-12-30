@@ -1,5 +1,49 @@
 # Progreso
 
+## 30/12/2026: pedido del cliente y cuarta versión visual (F04-01), pendiente de aprobación
+
+- Pedido contrastado con lo aprobado, los datos del sitio anterior y la propuesta visual: `docs/32-pedido-cliente-2026-12-30.md`.
+- Decidido por el responsable del proyecto: pedido que funciona como carrito y no cobra, reglas de URL, revisión previa en Search Console y presencia reducida del azul marino. Registrado en `docs/31`; documentos relacionados y `AGENTS.md` actualizados. Se retiran las tareas F10-01 y F10-02 y se agrega F12-02.
+- Cuarta versión en el mismo lienzo privado: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5. Dieciocho pantallas; se suma «Mi pedido» institucional. Reemplaza las versiones anteriores.
+- Institucional: negro `#121315`, blanco y grises, rojo `#D4330F` en botones, azul `#0B4A7C` en selecciones y marino `#071F33` en pie y datos de trayectoria. Inicio con el orden pedido por el cliente.
+- Categorías del inicio: carrusel basado en el de destinos de Hospeda, con tarjeta central, vecinas desenfocadas, contador y vuelta continua. El mapa se reemplaza por la lista de las nueve categorías, sincronizada con las tarjetas. Probado con flechas, teclado, lista, clic en la vecina y deslizamiento táctil.
+- Design: tonos cálidos y verde. El verde del logo es provisorio: falta el original.
+- Sin material todavía, marcado entre corchetes: reseñas, videos de funcionamiento, fotos por línea, precios, pérgolas, barras, reposeras y tres teléfonos dudosos.
+- Verificado con un visor local: sin desbordes horizontales (320, 390, 768, 1100, 1440, 1920 y 2400 px en el inicio; 1440 en escritorio y 320, 390 y 768 en las versiones de celular), filtros, cotización, pedido completo, carruseles, pausa y movimiento reducido. No se hizo una auditoría de accesibilidad ni se midió el rendimiento.
+- Origen de las URLs duplicadas identificado con `data/legacy`. No se modificó el sitio publicado. Bloqueo: falta acceso a Search Console.
+
+## 30/12/2026: propuesta visual, tercera versión (F04-01), pendiente de aprobación
+
+- La segunda versión fue rechazada. Cambios pedidos, en el mismo lienzo privado: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5. Reemplaza la dirección visual de las entradas siguientes.
+- Azules más oscuros (`#0B4A7C` y `#071F33`), divisores curvos suaves de un solo trazo, portada al 100 % del alto de la ventana con fotos a todo el ancho, fondos fotográficos en varias secciones, parallax y microanimaciones.
+- El inicio institucional conserva exactamente las secciones del sitio anterior y su orden: portada, buscador, categorías destacadas, Aluplast Design, proyectos destacados, novedades, "se nota", asociados y pie. El mismo criterio se aplicó al inicio de Design; "Mesa ratona", repetida en el catálogo anterior, figura una sola vez. Se omitieron las etiquetas "OFERTA" sin precio.
+- Las portadas usan fotos en movimiento, no video: los videos de Aluplast solo se encontraron en YouTube. Faltan los archivos originales y fotos de mayor resolución (las actuales miden entre 620 y 1420 px de ancho).
+- Las animaciones se pueden pausar en la portada y se desactivan si el sistema pide movimiento reducido.
+- Verificado con un visor local: sin desbordes horizontales, filtros, selectores, compra, buscador, carruseles, pausa y movimiento reducido. En el lienzo se comprobó el inicio institucional en escritorio. No se hizo una auditoría de accesibilidad ni se midió el rendimiento.
+
+## 30/12/2026: propuesta visual, segunda versión (F04-01), pendiente de aprobación
+
+- Cambios pedidos tras revisar la primera versión, en el mismo lienzo privado: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5. Reemplaza la dirección visual descripta en la entrada siguiente.
+- Dieciséis pantallas, ocho en escritorio y ocho en celular. Institucional: inicio, catálogo y ficha. Design: inicio, colección, configurador, materiales y compra (carrito, datos, pago y confirmación).
+- Marca: logo del sitio anterior, azul y rojo en superficies grandes, y arcos azul y rojo como divisores entre secciones. Formas redondeadas en botones, imágenes y tarjetas.
+- El logo en color se reconstruyó con la versión blanca de 550 × 128 px y los colores de la versión de 111 × 38 px. Falta el original vectorial.
+- Ficha de producto: selector de línea y selector con las 16 terminaciones publicadas, que cambia el detalle del perfil y la casa de ejemplo. Qué colores admite cada línea no está publicado y figura a confirmar.
+- La compra es solo una propuesta visual: el checkout sigue sujeto a aprobación. Costos de envío, datos bancarios, precios y showrooms de retiro figuran a confirmar.
+- Verificado con un visor local: sin desbordes horizontales en 1440 px y, en las versiones de celular, en 320, 390 y 768 px. Se probaron filtros, selectores y el recorrido de compra por transferencia. No se hizo una auditoría de accesibilidad.
+
+## 30/12/2026: propuesta visual (F04-01), pendiente de aprobación
+
+- Doce pantallas navegables: inicio, listado y ficha de los dos sitios, en escritorio y celular. Lienzo privado: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5
+- Dirección institucional: blanco, azul `#0071BA` y rojo `#ED4122` tomados del logo actual, con su corte diagonal en la portada. Dirección Design: gris aluminio y grafito, sin color de acento. Una sola familia tipográfica, Archivo, en dos anchos.
+- Se aparta de los tokens candidatos de `docs/24` (colores y tipografías). Es una propuesta: nada de esto está aprobado ni pasó al código.
+- Textos, productos, obras y direcciones salen de `data/legacy`. Precio, disponibilidad, dirección de Villa Elisa y logos de asociados figuran como pendientes. El logo es provisorio.
+- El configurador ofrece las seis combinaciones NET publicadas. Las otras tres derivan a consulta y no muestran la imagen de otra combinación.
+- Verificado con un visor local: sin desbordes horizontales en 320, 390, 768 y 1440 px; filtros y configurador probados en los casos principales. No se hizo una auditoría de accesibilidad.
+- Las fotos de obras disponibles miden 1100 × 600 px. Hacen falta los originales para portadas a pantalla completa.
+- Los renders del sillón simple gris y negro microtexturado con tela Grey casi no se distinguen. A confirmar con el cliente.
+- Referencias: se revisó la portada de Alucraft. No se encontró el sitio de Leffler-Dietz, falta su dirección.
+- CI del PR 3: primera corrida real en GitHub, aprobada. El repositorio sigue público.
+
 ## 30/12/2026: controles del repositorio (F00-04)
 
 - Tomado de Hospeda y reescrito sin dependencias nuevas: hooks de Git (lint, credenciales y formato del mensaje), guard de `z.coerce.boolean()`, rechazo de pruebas desactivadas, `.nvmrc` y plantilla de PR. Lo descartado y lo diferido está en `docs/bootstrap.md`.
