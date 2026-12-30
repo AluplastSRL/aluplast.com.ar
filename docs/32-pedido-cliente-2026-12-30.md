@@ -1,18 +1,18 @@
 # Pedido del cliente, 30/12/2026
 
-Resumen y contraste del mensaje enviado por la persona responsable de la renovación en Aluplast. **En análisis:** no reemplaza a `docs/31` hasta que se aprueben los cambios. Los nombres de los contactos no se copian porque el repositorio es público.
+Resumen y contraste del mensaje enviado por la persona responsable de la renovación en Aluplast. Los cambios de alcance se aprobaron el mismo día y están en `docs/31`; lo visual sigue pendiente de aprobación. Los nombres de los contactos no se copian porque el repositorio es público.
 
 ## Cambios contra lo aprobado
 
 | ID | Pedido | Hoy | Tratamiento |
 |---|---|---|---|
-| P01 | Design sin compra directa ni carrito; la consulta deriva a WhatsApp | `docs/31` aprueba carrito, transferencia, Mercado Pago y comprobantes | **Requiere decisión.** Afecta 01, 03, 06, 08, 10, 12, 15, 19, 22, 23, 25 (F10-01, F10-02) y 28 |
+| P01 | Design sin compra directa ni carrito; la consulta deriva a WhatsApp | `docs/31` aprueba carrito, transferencia, Mercado Pago y comprobantes | **Decidido:** funciona como carrito, sin pago. El pedido llega al panel y por correo, y lo sigue un vendedor. WhatsApp queda como alternativa |
 | P02 | Solo los sillones muestran precio, que varía según el color | Design con precios en general | Precio por variante y visibilidad por producto. Falta la lista (D03) |
 | P03 | «Cotizar» en la ficha pide medidas y envía | Carrito de presupuesto con varios productos | Propuesta: cotizar desde la ficha y permitir sumar otros productos al mismo envío |
 | P04 | Destino del envío a definir: correo, planilla o CRM | Panel, aviso por correo y exportación CSV/PDF, ya aprobados | Propuesta: mantener lo aprobado, cubre los tres usos sin contratar un CRM |
 | P05 | Proyectos sin categorías: primeros N y «ver más» | Proyectos categorizados (03, 31) | Cambiar. Las tres páginas por tipo actuales necesitan redirección |
 | P06 | Servicios como sección propia | Servicios dentro de Nosotros (01, 31) | Cambiar. El pedido no menciona Nosotros |
-| P07 | Paleta blanco, negro y gris; rojo en botones; azul en logo y acentos | Propuesta visual v3 en azul marino | Rehacer la paleta |
+| P07 | Paleta blanco, negro y gris; rojo en botones; azul en logo y acentos | Propuesta visual v3 en azul marino | **Decidido:** paleta neutra, conservando un poco de azul marino |
 | P08 | Design más cálido, «Aluplast» en blanco y «Design» en verde | Propuesta visual v3 en grafito | Rehacer la paleta. Falta el logo con ese verde |
 | P09 | Preguntas frecuentes, reseñas de Google y franja de trayectoria | Reseñas previstas; el resto no | Sumar. Las preguntas y respuestas las aporta o valida el cliente |
 
@@ -49,7 +49,9 @@ Según `data/legacy/urls.jsonl`:
 - **Las 10 fichas de Muebles existen en los dos catálogos** con el mismo slug (D04).
 - **Títulos repetidos o equivocados:** `/puertas` se titula «línea elite».
 
-Solución: una URL por producto y por categoría, pertenencia a categorías sin generar rutas, filtros que no crean páginas indexables, canonical y redirección 301 de cada variante.
+**Decidido:** antes de eliminar o elegir una URL definitiva se revisa en Search Console cómo está indexada cada una. En el sitio nuevo ninguna URL lleva `.html`, todas llevan barra final y se hacen las 301 necesarias.
+
+Alcance de las 301: las 116 fichas publicadas terminan en `.html`, así que todas cambian de URL.
 
 ## Buscadores e IA
 
@@ -72,14 +74,17 @@ Solución: una URL por producto y por categoría, pertenencia a categorías sin 
 
 ## Preguntas para el cliente
 
+0. Acceso de lectura a Search Console.
+
 1. ¿Gualeguay y Gualeguaychú comparten número, y el de Zona Norte es correcto?
 2. ¿Los teléfonos fijos anteriores se mantienen junto a los nuevos?
 3. Direcciones de Villa Elisa y Zona Norte, y horarios de todos los puntos.
 4. «Puerta Rebatir» y «Modelos - Puertas Exterior» están publicadas y no figuran en la lista de puertas. ¿Siguen?
-5. ¿Siguen Cortavistas y Toldos, publicados y no mencionados?
-6. ¿Qué barandas son para balcón y cuáles para pileta?
-7. Foto de cada abertura en cada línea, video de funcionamiento, y colores disponibles por línea.
-8. Pérgolas, barras y reposeras: no hay contenido publicado. ¿Fotos, medidas y fecha?
-9. Lista de precios de sillones por color, moneda, impuestos y vigencia.
-10. Logo de Design con «Design» en verde, en vectorial, y videos originales de la fábrica por fuera y por dentro.
-11. Accesos a Google Business y a Facebook e Instagram para reseñas y publicaciones.
+5. Las puertas plegadizas publicadas indican «Línea Gamma 36mm // Línea Herrero 45mm». ¿Herrero es una cuarta línea?
+6. ¿Siguen Cortavistas y Toldos, publicados y no mencionados?
+7. ¿Qué barandas son para balcón y cuáles para pileta?
+8. Foto de cada abertura en cada línea, video de funcionamiento, y colores disponibles por línea.
+9. Pérgolas, barras y reposeras: no hay contenido publicado. ¿Fotos, medidas y fecha?
+10. Lista de precios de sillones por color, moneda, impuestos y vigencia.
+11. Logo de Design con «Design» en verde, en vectorial, y videos originales de la fábrica por fuera y por dentro.
+12. Accesos a Google Business y a Facebook e Instagram para reseñas y publicaciones.

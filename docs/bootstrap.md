@@ -137,7 +137,7 @@ No se adopta el objetivo de 90 % de cobertura.
 |---|---|
 | `packages/schemas` | No hay contratos de API (G3) |
 | `packages/email` | No hay envíos todavía |
-| `packages/storage` | No hay comprobantes ni backups todavía |
+| `packages/storage` | No hay backups todavía |
 | `packages/ui`, `packages/design-tokens` | No hay diseño aprobado |
 | Better Auth | Necesita tablas y modelo de permisos; sin consumidor sería código muerto. Versión prevista: 1.7.32 |
 | `drizzle-kit` y migraciones | No hay esquema de negocio. Versión prevista: 0.31.11 |

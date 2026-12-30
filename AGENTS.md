@@ -28,7 +28,7 @@ El resto de `docs/` (v0.5) es referencia preliminar. Una propuesta no es una apr
 | `scripts/legacy-catalog` | Extracción manual del sitio anterior | |
 | `e2e` | Pruebas Playwright | |
 
-Stack aprobado y todavía sin incorporar: Better Auth, React Hook Form, Radix, Cloudinary (multimedia pública), R2 (comprobantes y backups), Brevo (correo transaccional) y Sentry. Se despliega con Docker en Coolify.
+Stack aprobado y todavía sin incorporar: Better Auth, React Hook Form, Radix, Cloudinary (multimedia pública), R2 (backups), Brevo (correo transaccional) y Sentry. Se despliega con Docker en Coolify.
 
 ## Comandos
 Requiere Node 22 y Docker. La versión de pnpm está fijada en `package.json`.
@@ -69,14 +69,15 @@ Las variables locales son opcionales: copiar el `.env.example` de la app como `.
 
 ## Reglas que no se negocian
 - **Datos:** no inventar información comercial. Un valor desconocido es `null`. No fusionar productos ni cruzar variantes sin validación del cliente.
-- **Proveedores:** CI, builds y pruebas no llaman a Cloudinary, R2, Brevo, Mercado Pago, Sentry ni al sitio anterior, y no usan credenciales reales. La extracción es manual.
-- **Pagos:** el servidor calcula el importe. El retorno de Mercado Pago o un comprobante recibido no acreditan el pago.
-- **Privacidad:** no registrar datos personales, tokens ni comprobantes. Ningún secreto en archivos versionados.
+- **Proveedores:** CI, builds y pruebas no llaman a Cloudinary, R2, Brevo, Sentry ni al sitio anterior, y no usan credenciales reales. La extracción es manual.
+- **Pedidos:** no hay pago en línea. El pedido se guarda en el panel, avisa por correo y lo sigue un vendedor. El precio de referencia lo calcula el servidor.
+- **URLs:** sin `.html` y siempre con barra final. No eliminar ni redirigir una URL duplicada sin revisar antes Search Console.
+- **Privacidad:** no registrar datos personales ni tokens. Ningún secreto en archivos versionados.
 - **Correo:** no tocar MX, SPF, DKIM, DMARC ni los hosts de correo.
 - **Producción:** no modificar producción, DNS ni cuentas, ni contratar servicios, sin autorización explícita.
 
 ## Límites de la fase actual
-Requieren aprobación previa: el esquema definitivo, los permisos, el diseño final, el checkout y el staging. Detenerse en los gates G0 a G5 de `docs/31`. Si una contradicción afecta el alcance o los datos, registrarla y pedir una decisión.
+Requieren aprobación previa: el esquema definitivo, los permisos, el diseño final y el staging. Detenerse en los gates G0 a G5 de `docs/31`. Si una contradicción afecta el alcance o los datos, registrarla y pedir una decisión.
 
 ## Git
 - Conventional Commits, atómicos y sin líneas de atribución a herramientas o asistentes.

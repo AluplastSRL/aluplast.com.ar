@@ -1,10 +1,15 @@
 # Progreso
 
-## 30/12/2026: pedido del cliente, en análisis
+## 30/12/2026: pedido del cliente y cuarta versión visual (F04-01), pendiente de aprobación
 
-- Contraste del pedido con lo aprobado, los datos del sitio anterior y la propuesta visual en `docs/32-pedido-cliente-2026-12-30.md`.
-- Bloqueo: el pedido quita la compra en línea de Design, aprobada en `docs/31`. Requiere decisión antes de modificar los documentos y la propuesta visual.
-- Origen de las URLs duplicadas identificado con los datos de `data/legacy`. No se modificó el sitio publicado.
+- Pedido contrastado con lo aprobado, los datos del sitio anterior y la propuesta visual: `docs/32-pedido-cliente-2026-12-30.md`.
+- Decidido por el responsable del proyecto: pedido que funciona como carrito y no cobra, reglas de URL, revisión previa en Search Console y presencia reducida del azul marino. Registrado en `docs/31`; documentos relacionados y `AGENTS.md` actualizados. Se retiran las tareas F10-01 y F10-02 y se agrega F12-02.
+- Cuarta versión en el mismo lienzo privado: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5. Dieciocho pantallas; se suma «Mi pedido» institucional. Reemplaza las versiones anteriores.
+- Institucional: negro `#121315`, blanco y grises, rojo `#D4330F` en botones, azul `#0B4A7C` en selecciones y marino `#071F33` en pie y datos de trayectoria. Inicio con el orden pedido por el cliente.
+- Design: tonos cálidos y verde. El verde del logo es provisorio: falta el original.
+- Sin material todavía, marcado entre corchetes: reseñas, videos de funcionamiento, fotos por línea, precios, pérgolas, barras, reposeras y tres teléfonos dudosos.
+- Verificado con un visor local: sin desbordes horizontales (320, 390, 768, 1100, 1440, 1920 y 2400 px en el inicio; 1440 en escritorio y 320, 390 y 768 en las versiones de celular), filtros, cotización, pedido completo, carruseles, pausa y movimiento reducido. No se hizo una auditoría de accesibilidad ni se midió el rendimiento.
+- Origen de las URLs duplicadas identificado con `data/legacy`. No se modificó el sitio publicado. Bloqueo: falta acceso a Search Console.
 
 ## 30/12/2026: propuesta visual, tercera versión (F04-01), pendiente de aprobación
 
