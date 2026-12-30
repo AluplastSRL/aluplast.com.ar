@@ -1,5 +1,15 @@
 # Progreso
 
+## 30/12/2026: propuesta visual, segunda versión (F04-01), pendiente de aprobación
+
+- Cambios pedidos tras revisar la primera versión, en el mismo lienzo privado: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5. Reemplaza la dirección visual descripta en la entrada siguiente.
+- Dieciséis pantallas, ocho en escritorio y ocho en celular. Institucional: inicio, catálogo y ficha. Design: inicio, colección, configurador, materiales y compra (carrito, datos, pago y confirmación).
+- Marca: logo del sitio anterior, azul y rojo en superficies grandes, y arcos azul y rojo como divisores entre secciones. Formas redondeadas en botones, imágenes y tarjetas.
+- El logo en color se reconstruyó con la versión blanca de 550 × 128 px y los colores de la versión de 111 × 38 px. Falta el original vectorial.
+- Ficha de producto: selector de línea y selector con las 16 terminaciones publicadas, que cambia el detalle del perfil y la casa de ejemplo. Qué colores admite cada línea no está publicado y figura a confirmar.
+- La compra es solo una propuesta visual: el checkout sigue sujeto a aprobación. Costos de envío, datos bancarios, precios y showrooms de retiro figuran a confirmar.
+- Verificado con un visor local: sin desbordes horizontales en 1440 px y, en las versiones de celular, en 320, 390 y 768 px. Se probaron filtros, selectores y el recorrido de compra por transferencia. No se hizo una auditoría de accesibilidad.
+
 ## 30/12/2026: propuesta visual (F04-01), pendiente de aprobación
 
 - Doce pantallas navegables: inicio, listado y ficha de los dos sitios, en escritorio y celular. Lienzo privado: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5
