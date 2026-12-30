@@ -1,5 +1,18 @@
 # Progreso
 
+## 30/12/2026: propuesta visual (F04-01), pendiente de aprobación
+
+- Doce pantallas navegables: inicio, listado y ficha de los dos sitios, en escritorio y celular. Lienzo privado: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5
+- Dirección institucional: blanco, azul `#0071BA` y rojo `#ED4122` tomados del logo actual, con su corte diagonal en la portada. Dirección Design: gris aluminio y grafito, sin color de acento. Una sola familia tipográfica, Archivo, en dos anchos.
+- Se aparta de los tokens candidatos de `docs/24` (colores y tipografías). Es una propuesta: nada de esto está aprobado ni pasó al código.
+- Textos, productos, obras y direcciones salen de `data/legacy`. Precio, disponibilidad, dirección de Villa Elisa y logos de asociados figuran como pendientes. El logo es provisorio.
+- El configurador ofrece las seis combinaciones NET publicadas. Las otras tres derivan a consulta y no muestran la imagen de otra combinación.
+- Verificado con un visor local: sin desbordes horizontales en 320, 390, 768 y 1440 px; filtros y configurador probados en los casos principales. No se hizo una auditoría de accesibilidad.
+- Las fotos de obras disponibles miden 1100 × 600 px. Hacen falta los originales para portadas a pantalla completa.
+- Los renders del sillón simple gris y negro microtexturado con tela Grey casi no se distinguen. A confirmar con el cliente.
+- Referencias: se revisó la portada de Alucraft. No se encontró el sitio de Leffler-Dietz, falta su dirección.
+- CI del PR 3: primera corrida real en GitHub, aprobada. El repositorio sigue público.
+
 ## 30/12/2026: controles del repositorio (F00-04)
 
 - Tomado de Hospeda y reescrito sin dependencias nuevas: hooks de Git (lint, credenciales y formato del mensaje), guard de `z.coerce.boolean()`, rechazo de pruebas desactivadas, `.nvmrc` y plantilla de PR. Lo descartado y lo diferido está en `docs/bootstrap.md`.
