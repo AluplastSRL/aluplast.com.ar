@@ -1,0 +1,86 @@
+# Aluplast: guía del repositorio
+
+Monorepo de los nuevos sitios de Aluplast: institucional y Design, con administración y API compartidas. Está en fase inicial: hay base técnica e inventario del sitio anterior, todavía sin esquema de negocio, diseño aprobado ni despliegue.
+
+## Dónde está la información
+- `docs/31-arranque-y-decisiones.md`: decisiones vigentes y gates. Prevalece ante cualquier conflicto.
+- `docs/progreso.md`: estado actual, pendientes y bloqueos. Leerlo antes de empezar.
+- `docs/auditoria-arranque.md`: contradicciones, riesgos y decisiones D01 a D07.
+- `docs/20-decisiones-pendientes.md` y `docs/25-tareas-claude.md`: pendientes y backlog.
+- `docs/bootstrap.md`: comandos, variables de entorno y arquitectura técnica.
+- `data/legacy/report.md`: inventario del sitio anterior.
+
+El resto de `docs/` (v0.5) es referencia preliminar. Una propuesta no es una aprobación.
+
+## Estructura
+| Ruta | Contenido | Puerto |
+|---|---|---|
+| `apps/web` | Sitio institucional, Astro + React | 4321 |
+| `apps/design` | Sitio Design, Astro + React | 4322 |
+| `apps/admin` | Panel, TanStack Start | 4323 |
+| `apps/api` | API REST, Hono | 4324 |
+| `packages/config` | Validación de variables de entorno con Zod | |
+| `packages/db` | Cliente PostgreSQL con Drizzle, sin esquema todavía | 5440 |
+| `packages/logger` | Logs JSON con ocultamiento de datos sensibles | |
+| `packages/media` | Único punto de entrada de imágenes | |
+| `packages/testing` | Bloqueo de red externa en pruebas | |
+| `scripts/guards` | Controles de aislamiento de proveedores | |
+| `scripts/legacy-catalog` | Extracción manual del sitio anterior | |
+| `e2e` | Pruebas Playwright | |
+
+Stack aprobado y todavía sin incorporar: Better Auth, React Hook Form, Radix, Cloudinary (multimedia pública), R2 (comprobantes y backups), Brevo (correo transaccional) y Sentry. Se despliega con Docker en Coolify.
+
+## Comandos
+Requiere Node 22 y Docker. La versión de pnpm está fijada en `package.json`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm db:start            # PostgreSQL local
+pnpm dev                 # las cuatro apps
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:integration    # requiere la base
+pnpm build
+pnpm guards && pnpm guard:build
+pnpm test:e2e            # requiere la base y el navegador de Playwright
+```
+
+Antes de dar una tarea por terminada tienen que pasar lint, typecheck, test, build y guards. Turbo guarda resultados: ante la duda, `pnpm exec turbo run typecheck test build --force`.
+
+Las variables locales son opcionales: copiar el `.env.example` de la app como `.env`. Solo `pnpm dev` carga ese archivo. Toda variable nueva se agrega al ejemplo y a su validación en `packages/config`.
+
+## Convenciones
+- Código, nombres y comentarios en inglés. Interfaz y documentación en español.
+- TypeScript estricto, sin `any`. `import type` para tipos.
+- Named exports, salvo que el framework exija default.
+- Funciones que reciben y devuelven objetos. JSDoc en lo exportado. Máximo 500 líneas por archivo.
+- Zod en toda entrada externa. Errores explícitos.
+- Componentes `PascalCase`, utilidades `kebab-case`, sufijos `.schema.ts` y `.service.ts`.
+- No crear paquetes sin un consumidor real.
+- Consultar la documentación oficial antes de agregar o actualizar dependencias y fijar versiones exactas.
+- Detalle en `docs/27-convenciones-hospeda-verificadas.md`. Hospeda es referencia de estilo, no de dominio.
+
+## Pruebas
+- Integración y recorridos críticos. No hay porcentaje de cobertura exigido.
+- Todo bug se corrige con una prueba de regresión.
+- Estructura Arrange, Act, Assert. Fixtures locales y dobles de los proveedores.
+
+## Reglas que no se negocian
+- **Datos:** no inventar información comercial. Un valor desconocido es `null`. No fusionar productos ni cruzar variantes sin validación del cliente.
+- **Proveedores:** CI, builds y pruebas no llaman a Cloudinary, R2, Brevo, Mercado Pago, Sentry ni al sitio anterior, y no usan credenciales reales. La extracción es manual.
+- **Pagos:** el servidor calcula el importe. El retorno de Mercado Pago o un comprobante recibido no acreditan el pago.
+- **Privacidad:** no registrar datos personales, tokens ni comprobantes. Ningún secreto en archivos versionados.
+- **Correo:** no tocar MX, SPF, DKIM, DMARC ni los hosts de correo.
+- **Producción:** no modificar producción, DNS ni cuentas, ni contratar servicios, sin autorización explícita.
+
+## Límites de la fase actual
+Requieren aprobación previa: el esquema definitivo, los permisos, el diseño final, el checkout y el staging. Detenerse en los gates G0 a G5 de `docs/31`. Si una contradicción afecta el alcance o los datos, registrarla y pedir una decisión.
+
+## Git
+- Conventional Commits, atómicos y sin líneas de atribución a herramientas o asistentes.
+- Agregar archivos de forma explícita, sin `git add .` ni `git add -A`.
+- Push y merge solo con autorización. No hacer push mientras el repositorio remoto sea público.
+
+## Al terminar una tarea
+Actualizar `docs/progreso.md` con tarea, evidencia, comandos, resultados reales, decisiones y bloqueos. No declarar pruebas que no se ejecutaron.

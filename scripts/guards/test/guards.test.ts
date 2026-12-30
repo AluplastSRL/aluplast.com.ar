@@ -62,6 +62,12 @@ describe('provider URLs in source', () => {
 });
 
 describe('provider URLs in build output', () => {
+    beforeEach(() => {
+        for (const app of ['web', 'design', 'admin', 'api']) {
+            addFile({ path: `apps/${app}/dist/server.mjs`, content: 'export {};' });
+        }
+    });
+
     it('fails on a literal provider URL', () => {
         addFile({
             path: 'apps/web/dist/client/page.js',
@@ -77,7 +83,9 @@ describe('provider URLs in build output', () => {
         expect(exitCode({ name: 'build' })).toBe(0);
     });
 
-    it('fails when there is nothing to inspect', () => {
-        expect(() => runGuard({ name: 'build', root })).toThrow('No build output');
+    it('fails when one application was not built', () => {
+        rmSync(join(root, 'apps/admin/dist'), { recursive: true });
+
+        expect(() => runGuard({ name: 'build', root })).toThrow('No build output found for admin');
     });
 });

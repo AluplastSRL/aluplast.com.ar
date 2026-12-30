@@ -22,7 +22,8 @@
     "guard:urls": "node scripts/guards/src/cli.ts urls",
     "guard:build": "node scripts/guards/src/cli.ts build",
     "db:start": "docker compose up -d --wait db",
-    "db:stop": "docker compose stop db"
+    "db:stop": "docker compose stop db",
+    "legacy:extract": "pnpm --filter @repo/legacy-catalog extract"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

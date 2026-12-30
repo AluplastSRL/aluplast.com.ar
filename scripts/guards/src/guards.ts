@@ -74,7 +74,7 @@ function sourceFiles({ root }: { readonly root: string }): string[] {
 
 /**
  * Runs one guard against a repository root and returns its violations. The build guard
- * throws when there is no build output, so it can never pass without looking at anything.
+ * throws when there is no build output, for any application, so it can never pass without looking at all of them.
  */
 export function runGuard({
     name,
@@ -94,9 +94,13 @@ export function runGuard({
 
     const files = APPS.flatMap((app) => {
         const output = join(root, 'apps', app, 'dist');
-        if (!existsSync(output)) return [];
-        return listFiles({ directory: output, skip: new Set() });
-    }).filter((file) => BUILD_FILE.test(file));
-    if (files.length === 0) throw new Error('No build output found; run the build first');
+        const built = listFiles({ directory: output, skip: new Set() }).filter((file) =>
+            BUILD_FILE.test(file)
+        );
+        if (built.length === 0) {
+            throw new Error(`No build output found for ${app}; run the build first`);
+        }
+        return built;
+    });
     return scan({ root, files, pattern: PROVIDER_URL });
 }
