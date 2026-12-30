@@ -1,5 +1,14 @@
 # Progreso
 
+## 30/12/2026: propuesta visual, tercera versión (F04-01), pendiente de aprobación
+
+- La segunda versión fue rechazada. Cambios pedidos, en el mismo lienzo privado: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5. Reemplaza la dirección visual de las entradas siguientes.
+- Azules más oscuros (`#0B4A7C` y `#071F33`), divisores curvos suaves de un solo trazo, portada al 100 % del alto de la ventana con fotos a todo el ancho, fondos fotográficos en varias secciones, parallax y microanimaciones.
+- El inicio institucional conserva exactamente las secciones del sitio anterior y su orden: portada, buscador, categorías destacadas, Aluplast Design, proyectos destacados, novedades, "se nota", asociados y pie. El mismo criterio se aplicó al inicio de Design; "Mesa ratona", repetida en el catálogo anterior, figura una sola vez. Se omitieron las etiquetas "OFERTA" sin precio.
+- Las portadas usan fotos en movimiento, no video: los videos de Aluplast solo se encontraron en YouTube. Faltan los archivos originales y fotos de mayor resolución (las actuales miden entre 620 y 1420 px de ancho).
+- Las animaciones se pueden pausar en la portada y se desactivan si el sistema pide movimiento reducido.
+- Verificado con un visor local: sin desbordes horizontales, filtros, selectores, compra, buscador, carruseles, pausa y movimiento reducido. En el lienzo se comprobó el inicio institucional en escritorio. No se hizo una auditoría de accesibilidad ni se midió el rendimiento.
+
 ## 30/12/2026: propuesta visual, segunda versión (F04-01), pendiente de aprobación
 
 - Cambios pedidos tras revisar la primera versión, en el mismo lienzo privado: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5. Reemplaza la dirección visual descripta en la entrada siguiente.
