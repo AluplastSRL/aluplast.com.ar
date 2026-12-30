@@ -4,13 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { assembleManifests } from './assemble.ts';
-import { crawlSite, fetchStored, parseSitemap } from './crawl.ts';
+import { crawlSite, parseSitemap } from './crawl.ts';
 import { toCsv } from './csv.ts';
-import { createHttpClient, type HttpClient } from './http-client.ts';
-import { type Listing, loadListings, nestedCategoryUrls } from './listings.ts';
+import { BlockedError, createHttpClient } from './http-client.ts';
+import { nestedCategoryUrls } from './listings.ts';
+import { readListings } from './read-listings.ts';
 import { findCoverageGaps, renderReport } from './report.ts';
-import type { ErrorRecord } from './schemas.ts';
-import { createPageStore, type PageStore, writeAtomic } from './store.ts';
+import { createPageStore, writeAtomic } from './store.ts';
 import { ORIGIN } from './urls.ts';
 import { VARIANT_COLUMNS } from './variants.ts';
 
@@ -20,7 +20,8 @@ const HELP = `Usage: pnpm legacy:extract [options]
   --resume        reuse pages already saved in .legacy-cache
   --dry-run       read the sitemap only, write nothing
   --limit <n>     visit at most n pages (the report is marked as partial)
-  --output <dir>  output directory (default: data/legacy)
+  --output <dir>  output directory (default: data/legacy, or .legacy-cache/partial
+                  when the coverage is incomplete)
   --delay <ms>    minimum interval between request starts (default: 400)`;
 
 const optionsSchema = z.object({
@@ -29,43 +30,13 @@ const optionsSchema = z.object({
     help: z.boolean().default(false),
     limit: z.coerce.number().int().positive().optional(),
     delay: z.coerce.number().int().min(200).default(400),
-    output: z.string().min(1).default(join(ROOT, 'data/legacy'))
+    output: z.string().min(1).optional()
 });
 
 const now = (): Date => new Date();
 
 const jsonl = (records: readonly unknown[]): string =>
     records.map((record) => `${JSON.stringify(record)}\n`).join('');
-
-/** Reads the published listings. A failure is reported as an error record. */
-const readListings = async (input: {
-    readonly client: HttpClient;
-    readonly store: PageStore;
-    readonly resume: boolean;
-}): Promise<{ readonly listings: readonly Listing[]; readonly errors: readonly ErrorRecord[] }> => {
-    try {
-        const listings = await loadListings({
-            getJson: async ({ url }) => {
-                const { page } = await fetchStored({ ...input, now, url });
-                if (page.status !== 200) {
-                    throw new Error(`HTTP ${page.status} at ${url}`);
-                }
-                return JSON.parse(page.body);
-            }
-        });
-        return { listings, errors: [] };
-    } catch (error) {
-        const record: ErrorRecord = {
-            url: `${ORIGIN}/api-data/manifest.json`,
-            stage: 'fetch',
-            httpStatus: null,
-            message: error instanceof Error ? error.message : String(error),
-            attempts: 1,
-            at: now().toISOString()
-        };
-        return { listings: [], errors: [record] };
-    }
-};
 
 const main = async (): Promise<number> => {
     if (env.CI) {
@@ -99,7 +70,7 @@ const main = async (): Promise<number> => {
 
     const store = createPageStore({ dir: join(ROOT, '.legacy-cache') });
     const { resume } = options;
-    const { listings, errors } = await readListings({ client, store, resume });
+    const { listings, errors } = await readListings({ client, store, resume, now });
     const crawl = await crawlSite({
         seeds: nestedCategoryUrls({ listings }),
         client,
@@ -135,12 +106,16 @@ const main = async (): Promise<number> => {
             generatedAt: now().toISOString()
         })
     };
-    const output = resolve(env.INIT_CWD ?? process.cwd(), options.output);
+    const gaps = findCoverageGaps({ crawl, manifests, listings });
+    // An incomplete run never replaces the reviewed manifests unless asked to.
+    const output =
+        options.output === undefined
+            ? join(ROOT, gaps.length === 0 ? 'data/legacy' : '.legacy-cache/partial')
+            : resolve(env.INIT_CWD ?? process.cwd(), options.output);
     for (const [name, text] of Object.entries(files)) {
         await writeAtomic({ path: join(output, name), text });
     }
 
-    const gaps = findCoverageGaps({ crawl, manifests, listings });
     console.info(
         `${manifests.urls.length} URLs, ${manifests.products.length} products, ` +
             `${manifests.errors.length} errors, ${crawl.requests} page requests. Output: ${output}`
@@ -151,4 +126,12 @@ const main = async (): Promise<number> => {
     return gaps.length === 0 ? 0 : 1;
 };
 
-process.exitCode = await main();
+try {
+    process.exitCode = await main();
+} catch (error) {
+    if (!(error instanceof BlockedError)) {
+        throw error;
+    }
+    console.error(`${error.message}. The run stopped and nothing was written.`);
+    process.exitCode = 1;
+}

@@ -235,10 +235,16 @@ export const assembleManifests = (input: {
         variants: buildVariantRows({ products: rawProducts }),
         redirects: urls
             .filter(({ httpStatus }) => httpStatus < 400)
-            .map(({ url, aliasOf }) => ({
+            .map(({ url, aliasOf, redirectedTo }) => ({
                 legacyUrl: url,
-                resolvesTo: aliasOf ?? url,
-                reason: aliasOf === null ? 'legacy_page' : 'legacy_alias',
+                resolvesTo:
+                    aliasOf ?? (redirectedTo === null ? url : new URL(redirectedTo, url).href),
+                reason:
+                    aliasOf !== null
+                        ? 'legacy_alias'
+                        : redirectedTo !== null
+                          ? 'legacy_redirect'
+                          : 'legacy_page',
                 newPath: null,
                 status: 'pending_new_routes'
             })),

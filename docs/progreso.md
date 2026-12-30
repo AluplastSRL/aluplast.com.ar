@@ -11,7 +11,7 @@ Commits locales autorizados el 30/12/2026, sin push ni despliegue. Documentació
 | Auditoría (G0) | Terminado | `docs/auditoria-arranque.md` |
 | Extracción (F00-01, F00-02) | Terminado, pendiente de revisión humana | `data/legacy/`, `scripts/legacy-catalog/` |
 | Convenciones de Hospeda (F00-04) | Terminado | `docs/bootstrap.md`, commit `f7c1f112c079` |
-| Bootstrap, CI y Docker (F01-01, F01-02) | Parcial: faltan los `.env.example` y ejecutar el CI en GitHub | `docs/bootstrap.md` |
+| Bootstrap, CI y Docker (F01-01, F01-02) | Parcial: falta ejecutar el CI en GitHub | `docs/bootstrap.md` |
 
 ### Extracción
 - 233 URLs obtenidas, 219 de 219 del sitemap, 15 alias, 0 errores.
@@ -34,7 +34,17 @@ Commits locales autorizados el 30/12/2026, sin push ni despliegue. Documentació
 | `docker build` de las cuatro imágenes | 0 |
 | Ejecución de las cuatro imágenes | 200, usuario `node`. `/ready` da 503 sin base y 200 con base |
 
-Pruebas unitarias: 62 (36 de extracción y 26 del resto).
+Pruebas unitarias: 73 (43 de extracción y 30 del resto).
+
+### Variables de entorno locales
+- Un `.env.example` por app y carga de `.env` en desarrollo desde `packages/config`, con 4 pruebas.
+- Comprobado con `pnpm dev`: las cuatro apps responden 200 en los puertos definidos por archivo y, sin archivo, en los predeterminados.
+- Repetidos después del cambio: lint, guards, typecheck, test, build, integración, e2e y las imágenes de web y admin, todos con resultado 0.
+
+### Revisión independiente del código
+- Sin hallazgos bloqueantes. Se corrigieron seis: rechazo de acceso ignorado en los listados, sitemap inválido sin aviso, decimales con coma leídos como dos valores, corridas parciales que pisaban `data/legacy`, redirecciones sin destino y `guard:build` que podía omitir una app.
+- Cinco tienen prueba de regresión. El desvío de las corridas parciales se comprobó ejecutando `--resume --limit 5`.
+- Los manifests regenerados desde la caché son idénticos a los entregados.
 
 ### No ejecutado
 - Workflow de GitHub Actions: requiere push.
@@ -48,7 +58,6 @@ Pruebas unitarias: 62 (36 de extracción y 26 del resto).
 - Better Auth, migraciones y paquetes sin consumidor quedaron diferidos.
 
 ### Bloqueos y pendientes
-- **`.env.example` por app**: la política local bloquea escribir archivos de entorno. Los nombres y valores están en `docs/bootstrap.md`.
 - **D01**: el repositorio remoto es público. No hacer push hasta resolverlo.
 - **D02**: staging compartiría el VPS con el sitio en producción.
 - **D07**: resuelta, commits y ramas locales autorizados.
@@ -60,6 +69,6 @@ Lecturas públicas de `aluplast.com.ar` (dos conexiones, 400 ms entre inicios), 
 ### Gates
 - **G0**: listo para revisión.
 - **G1**: datos entregados, falta la validación humana.
-- **G2**: verificado en local; falta completar los `.env.example` y una ejecución real del CI.
+- **G2**: verificado en local; falta una ejecución real del CI.
 
 Siguiente tarea autorizada: ninguna hasta la revisión. F00-03 (equivalencias y variantes) necesita al cliente.

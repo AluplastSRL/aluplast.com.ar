@@ -10,7 +10,9 @@ describe('parseMeasure', () => {
         ['2043mm', { kind: 'set', values: [2043], unit: 'mm' }],
         ['70 - 90 cm', { kind: 'unparsed' }],
         ['138.5cmX75cm', { kind: 'unparsed' }],
-        ['600, 700', { kind: 'unparsed' }]
+        ['600, 700', { kind: 'unparsed' }],
+        ['1,5 cm', { kind: 'unparsed', values: null }],
+        ['600, 700 mm', { kind: 'set', values: [600, 700], unit: 'mm' }]
     ])('reads %s', (raw, expected) => {
         expect(parseMeasure({ label: 'Ancho', raw })).toMatchObject({ ...expected, raw });
     });

@@ -3,6 +3,7 @@ import { assembleManifests } from '../src/assemble.ts';
 import { type CrawlResult, crawlSite, parseDisallowed } from '../src/crawl.ts';
 import { BlockedError, createHttpClient, FetchFailedError } from '../src/http-client.ts';
 import type { Listing } from '../src/listings.ts';
+import { readListings } from '../src/read-listings.ts';
 import { findCoverageGaps } from '../src/report.ts';
 import type { PageStore } from '../src/store.ts';
 import { ORIGIN } from '../src/urls.ts';
@@ -116,6 +117,33 @@ describe('crawlSite', () => {
         expect(calls).toHaveLength(3);
     });
 
+    it.each([
+        ['missing', () => new Response('', { status: 404 })],
+        ['a sitemap index', () => new Response(sitemap(['/sitemap-1.xml']))]
+    ])('refuses to run when the sitemap is %s', async (_case, respond) => {
+        const { fetchFn } = fakeFetch({ ...site, [`${ORIGIN}/sitemap.xml`]: respond });
+
+        await expect(crawl({ fetchFn })).rejects.toThrow('Unusable sitemap');
+    });
+
+    it('keeps the target of a redirected URL', async () => {
+        const { fetchFn } = fakeFetch({
+            ...site,
+            [`${ORIGIN}${CATALOG}/panel.html`]: () =>
+                new Response(null, { status: 301, headers: { location: `${CATALOG}/box.html` } })
+        });
+
+        const result = await crawl({ fetchFn });
+        const { redirects } = assembleManifests({ crawl: result, listings: [] });
+
+        expect(
+            redirects.find(({ legacyUrl }) => legacyUrl === `${ORIGIN}${CATALOG}/panel.html`)
+        ).toMatchObject({
+            resolvesTo: `${ORIGIN}${CATALOG}/box.html`,
+            reason: 'legacy_redirect'
+        });
+    });
+
     it('visits nested category routes that no page links to', async () => {
         const nested = `${ORIGIN}${CATALOG}/banio/mamparas`;
         const { fetchFn } = fakeFetch({
@@ -135,6 +163,27 @@ describe('crawlSite', () => {
         const robots = 'User-agent: other\nDisallow: /a\nUser-agent: *\nDisallow: /b # note';
 
         expect(parseDisallowed({ robots })).toEqual(['/b']);
+    });
+});
+
+describe('readListings', () => {
+    const read = (status: number) =>
+        readListings({
+            client: clientFor(async () => new Response('', { status })),
+            store: memoryStore(),
+            resume: false,
+            now: () => new Date(0)
+        });
+
+    it('stops the run when access is refused', async () => {
+        await expect(read(403)).rejects.toBeInstanceOf(BlockedError);
+    });
+
+    it('records any other failure', async () => {
+        const { listings, errors } = await read(404);
+
+        expect(listings).toEqual([]);
+        expect(errors).toHaveLength(1);
     });
 });
 

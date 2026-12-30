@@ -95,7 +95,14 @@ export const crawlSite = async (options: CrawlOptions): Promise<CrawlResult> => 
     const isAllowed = (url: string): boolean =>
         !disallowed.some((rule) => new URL(url).pathname.startsWith(rule));
 
-    const sitemapUrls = new Set(parseSitemap({ xml: (await load(`${ORIGIN}/sitemap.xml`)).body }));
+    const sitemap = await load(`${ORIGIN}/sitemap.xml`);
+    const sitemapUrls = new Set(parseSitemap({ xml: sitemap.body }));
+    // Coverage is measured against the sitemap, so an unusable one cannot go unnoticed.
+    if (sitemap.status !== 200 || sitemapUrls.size === 0) {
+        throw new Error(
+            `Unusable sitemap: HTTP ${sitemap.status}, ${sitemapUrls.size} URLs. Retry without --resume.`
+        );
+    }
     const queue: { url: string; from: string }[] = [];
     const seen = new Set<string>();
     const enqueue = (url: string, from: string): void => {

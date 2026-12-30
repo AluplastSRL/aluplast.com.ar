@@ -19,7 +19,8 @@ export const parseMeasure = (input: { readonly label: string; readonly raw: stri
         raw
     };
     const units = new Set([...raw.matchAll(/mm|cm/gi)].map(([unit]) => unit.toLowerCase()));
-    if (units.size !== 1 || !new RegExp(`^${NUMBER_LIST}$`, 'i').test(raw)) {
+    const hasDecimalComma = /\d,\d/.test(raw);
+    if (hasDecimalComma || units.size !== 1 || !new RegExp(`^${NUMBER_LIST}$`, 'i').test(raw)) {
         return unparsed;
     }
     const unit = units.has('mm') ? 'mm' : 'cm';
