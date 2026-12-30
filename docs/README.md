@@ -41,3 +41,9 @@ Borrador inicial consolidado. Los requisitos explícitos del usuario prevalecen;
 - [Extracción](../prompts/01-extraccion.md)
 - [Bootstrap](../prompts/02-bootstrap.md)
 - [Reporte](../prompts/03-reporte.md)
+
+## Resultados de la fase inicial
+- [Auditoría de arranque](auditoria-arranque.md)
+- [Arranque técnico](bootstrap.md)
+- [Progreso](progreso.md)
+- [Informe de extracción](../data/legacy/report.md)
