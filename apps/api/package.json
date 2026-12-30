@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "DATABASE_URL=${DATABASE_URL:-postgres://aluplast:aluplast@127.0.0.1:5440/aluplast} node --watch src/server.ts",
+    "dev": "node --watch src/dev.ts",
     "build": "vite build",
     "start": "node dist/server.mjs",
     "typecheck": "tsc -p tsconfig.json",

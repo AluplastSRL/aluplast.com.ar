@@ -48,6 +48,8 @@ pnpm test:e2e            # requiere la base y el navegador de Playwright
 
 Antes de dar una tarea por terminada tienen que pasar lint, typecheck, test, build y guards. Turbo guarda resultados: ante la duda, `pnpm exec turbo run typecheck test build --force`.
 
+Las variables locales son opcionales: copiar el `.env.example` de la app como `.env`. Solo `pnpm dev` carga ese archivo. Toda variable nueva se agrega al ejemplo y a su validación en `packages/config`.
+
 ## Convenciones
 - Código, nombres y comentarios en inglés. Interfaz y documentación en español.
 - TypeScript estricto, sin `any`. `import type` para tipos.

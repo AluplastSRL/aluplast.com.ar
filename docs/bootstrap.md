@@ -54,7 +54,7 @@ graph TD
     api --> db[packages/db]
     api --> logger[packages/logger]
     db --> pg[(PostgreSQL)]
-    admin[apps/admin]
+    admin[apps/admin] --> config
     e2e[e2e] -.-> testing[packages/testing]
     api -.-> testing
     config -.-> testing
@@ -64,15 +64,19 @@ graph TD
     guards[scripts/guards] -.-> testing
 ```
 
-Las líneas punteadas son dependencias solo de pruebas. `admin` todavía no consume paquetes internos. `scripts/legacy-catalog` solo usa `packages/testing` en sus pruebas.
+Las líneas punteadas son dependencias solo de pruebas. `admin` usa `packages/config` solo en desarrollo. `scripts/legacy-catalog` solo usa `packages/testing` en sus pruebas.
 
 ## Variables de entorno por app
 
-**Pendiente:** los archivos de ejemplo por app no se crearon porque la política local de seguridad bloquea el acceso a archivos de entorno. Este inventario tiene los nombres y valores locales que deberían llevar.
+Cada app tiene un `.env.example` sin secretos. Para cambiar un valor local, copiarlo como `.env` en la misma carpeta y reiniciar `pnpm dev`. El archivo es opcional: sin él se usan los valores de la tabla.
+
+- `pnpm dev` carga el `.env` de cada app mediante `packages/config`. Las variables ya definidas en la terminal tienen prioridad.
+- La compilación, `start` y las imágenes Docker no cargan estos archivos: reciben las variables del entorno (Coolify).
+- `.env` está ignorado por Git. `.env.example` se versiona y nunca lleva valores reales.
 
 | App | Variable | Valor local | Obligatoria |
 |---|---|---|---|
-| web | `HOST` / `PORT` | `127.0.0.1` / `4321` | No (solo al servir la compilación) |
+| web | `HOST` / `PORT` | `127.0.0.1` / `4321` | No |
 | web | `MEDIA_MODE` | `local` | No (predeterminado `local`) |
 | web | `CLOUDINARY_CLOUD_NAME` | sin valor | Solo con `MEDIA_MODE=cloudinary` |
 | design | `HOST` / `PORT` | `127.0.0.1` / `4322` | No |
