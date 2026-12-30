@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node scripts/guards/src/git-cli.ts message "$1"

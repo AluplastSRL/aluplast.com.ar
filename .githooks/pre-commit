@@ -1,0 +1,5 @@
+#!/bin/sh
+# Fast checks over the staged files. CI repeats them over the whole repository.
+set -e
+pnpm exec biome check --staged --no-errors-on-unmatched
+node scripts/guards/src/git-cli.ts secrets --staged

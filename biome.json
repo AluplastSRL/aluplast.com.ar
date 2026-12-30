@@ -36,7 +36,12 @@
       "preset": "recommended",
       "correctness": { "noUnusedVariables": "error", "noUnusedImports": "error" },
       "style": { "useConst": "error", "useImportType": "error", "noDefaultExport": "error" },
-      "suspicious": { "noExplicitAny": "error", "noConsole": "error", "noFocusedTests": "error" }
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noConsole": "error",
+        "noFocusedTests": "error",
+        "noSkippedTests": "error"
+      }
     }
   },
   "overrides": [

@@ -1,5 +1,14 @@
 # Progreso
 
+## 30/12/2026: controles del repositorio (F00-04)
+
+- Tomado de Hospeda y reescrito sin dependencias nuevas: hooks de Git (lint, credenciales y formato del mensaje), guard de `z.coerce.boolean()`, rechazo de pruebas desactivadas, `.nvmrc` y plantilla de PR. Lo descartado y lo diferido está en `docs/bootstrap.md`.
+- Evidencia: lint, guards, typecheck, test y build con resultado 0. 35 pruebas en `scripts/guards`. Con los hooks activos se rechazaron cuatro commits incorrectos: mensaje, atribución, credencial y prueba desactivada.
+- Revisión independiente sin bloqueantes. Se corrigieron la activación de los hooks en copias ya instaladas y seis casos de detección.
+- PR 1 y PR 2 mergeados en `main` con autorización, sin CI de GitHub: ninguna corrida se creó. Los mismos pasos pasaron en clones limpios.
+- Pendiente de un administrador de la organización: repositorio privado y GitHub Actions habilitado.
+- Pendiente del cliente: las preguntas sobre catálogo, precios, sucursales y material ya están redactadas.
+
 ## 30/12/2026: fase inicial (F00-01, F00-02, F00-04, F01-01, F01-02)
 
 Commits locales autorizados el 30/12/2026, sin push ni despliegue. Documentación en `main`; `chore/monorepo-bootstrap` parte de `main` y `feat/legacy-catalog-extraction` parte de la anterior.
