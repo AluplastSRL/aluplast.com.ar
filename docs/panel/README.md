@@ -27,6 +27,8 @@ Código en `apps/admin`: TanStack Start, React, Tailwind y Radix. Plan y etapas 
 3. Sumarla a `components/layout/navigation.ts`, con su grupo del menú.
 4. Probar la lógica en `apps/admin/test` y el recorrido en `e2e/tests`.
 
+**Peso del panel:** una ruta importa de un archivo `.tsx` de `features` solo su página. Los filtros de la dirección van aparte, en un archivo `.ts`: el enrutador los necesita al iniciar y arrastrarían la pantalla completa a la primera descarga. `bundle.test.ts` lo controla. `MarkdownControl` está separado de los demás campos para que los listados no carguen el editor de textos.
+
 `routeTree.gen.ts` se genera al compilar o con `pnpm dev`. No editarlo.
 
 ## Criterios de interfaz

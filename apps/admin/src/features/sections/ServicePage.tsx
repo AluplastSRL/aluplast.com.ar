@@ -3,7 +3,8 @@ import { TextAreaField } from '../../components/ui/fields.tsx';
 import { Card, Stack } from '../../components/ui/layout.tsx';
 import { ContentEditor } from '../content/ContentEditor.tsx';
 import { NameFields, OPTIONAL_TEXT } from '../content/form-controls.tsx';
-import { ImageControl, MarkdownControl, SeoCard, SiteField } from '../content/section-fields.tsx';
+import { MarkdownControl } from '../content/MarkdownControl.tsx';
+import { ImageControl, SeoCard, SiteField } from '../content/section-fields.tsx';
 import { pageAddressHint } from './page-texts.ts';
 import { serviceSection } from './sections.ts';
 

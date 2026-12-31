@@ -7,7 +7,7 @@ import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { LineList } from '../../components/ui/ShortList.tsx';
 import { Hint, TextLink } from '../../components/ui/text.tsx';
 import { formatDateTime } from '../../lib/dates.ts';
-import { BLOCKS, blocksOf } from './blocks.tsx';
+import { BLOCK_INFO, blocksOf } from './block-info.ts';
 import { findBlock, siteContentsQuery } from './sites.api.ts';
 
 /** Fixed blocks of each site and whether they were filled. */
@@ -38,7 +38,7 @@ function SiteCard({ site }: { readonly site: Site }) {
             {data !== undefined && (
                 <LineList
                     items={blocksOf({ site }).map((key) => {
-                        const { title, description } = BLOCKS[key];
+                        const { title, description } = BLOCK_INFO[key];
                         const row = findBlock({ items: data, key });
                         return {
                             id: key,

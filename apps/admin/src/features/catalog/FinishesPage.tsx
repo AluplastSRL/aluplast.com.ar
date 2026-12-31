@@ -4,19 +4,12 @@ import {
     FINISH_KINDS,
     finishKindSchema
 } from '@repo/schemas';
-import { z } from 'zod';
 import { SelectField } from '../../components/ui/fields.tsx';
 import { ColorSample } from '../../components/ui/media.tsx';
 import { ContentListPage } from '../content/ContentListPage.tsx';
-import { contentFilterFields } from '../content/content.api.ts';
 import { MediaThumbnail } from '../media/ImageField.tsx';
+import type { FinishFilters } from './filters.ts';
 import { finishSection } from './sections.ts';
-
-export const finishFiltersSchema = z.object({
-    ...contentFilterFields,
-    tipo: finishKindSchema.optional().catch(undefined)
-});
-export type FinishFilters = z.infer<typeof finishFiltersSchema>;
 
 /** Structure colors and fabrics of the whole catalog. */
 export function FinishesPage({

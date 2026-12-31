@@ -4,7 +4,8 @@ import { Card, Stack } from '../../components/ui/layout.tsx';
 import { LINE_TIER_LABELS } from '../../lib/labels.ts';
 import { ContentEditor } from '../content/ContentEditor.tsx';
 import { NameFields, OPTIONAL_TEXT } from '../content/form-controls.tsx';
-import { ImageControl, MarkdownControl } from '../content/section-fields.tsx';
+import { MarkdownControl } from '../content/MarkdownControl.tsx';
+import { ImageControl } from '../content/section-fields.tsx';
 import { lineSection } from './sections.ts';
 
 /** Creates or edits a line. `id` is `null` for a new one. */

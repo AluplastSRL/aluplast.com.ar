@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { LinesPage, lineFiltersSchema } from '../../../../features/catalog/LinesPage.tsx';
+import { lineFiltersSchema } from '../../../../features/catalog/filters.ts';
+import { LinesPage } from '../../../../features/catalog/LinesPage.tsx';
 import { assertPermission } from '../../../../features/session/session.ts';
 import { pageTitle } from '../../../../lib/page-title.ts';
 

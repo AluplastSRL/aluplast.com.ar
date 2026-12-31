@@ -1,17 +1,10 @@
-import { type CurrentUserResponse, SITE_LABELS, siteSchema } from '@repo/schemas';
+import { type CurrentUserResponse, SITE_LABELS } from '@repo/schemas';
 import { useQuery } from '@tanstack/react-query';
-import { z } from 'zod';
 import { ContentListPage } from '../content/ContentListPage.tsx';
-import { contentFilterFields } from '../content/content.api.ts';
 import { SiteFilter } from '../content/section-fields.tsx';
 import { categoryGroups } from './category-groups.ts';
+import type { CategoryFilters } from './filters.ts';
 import { categorySection } from './sections.ts';
-
-export const categoryFiltersSchema = z.object({
-    ...contentFilterFields,
-    sitio: siteSchema.optional().catch(undefined)
-});
-export type CategoryFilters = z.infer<typeof categoryFiltersSchema>;
 
 /** Categories of both sites, each one followed by the ones inside it. */
 export function CategoriesPage({

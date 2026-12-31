@@ -20,7 +20,7 @@ import {
     ROLE_LABELS,
     SOCIAL_NETWORK_LABELS
 } from '../../lib/labels.ts';
-import { BLOCKS } from '../sites/blocks.tsx';
+import { BLOCK_INFO } from '../sites/block-info.ts';
 
 export const AUDIT_ENTITY_LABELS: Readonly<Record<AuditEntity, string>> = {
     product: 'Producto',
@@ -89,7 +89,7 @@ function nameOf({
     if (entity === 'partner') return name ?? 'sin nombre';
     if (entity === 'site_content') {
         const key = siteContentKeySchema.safeParse(name).data;
-        return key === undefined ? name : BLOCKS[key].title;
+        return key === undefined ? name : BLOCK_INFO[key].title;
     }
     if (entity === 'email') return translate({ labels: EMAIL_KIND_LABELS, value: name });
     return name;

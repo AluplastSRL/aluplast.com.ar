@@ -3,7 +3,8 @@ import { TextField } from '../../components/ui/fields.tsx';
 import { Card, Stack } from '../../components/ui/layout.tsx';
 import { ContentEditor } from '../content/ContentEditor.tsx';
 import { OPTIONAL_TEXT } from '../content/form-controls.tsx';
-import { MarkdownControl, SiteField } from '../content/section-fields.tsx';
+import { MarkdownControl } from '../content/MarkdownControl.tsx';
+import { SiteField } from '../content/section-fields.tsx';
 import { faqSection } from './sections.ts';
 
 /** Creates or edits a question. `id` is `null` for a new one. */

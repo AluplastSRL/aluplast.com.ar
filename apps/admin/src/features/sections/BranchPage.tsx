@@ -6,7 +6,8 @@ import { CoordinatesField } from '../../components/ui/value-fields.tsx';
 import { BRANCH_KIND_LABELS } from '../../lib/labels.ts';
 import { ContentEditor, type ContentFields } from '../content/ContentEditor.tsx';
 import { NameFields, OPTIONAL_TEXT } from '../content/form-controls.tsx';
-import { ImageControl, MarkdownControl, SeoCard } from '../content/section-fields.tsx';
+import { MarkdownControl } from '../content/MarkdownControl.tsx';
+import { ImageControl, SeoCard } from '../content/section-fields.tsx';
 import { pageAddressHint } from './page-texts.ts';
 import { branchSection } from './sections.ts';
 
