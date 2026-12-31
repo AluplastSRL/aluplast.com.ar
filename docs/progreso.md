@@ -1,5 +1,15 @@
 # Progreso
 
+## 31/12/2026: refuerzos de seguridad y colores en uso
+
+- **Panel:** política de contenido (CSP) y tiempo máximo de cada pedido, exportación y subida. Si el servidor tarda demasiado, el panel lo explica.
+- **API:** cada hora borra las sesiones y los enlaces de contraseña vencidos.
+- **Dependencias:** los diez avisos de `pnpm audit` quedaron en cero, con tres versiones corregidas fijadas en `pnpm-workspace.yaml`.
+- **Colores en uso:** ya no se puede dejar de ofrecer un color que usa una variante. El panel dice cuáles son. Cierra el punto «A definir» de P4.
+- **Revisión independiente:** ningún hallazgo grave y tres menores, corregidos con pruebas: un color de la papelera que se desmarcaba no se podía volver a marcar; reintentar una lista que ya se había guardado culpaba a otra persona; y el control de la política no miraba todas las ventanas de las pruebas.
+- **Queda como está:** una variante puede quedar con un color que no se ofrece si se la pasa a otra línea, o si alguien quita ese color mientras otra persona la edita.
+- Evidencia: lint, controles, tipos, unitarias, build, integración (163 pruebas) y 27 pruebas de navegador aprobadas.
+
 ## 31/12/2026: pruebas de errores y documentación al día
 
 - **API:** pruebas de lo que se rechaza porque rompería otros datos (borrar algo en uso, archivar un borrador, categorías del otro sitio, exportar de más), de los enlaces firmados, de la duración de la sesión, de los límites de intentos y de los reintentos de correos. También de la biblioteca de archivos.

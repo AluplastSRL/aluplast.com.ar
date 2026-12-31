@@ -71,7 +71,7 @@ Código en `features/products`. Un producto se crea con sus datos comunes y desp
 - **Números:** `NumberField` lee `1.500` como mil quinientos y `70,5` o `70.5` como setenta y medio. Lo que no entiende no se guarda, y al salir del campo muestra cómo lo leyó. Los precios se escriben en unidades y viajan en centavos.
 - **Precios:** vacío significa sin precio. Se ven en los sitios solo si el producto tiene marcado «Mostrar el precio». Una variante nueva empieza «A consultar» y con impuestos sin confirmar.
 - **Archivos:** se suben al momento y se asocian al guardar. La primera imagen de la galería es la portada. Un video de YouTube se agrega con su dirección.
-- **Colores en uso:** si se desmarca un color que usa una variante, el panel lo avisa y la variante lo conserva. La API no lo impide.
+- **Colores en uso:** no se puede dejar de ofrecer un color que usa una variante. El panel dice cuáles son y no deja guardar; la API también lo rechaza. Una variante con un color que ya no se ofrecía no impide otros cambios.
 - **Errores dentro de una lista:** usar `messageAt`. El `get` de React Hook Form no encuentra nada si empieza desde una lista.
 - **Agregar una pestaña:** crear su componente, sumarla a `TAB_IDS` y a la lista de `ProductPage`, y nombrar sus partes sin guardar con el nombre de la pestaña.
 

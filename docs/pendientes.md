@@ -8,9 +8,7 @@ Lista única de lo que falta, al 31/12/2026. Al resolver algo, borrarlo de acá 
 |---|---|
 | D01, visibilidad del repositorio | Sigue público. Pasarlo a privado o cambiar la regla de `AGENTS.md` sobre los push |
 | D02, staging | Dónde y con qué recursos, sin afectar al sitio actual |
-| Segundo factor para administradores | Recomendado antes de producción |
-| Color en uso que se deja de ofrecer | Hoy el panel avisa y la API lo permite. Se recomienda impedirlo |
-| Mejoras de seguridad | Ver «Falta» en [seguridad.md](seguridad.md) |
+| Segundo factor para administradores | Recomendado antes de producción. Lo demás que falta está en [seguridad.md](seguridad.md) |
 
 ## Del cliente
 
