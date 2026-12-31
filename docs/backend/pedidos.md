@@ -23,7 +23,7 @@ Código en `apps/api/src/features/orders` y `features/emails`. No hay pago en l�
 | `reopen` | Cerrado | Un administrador o el vendedor asignado |
 | `notes` | Cualquiera | Cualquier vendedor |
 
-Todos los vendedores ven todos los pedidos. `GET /admin/orders/assignees` lista a quién se puede asignar: usuarios activos que ya definieron su contraseña. Cada paso queda en el historial del pedido, que no se edita ni se borra. La auditoría registra el paso sin datos del cliente ni el texto de la nota.
+Todos los vendedores ven todos los pedidos. `GET /admin/orders/assignees` lista a quién se puede asignar: usuarios activos que ya definieron su contraseña. Cada paso queda en el historial del pedido, que no se edita ni se borra, con quién lo hizo y a quién se asignó. La auditoría registra el paso sin datos del cliente ni el texto de la nota.
 
 `GET /admin/orders/export` descarga en CSV lo mismo que filtra el listado, hasta 5000 pedidos. Separa con punto y coma. Si faltan precios, el total dice «(parcial)». Un texto que una planilla ejecutaría como fórmula lleva un apóstrofo adelante; también los teléfonos que empiezan con `+`.
 

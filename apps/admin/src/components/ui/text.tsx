@@ -21,6 +21,26 @@ export function FormFooter({ children }: { readonly children: ReactNode }) {
     return <p className="text-center text-label">{children}</p>;
 }
 
+/** Text written by somebody, with its line breaks. */
+export function Quote({ children }: { readonly children: string }) {
+    return <p className="whitespace-pre-wrap break-words">{children}</p>;
+}
+
+/** Address of email, phone or another site. */
+export function ExternalLink({
+    href,
+    children
+}: {
+    readonly href: string;
+    readonly children: string;
+}) {
+    return (
+        <a href={href} rel="noreferrer" className="break-words text-primary underline">
+            {children}
+        </a>
+    );
+}
+
 /** Link inside the panel. */
 export const TextLink = createLink(TextAnchor);
 

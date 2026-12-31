@@ -227,7 +227,13 @@ export type OrderListResponse = z.infer<typeof orderListResponseSchema>;
 export const orderAdminDetailSchema = orderAdminResponseSchema
     .extend({
         items: z.array(orderItemSchema),
-        events: z.array(orderEventSchema.extend({ actor: personSchema.nullable() })),
+        events: z.array(
+            orderEventSchema.extend({
+                actor: personSchema.nullable(),
+                /** Who received the order, in the events that assign it. */
+                assignee: personSchema.nullable()
+            })
+        ),
         /** One total per currency, only with the items that have a price. */
         referenceTotals: z.array(moneySchema.extend({ amount: z.int().min(0) })),
         /** Whether some item has no price, so the totals are partial. */

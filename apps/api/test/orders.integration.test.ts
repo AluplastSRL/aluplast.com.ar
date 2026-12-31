@@ -390,6 +390,11 @@ describe('order follow-up', () => {
 
         expect(assigned).toMatchObject({ status: 'in_progress', assigneeId: first?.id });
         expect(moved.assignee?.id).toBe(second?.id);
+        expect(moved.events.map((event) => event.assignee?.id)).toEqual([
+            undefined,
+            first?.id,
+            second?.id
+        ]);
         expect(options.items.some((item) => item.id === editor.id)).toBe(false);
     });
 

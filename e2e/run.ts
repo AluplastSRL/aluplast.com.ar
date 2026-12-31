@@ -4,8 +4,10 @@ import { createTestDatabase } from '@repo/db/testing';
 import { createLogger } from '@repo/logger';
 import { createAuth } from '../apps/api/src/auth/auth.ts';
 import { createFirstAdmin } from '../apps/api/src/auth/first-admin.ts';
+import { seedDatabase } from '../packages/db/src/seed.ts';
 
-// Runs the browser tests over a temporary database with one administrator. The development
+// Runs the browser tests over a temporary database with one administrator
+// and the fictional catalog. The development
 // database is never modified.
 
 // An interruption stops Playwright first, so the database can be dropped at the end.
@@ -32,6 +34,7 @@ try {
         }
     });
     await createFirstAdmin({ services: { db, auth }, name: 'Administración de prueba', ...admin });
+    await seedDatabase({ db });
     const tests = spawn('playwright', ['test', ...process.argv.slice(2)], {
         stdio: 'inherit',
         env: {

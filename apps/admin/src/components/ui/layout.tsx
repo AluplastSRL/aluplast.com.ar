@@ -27,23 +27,43 @@ export function CardGrid({ children }: Children) {
 /** Search and filters of a list. The first control takes the free space. */
 export function FilterBar({ children }: Children) {
     return (
-        <search className="flex flex-col gap-gap sm:flex-row sm:flex-wrap sm:*:min-w-44 sm:*:first:flex-1">
+        <search className="flex flex-col gap-gap sm:flex-row sm:flex-wrap sm:*:min-w-44 sm:*:first:min-w-64 sm:*:first:flex-1">
             {children}
         </search>
+    );
+}
+
+/** Main content with a side column, which goes below in small screens. */
+export function SplitLayout({ children, aside }: Children & { readonly aside: ReactNode }) {
+    return (
+        <div className="grid items-start gap-gap lg:grid-cols-[2fr_1fr]">
+            <div className="flex min-w-0 flex-col gap-gap">{children}</div>
+            <aside className="flex min-w-0 flex-col gap-gap">{aside}</aside>
+        </div>
     );
 }
 
 /** White box with an optional title. `isNarrow` suits a short form. */
 export function Card({
     title,
+    action,
     isNarrow = false,
     children
-}: Children & { readonly title?: string; readonly isNarrow?: boolean }) {
+}: Children & {
+    readonly title?: string;
+    readonly action?: ReactNode;
+    readonly isNarrow?: boolean;
+}) {
     return (
         <section
             className={`rounded-card border border-line bg-surface p-card ${isNarrow ? 'max-w-form' : ''}`}
         >
-            {title !== undefined && <h2 className="mb-gap font-strong text-section">{title}</h2>}
+            {title !== undefined && (
+                <div className="mb-gap flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="font-strong text-section">{title}</h2>
+                    {action}
+                </div>
+            )}
             {children}
         </section>
     );

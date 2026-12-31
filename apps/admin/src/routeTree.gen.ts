@@ -17,6 +17,8 @@ import { Route as AccesoRecuperarRouteImport } from './routes/_acceso/recuperar'
 import { Route as PanelIndexRouteImport } from './routes/_panel/index'
 import { Route as PanelMiCuentaRouteImport } from './routes/_panel/mi-cuenta'
 import { Route as PanelUsuariosRouteImport } from './routes/_panel/usuarios'
+import { Route as PanelPedidosIndexRouteImport } from './routes/_panel/pedidos/index'
+import { Route as PanelPedidosIdRouteImport } from './routes/_panel/pedidos/$id'
 
 const AccesoRoute = AccesoRouteImport.update({
   id: '/_acceso',
@@ -56,6 +58,16 @@ const PanelUsuariosRoute = PanelUsuariosRouteImport.update({
   path: '/usuarios',
   getParentRoute: () => PanelRoute,
 } as any)
+const PanelPedidosIndexRoute = PanelPedidosIndexRouteImport.update({
+  id: '/pedidos/',
+  path: '/pedidos/',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelPedidosIdRoute = PanelPedidosIdRouteImport.update({
+  id: '/pedidos/$id',
+  path: '/pedidos/$id',
+  getParentRoute: () => PanelRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PanelIndexRoute
@@ -64,6 +76,8 @@ export interface FileRoutesByFullPath {
   '/recuperar': typeof AccesoRecuperarRoute
   '/mi-cuenta': typeof PanelMiCuentaRoute
   '/usuarios': typeof PanelUsuariosRoute
+  '/pedidos/$id': typeof PanelPedidosIdRoute
+  '/pedidos/': typeof PanelPedidosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PanelIndexRoute
@@ -72,6 +86,8 @@ export interface FileRoutesByTo {
   '/recuperar': typeof AccesoRecuperarRoute
   '/mi-cuenta': typeof PanelMiCuentaRoute
   '/usuarios': typeof PanelUsuariosRoute
+  '/pedidos/$id': typeof PanelPedidosIdRoute
+  '/pedidos': typeof PanelPedidosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -83,6 +99,8 @@ export interface FileRoutesById {
   '/_panel/mi-cuenta': typeof PanelMiCuentaRoute
   '/_panel/usuarios': typeof PanelUsuariosRoute
   '/_panel/': typeof PanelIndexRoute
+  '/_panel/pedidos/$id': typeof PanelPedidosIdRoute
+  '/_panel/pedidos/': typeof PanelPedidosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -93,6 +111,8 @@ export interface FileRouteTypes {
     | '/recuperar'
     | '/mi-cuenta'
     | '/usuarios'
+    | '/pedidos/$id'
+    | '/pedidos/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -101,6 +121,8 @@ export interface FileRouteTypes {
     | '/recuperar'
     | '/mi-cuenta'
     | '/usuarios'
+    | '/pedidos/$id'
+    | '/pedidos'
   id:
     | '__root__'
     | '/_acceso'
@@ -111,6 +133,8 @@ export interface FileRouteTypes {
     | '/_panel/mi-cuenta'
     | '/_panel/usuarios'
     | '/_panel/'
+    | '/_panel/pedidos/$id'
+    | '/_panel/pedidos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -176,6 +200,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelUsuariosRouteImport
       parentRoute: typeof PanelRoute
     }
+    '/_panel/pedidos/': {
+      id: '/_panel/pedidos/'
+      path: '/pedidos'
+      fullPath: '/pedidos/'
+      preLoaderRoute: typeof PanelPedidosIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/pedidos/$id': {
+      id: '/_panel/pedidos/$id'
+      path: '/pedidos/$id'
+      fullPath: '/pedidos/$id'
+      preLoaderRoute: typeof PanelPedidosIdRouteImport
+      parentRoute: typeof PanelRoute
+    }
   }
 }
 
@@ -198,12 +236,16 @@ interface PanelRouteChildren {
   PanelMiCuentaRoute: typeof PanelMiCuentaRoute
   PanelUsuariosRoute: typeof PanelUsuariosRoute
   PanelIndexRoute: typeof PanelIndexRoute
+  PanelPedidosIdRoute: typeof PanelPedidosIdRoute
+  PanelPedidosIndexRoute: typeof PanelPedidosIndexRoute
 }
 
 const PanelRouteChildren: PanelRouteChildren = {
   PanelMiCuentaRoute: PanelMiCuentaRoute,
   PanelUsuariosRoute: PanelUsuariosRoute,
   PanelIndexRoute: PanelIndexRoute,
+  PanelPedidosIdRoute: PanelPedidosIdRoute,
+  PanelPedidosIndexRoute: PanelPedidosIndexRoute,
 }
 
 const PanelRouteWithChildren = PanelRoute._addFileChildren(PanelRouteChildren)

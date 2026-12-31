@@ -44,3 +44,13 @@ La API permite cinco ingresos por minuto y por dirección. Las pruebas que ingre
 ## Pendiente
 - El logo es el provisorio, reconstruido del sitio anterior.
 - El correo de recuperación no llega hasta conectar Brevo. Mientras tanto, un administrador genera el enlace desde Usuarios.
+
+## Pedidos e Inicio
+Código en `features/orders` y `features/home`.
+- **Quién puede qué:** `order-permissions.ts` decide los botones. Repite las reglas de la API, que es la que manda: ver `docs/backend/pedidos.md`.
+- **Dos personas a la vez:** si otra cambió el pedido, el panel lo avisa y muestra cómo quedó. No pisa el cambio.
+- **Pedidos nuevos:** los listados se actualizan solos cada minuto mientras la pestaña está a la vista.
+- **Fechas del filtro:** son días de la Argentina y el último se incluye completo.
+- **Textos:** los estados y resultados están en `packages/schemas/src/orders/order-labels.ts`, compartidos con la exportación.
+- **Exportar:** `downloadFile` pide el archivo con la sesión y muestra el error si falla. Usa los mismos filtros que se ven.
+- **Inicio:** pedidos nuevos, propios en seguimiento y correos fallidos, según los permisos. Los borradores de contenido se suman en P5, cuando existan sus pantallas.

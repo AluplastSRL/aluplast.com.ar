@@ -1,5 +1,12 @@
 # Progreso
 
+## 31/12/2026: panel P2, pedidos e inicio
+
+- Listado con filtros, ficha con productos e historial, tomar, reasignar, notas, cerrar, reabrir y exportar en CSV. Inicio con lo pendiente de cada rol.
+- La API agrega al historial el nombre de quien recibió el pedido.
+- **Pendiente de P2:** exportar en PDF. Falta aprobar la librería. Los borradores de contenido del inicio pasan a P5.
+- **Observado:** una compilación del panel falló una vez con un error interno de rolldown y no se repitió en tres intentos seguidos. Causa sin determinar.
+
 ## 31/12/2026: sistema de estilos del panel
 
 - Pedido del responsable antes de seguir: que el aspecto se pueda pulir sin tocar cada pantalla.

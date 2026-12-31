@@ -25,5 +25,6 @@ export * from './content/site-content.schema.ts';
 export * from './enums.ts';
 export * from './media/media.schema.ts';
 export * from './orders/order.schema.ts';
+export * from './orders/order-labels.ts';
 export * from './system/audit.schema.ts';
 export * from './system/email.schema.ts';

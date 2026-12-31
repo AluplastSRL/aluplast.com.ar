@@ -1,11 +1,11 @@
 import { type Database, orders } from '@repo/db';
-import type {
-    CustomerType,
-    Money,
-    OrderExportQuery,
-    OrderOutcome,
-    OrderStatus,
-    Site
+import {
+    CUSTOMER_TYPE_LABELS,
+    type Money,
+    ORDER_OUTCOME_LABELS,
+    ORDER_STATUS_LABELS,
+    type OrderExportQuery,
+    SITE_LABELS
 } from '@repo/schemas';
 import { count } from 'drizzle-orm';
 import { recordAudit } from '../../core/audit.ts';
@@ -13,22 +13,6 @@ import { invalidField } from '../../core/errors.ts';
 import { orderFilters, readItems, readOrders, sumReferencePrices } from './orders.service.ts';
 
 const MAX_ROWS = 5000;
-
-const SITE: Readonly<Record<Site, string>> = { institutional: 'Institucional', design: 'Design' };
-const STATUS: Readonly<Record<OrderStatus, string>> = {
-    new: 'Nuevo',
-    in_progress: 'En seguimiento',
-    closed: 'Cerrado'
-};
-const OUTCOME: Readonly<Record<OrderOutcome, string>> = {
-    sale: 'Venta',
-    no_sale: 'No venta',
-    discarded: 'Descartado'
-};
-const CUSTOMER: Readonly<Record<CustomerType, string>> = {
-    individual: 'Particular',
-    company: 'Empresa'
-};
 
 const HEADER = [
     'Referencia',
@@ -119,15 +103,15 @@ export async function exportOrders({
         return [
             order.reference,
             dateFormat.format(new Date(order.createdAt)),
-            SITE[order.site],
-            STATUS[order.status],
-            order.outcome === null ? null : OUTCOME[order.outcome],
+            SITE_LABELS[order.site],
+            ORDER_STATUS_LABELS[order.status],
+            order.outcome === null ? null : ORDER_OUTCOME_LABELS[order.outcome],
             order.assignee?.name ?? null,
             order.customerName,
             order.customerEmail,
             order.customerPhone,
             order.customerLocality,
-            CUSTOMER[order.customerType],
+            CUSTOMER_TYPE_LABELS[order.customerType],
             order.companyName,
             order.taxId,
             order.projectAddress,

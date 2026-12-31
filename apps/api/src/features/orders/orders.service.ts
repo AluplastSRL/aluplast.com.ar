@@ -152,10 +152,19 @@ export async function getOrder({
             .where(eq(orderEvents.orderId, id))
             .orderBy(asc(orderEvents.createdAt), asc(orderEvents.id))
     ]);
+    const ids = events.flatMap(({ event }) => event.data?.assigneeId ?? []);
+    const people = await db
+        .select({ id: users.id, name: users.name })
+        .from(users)
+        .where(inArray(users.id, ids));
     return {
         ...firstOr404(found),
         items,
-        events: events.map(({ event, actor }) => ({ ...event, actor })),
+        events: events.map(({ event, actor }) => ({
+            ...event,
+            actor,
+            assignee: people.find((person) => person.id === event.data?.assigneeId) ?? null
+        })),
         referenceTotals: sumReferencePrices(items),
         hasUnpricedItems: items.some((item) => item.unitPriceAmount === null)
     };
