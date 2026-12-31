@@ -9,7 +9,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { TextField } from '../../components/ui/fields.tsx';
 import { Stack } from '../../components/ui/layout.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
-import { TextLink } from '../../components/ui/text.tsx';
+import { FormFooter, TextLink } from '../../components/ui/text.tsx';
 import { requestPasswordReset } from '../../features/session/session.ts';
 import { pageTitle } from '../../lib/page-title.ts';
 
@@ -53,7 +53,9 @@ function RecoverPage() {
                     </Stack>
                 </form>
             )}
-            <TextLink to="/ingresar/">Volver al ingreso</TextLink>
+            <FormFooter>
+                <TextLink to="/ingresar/">Volver al ingreso</TextLink>
+            </FormFooter>
         </AccessCard>
     );
 }

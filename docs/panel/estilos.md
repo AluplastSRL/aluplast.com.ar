@@ -27,7 +27,7 @@ Al cambiar un color hay que mantener el contraste: 4,5:1 en textos y 3:1 en el b
 
 ## Componentes
 - **Estructura:** `Stack`, `Row`, `Actions`, `CardGrid`, `FilterBar` y `Card`, en `ui/layout.tsx`.
-- **Texto y enlaces:** `Hint`, `Unbroken`, `TextLink`, `ButtonLink` y `CardLink`, en `ui/text.tsx`.
+- **Texto y enlaces:** `Hint`, `Unbroken`, `TextLink`, `FormFooter` y `CardLink`, en `ui/text.tsx`.
 - **Acciones:** `Button`, `IconButton` y `ActionsMenu`.
 - **Formularios:** `TextField`, `SelectField` y `SearchField`.
 - **Estados y avisos:** `Badge`, `Callout`, `ErrorMessage` y `useNotify`.

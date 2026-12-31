@@ -11,10 +11,9 @@ const VARIANTS = {
 const BASE =
     'inline-flex min-h-control shrink-0 items-center justify-center gap-2 rounded-control py-2 font-emphasis text-label transition-colors disabled:opacity-60';
 
-export type ButtonVariant = keyof typeof VARIANTS;
+type ButtonVariant = keyof typeof VARIANTS;
 
-/** Classes of a button, for links that look like one. */
-export const buttonClass = ({ variant }: { readonly variant: ButtonVariant }) =>
+const buttonClass = ({ variant }: { readonly variant: ButtonVariant }) =>
     `${BASE} px-4 ${VARIANTS[variant]}`;
 
 interface ButtonProps extends Omit<ComponentProps<'button'>, 'className'> {

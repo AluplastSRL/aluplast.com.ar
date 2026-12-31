@@ -9,7 +9,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { TextField } from '../../components/ui/fields.tsx';
 import { Stack } from '../../components/ui/layout.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
-import { TextLink } from '../../components/ui/text.tsx';
+import { FormFooter, TextLink } from '../../components/ui/text.tsx';
 import { currentUserQuery, signIn } from '../../features/session/session.ts';
 import { pageTitle } from '../../lib/page-title.ts';
 import { safeReturnPath } from '../../lib/return-path.ts';
@@ -69,7 +69,9 @@ function SignInPage() {
                     <Button type="submit" isBusy={enter.isPending}>
                         Ingresar
                     </Button>
-                    <TextLink to="/recuperar/">Olvidé mi contraseña</TextLink>
+                    <FormFooter>
+                        <TextLink to="/recuperar/">Olvidé mi contraseña</TextLink>
+                    </FormFooter>
                 </Stack>
             </form>
         </AccessCard>

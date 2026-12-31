@@ -32,12 +32,28 @@ describe('styles', () => {
     });
 
     it('of the components use the names of theme.css', () => {
-        const scale =
-            /\b(?:text|rounded(?:-[a-z]+)?|shadow)-(?:xs|sm|base|md|lg|\d?xl|full)\b|\bfont-(?:medium|semibold|bold)\b/;
-        const color =
-            /\b(?:bg|text|border|outline|fill|stroke)-(?:white|black|[a-z]+-\d{2,3})\b|#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|\brgb\(|\bstyle=/i;
-        const pattern = new RegExp(`${scale.source}|${color.source}`, 'i');
+        const theme = readFileSync(join(SOURCE, 'theme.css'), 'utf8');
+        const names = [
+            ...theme.matchAll(/--(color|text|font-weight|font|radius|shadow)-([a-z-]+):/g)
+        ]
+            .map(([, , name]) => name)
+            .join('|');
+        const prefix =
+            '(?:bg|fill|stroke|outline|ring|from|via|divide|accent|caret|decoration|placeholder|text|font|shadow|border(?:-[trblxyse])?|rounded(?:-(?:[trblse]|tl|tr|bl|br))?)';
+        const structure =
+            '[trblxy](?:-\\d)?|\\d|left|right|center|none|transparent|current|collapse';
+        const unknown = new RegExp(
+            `(?<![\\w-])${prefix}-(?!(?:${names}|${structure})(?![\\w-]))[\\w[#(]`
+        );
+        const bare = /["'` :](?:rounded|shadow)["'` ]/;
+        const loose = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\(|\bstyle=/i;
+        const pattern = new RegExp([unknown, bare, loose].map((one) => one.source).join('|'));
 
+        for (const wrong of ['"bg-brand"', '"text-[13px]"', '"font-normal"', '"rounded"']) {
+            expect(wrong).toMatch(pattern);
+        }
+        expect('"border-l-red-500"').toMatch(pattern);
+        expect('"bg-primary-soft text-center border-b"').not.toMatch(pattern);
         expect(findLines({ folders: ['components'], pattern })).toEqual([]);
     });
 });
