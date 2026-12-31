@@ -22,7 +22,7 @@ export const testConfig: ApiConfig = {
     mediaDirectory: '.media-test'
 };
 
-export const PASSWORD = 'correct horse battery';
+export const PASSWORD = 'Correct horse 1!';
 
 interface RequestOptions {
     readonly method?: string;

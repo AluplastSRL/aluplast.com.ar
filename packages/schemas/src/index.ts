@@ -1,3 +1,4 @@
+export * from './access/password.ts';
 export * from './access/permissions.ts';
 export * from './access/user.schema.ts';
 export * from './catalog/attribute.schema.ts';

@@ -70,8 +70,13 @@ export function PasswordField({
     label,
     hint,
     error,
+    describedBy,
     ...props
-}: FieldOptions & Omit<ComponentProps<'input'>, 'type'>) {
+}: FieldOptions &
+    Omit<ComponentProps<'input'>, 'type'> & {
+        /** Identifier of a longer explanation, next to the field. */
+        readonly describedBy?: string;
+    }) {
     const [isVisible, setIsVisible] = useState(false);
     return (
         <Field label={label} hint={hint} error={error}>
@@ -80,6 +85,10 @@ export function PasswordField({
                     <input
                         {...props}
                         {...control}
+                        aria-describedby={
+                            [control['aria-describedby'], describedBy].filter(Boolean).join(' ') ||
+                            undefined
+                        }
                         type={isVisible ? 'text' : 'password'}
                         autoCapitalize="none"
                         spellCheck={false}

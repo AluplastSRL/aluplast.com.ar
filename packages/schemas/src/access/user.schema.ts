@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { emailSchema, idSchema, nameSchema, timestampSchema } from '../common/fields.ts';
 import { idParamsSchema, pageOf, paginationFields, searchQuerySchema } from '../common/http.ts';
 import { userRoleSchema, userStatusSchema } from '../enums.ts';
+import { PASSWORD_MAX_LENGTH, passwordSchema } from './password.ts';
 import { permissionSchema } from './permissions.ts';
 
 /** Panel user as shown to an administrator. It never includes credentials. */
@@ -18,13 +19,10 @@ export const userSchema = z
     .meta({ id: 'User' });
 export type User = z.infer<typeof userSchema>;
 
-/** Password rules, shared by the panel forms and the API. */
-export const passwordSchema = z.string().min(12).max(128);
-
 /** Email and password sign in. */
 export const signInSchema = z.strictObject({
     email: emailSchema,
-    password: z.string().min(1).max(128)
+    password: z.string().min(1).max(PASSWORD_MAX_LENGTH)
 });
 export type SignIn = z.infer<typeof signInSchema>;
 

@@ -34,7 +34,7 @@ Al cambiar un color hay que mantener el contraste: 4,5:1 en textos y 3:1 en el b
 - **Encabezado:** `PageHeader` lleva el título, el estado y las acciones de la página.
 - **Acciones:** `Button`, `IconButton` y `ActionsMenu`. Los dos primeros y cada acción del menú aceptan un ícono. `quietDanger` es para una acción peligrosa que convive con otras; `danger`, para la ventana que la confirma.
 - **Elegir entre pocas opciones a la vista:** `SegmentedControl`.
-- **Formularios:** `TextField`, `PasswordField`, `TextAreaField`, `SelectField`, `CheckboxField`, `ColorField`, `TextListField`, `MarkdownField`, `NumberField`, `NumberListField`, `SearchField`, `DateFilter`, `DateField` y `CoordinatesField`. `FieldGroup` reúne varios controles bajo un título.
+- **Formularios:** `TextField`, `PasswordField`, `NewPasswordField` (reglas y nivel de seguridad), `TextAreaField`, `SelectField`, `CheckboxField`, `ColorField`, `TextListField`, `MarkdownField`, `NumberField`, `NumberListField`, `SearchField`, `DateFilter`, `DateField` y `CoordinatesField`. `FieldGroup` reúne varios controles bajo un título.
 - **Imágenes:** `Picture`, `Thumbnail`, `FilePicture`, `ColorSample`, `NoPicture`, `PictureName` y `ProgressBar`, en `ui/media.tsx`.
 - **Buscadores:** `SearchPreview`.
 - **Estados y avisos:** `Badge`, `Callout`, `ErrorMessage` y `useNotify`.

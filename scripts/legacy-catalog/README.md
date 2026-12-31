@@ -60,7 +60,7 @@ pnpm legacy:load --api https://api.staging.ejemplo.com
 | Contenidos | `prueba-user@example.com` |
 | Comercial | `prueba-comercial@example.com` |
 
-En una API local la contraseña es `aluplast de prueba`. Fuera de esta máquina no hay valor por defecto: definir `LEGACY_LOAD_USERS_PASSWORD`. El administrador también se puede indicar con `LEGACY_LOAD_EMAIL` y `LEGACY_LOAD_PASSWORD`, sin escribirlos en ningún archivo versionado.
+En una API local la contraseña es `Password123!`. Fuera de esta máquina no hay valor por defecto: definir `LEGACY_LOAD_USERS_PASSWORD`, que tiene que cumplir las reglas del panel y no puede ser esa, que es pública. La carga no cambia la contraseña de un usuario de prueba que ya existe. El administrador también se puede indicar con `LEGACY_LOAD_EMAIL` y `LEGACY_LOAD_PASSWORD`, sin escribirlos en ningún archivo versionado.
 
 ### Qué no se carga
 

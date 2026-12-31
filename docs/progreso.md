@@ -4,6 +4,7 @@
 
 - **Aspecto:** menú lateral azul, tarjetas claras, íconos en las acciones, foto junto al nombre en los listados, estado y acciones arriba de cada ficha, y un Inicio con cifras y accesos rápidos. Sigue con el sistema de variables y componentes de `docs/panel/estilos.md`.
 - **Contraseñas:** se pueden mostrar mientras se escriben, en el ingreso, el alta y Mi cuenta.
+- **Reglas de contraseña:** de 8 a 128 caracteres, con minúscula, mayúscula, número y carácter especial. Antes eran 12 caracteres sin otra regla. Las controlan la API y el panel, que muestra las reglas y una barra de nivel al elegirla. El nivel es orientativo y no impide guardar: cuenta el largo, y algo fácil de adivinar no pasa de «Aceptable». La carga de prueba rechaza fuera de esta máquina la contraseña pública de los usuarios de prueba.
 - **Sitios:** líneas y colores indican si se usan en Aluplast Aberturas, en Aluplast Design o en los dos. Los listados se filtran por sitio con botones siempre a la vista. Migración `0001_catalog_sites`: lo existente queda en los dos.
 - **Buscadores:** un título o resumen vacío muestra el texto que se va a usar y cómo queda. Los sitios públicos tienen que usar la misma función, `defaultSeo`.
 - **Fotos:** la descripción es obligatoria, una por foto. Lo exige también la API.
@@ -13,7 +14,7 @@
 - **Datos locales:** 632 fotos de la carga de prueba recibieron como descripción el nombre de lo que muestran. Conviene mejorarlas con el cliente.
 - **Revisión independiente:** nueve hallazgos. Ocho corregidos, entre ellos colores de Design asignados solo a Aberturas, descripciones que se perdían al cerrar la ventana de subida y nombres recortados al duplicar. El noveno queda como está: repetir la carga no cambia los sitios de lo ya cargado; en la base local se corrigieron aparte.
 - **Límite conocido:** si se suelta una fila con el puntero fuera de la lista mientras la página se desplaza sola, puede quedar un lugar antes del que se veía.
-- Evidencia: lint, controles, tipos, unitarias, build, integración (167 pruebas) y 27 pruebas de navegador aprobadas.
+- Evidencia: lint, controles, tipos, unitarias, build, integración (169 pruebas) y 27 pruebas de navegador aprobadas.
 
 ## 31/12/2026: carga de prueba con los datos del sitio anterior
 

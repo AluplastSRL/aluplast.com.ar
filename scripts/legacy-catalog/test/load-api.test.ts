@@ -5,6 +5,7 @@ import { createLoadApi, type LoadApi, LoadApiError } from '../src/load/api.ts';
 import { createMediaLoader } from '../src/load/files.ts';
 import { createJournal } from '../src/load/journal.ts';
 import { ensurePublished } from '../src/load/load-content.ts';
+import { chooseUsersPassword, LOCAL_USERS_PASSWORD } from '../src/load/users.ts';
 
 const PNG = new Uint8Array(Buffer.from('\u0089PNG\r\n', 'latin1'));
 const URLS = ['https://aluplast.com.ar/media/a.png', 'https://aluplast.com.ar/media/b.png'];
@@ -43,6 +44,17 @@ describe('createLoadApi', () => {
         await expect(signIn).rejects.toThrow(/401/);
         await expect(signIn).rejects.not.toThrow(secret);
         expect(answers).toEqual([]);
+    });
+});
+
+describe('chooseUsersPassword', () => {
+    it('uses the public one only in this machine', () => {
+        const given = LOCAL_USERS_PASSWORD;
+
+        expect(chooseUsersPassword({ given: undefined, isLocal: true })).toBe(given);
+        expect(() => chooseUsersPassword({ given, isLocal: false })).toThrow('pública');
+        expect(() => chooseUsersPassword({ given: undefined, isLocal: false })).toThrow('8');
+        expect(chooseUsersPassword({ given: 'Otra#7ko', isLocal: false })).toBe('Otra#7ko');
     });
 });
 

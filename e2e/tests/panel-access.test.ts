@@ -1,8 +1,8 @@
 import { test as base, expect } from '@playwright/test';
 import { ADMIN, fillSignIn, PANEL_URL, test } from './support.ts';
 
-const PASSWORD = 'una frase larga de prueba';
-const NEW_PASSWORD = 'otra frase larga de prueba';
+const PASSWORD = 'Una frase larga 1!';
+const NEW_PASSWORD = 'Otra frase larga 2!';
 
 test('an invited user chooses a password, signs in and loses the access', async ({
     page,
@@ -33,6 +33,12 @@ test('an invited user chooses a password, signs in and loses the access', async 
     const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const guest = await guestContext.newPage();
     await guest.goto(link);
+    const strength = guest.getByRole('meter', { name: 'Nivel de seguridad' });
+    await guest.getByLabel('Contraseña nueva', { exact: true }).fill('solo minusculas');
+    await expect(strength).toHaveAttribute('aria-valuetext', 'Débil');
+    await guest.getByLabel('Repetir la contraseña', { exact: true }).fill('solo minusculas');
+    await guest.getByRole('button', { name: 'Guardar la contraseña' }).click();
+    await expect(guest.getByText('falta algún tipo de carácter')).toBeVisible();
     await guest.getByLabel('Contraseña nueva', { exact: true }).fill(PASSWORD);
     await guest.getByLabel('Repetir la contraseña', { exact: true }).fill('otra cosa distinta');
     await guest.getByRole('button', { name: 'Guardar la contraseña' }).click();

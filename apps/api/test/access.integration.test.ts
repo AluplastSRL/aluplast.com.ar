@@ -75,8 +75,8 @@ describe('sign in', () => {
 describe('attempt limits', () => {
     it.each([
         ['request-password-reset', 5, { email: 'nobody@example.com' }],
-        ['reset-password', 10, { token: 'x', newPassword: 'a long new password' }],
-        ['change-password', 5, { currentPassword: 'x', newPassword: 'a long new password' }]
+        ['reset-password', 10, { token: 'x', newPassword: 'A long new passw0rd!' }],
+        ['change-password', 5, { currentPassword: 'x', newPassword: 'A long new passw0rd!' }]
     ])('of %s are %i for each address', async (operation, limit, body) => {
         const attempt = (address: string) =>
             api.request(`/api/auth/${operation}`, {
@@ -156,7 +156,7 @@ describe('sign in failures', () => {
         const response = await api.request('/api/auth/change-password', {
             method: 'POST',
             cookie: admin.cookie,
-            body: { currentPassword: PASSWORD, newPassword: 'a long new password' },
+            body: { currentPassword: PASSWORD, newPassword: 'A long new passw0rd!' },
             headers: { origin: 'https://evil.example' }
         });
 
@@ -265,9 +265,9 @@ describe('invitations', () => {
 
         const before = await api.signIn('invitada@example.com');
         const weak = await setPassword(token, 'short');
-        const chosen = await setPassword(token, 'a long new password');
-        const again = await setPassword(token, 'another long password');
-        const after = await api.signIn('invitada@example.com', 'a long new password');
+        const chosen = await setPassword(token, 'A long new passw0rd!');
+        const again = await setPassword(token, 'Another long passw0rd!');
+        const after = await api.signIn('invitada@example.com', 'A long new passw0rd!');
 
         expect(status).toBe(200);
         expect(body.user).toMatchObject({ status: 'invited', email: 'invitada@example.com' });
@@ -275,6 +275,25 @@ describe('invitations', () => {
         expect([weak.status, chosen.status, again.status]).toEqual([400, 200, 400]);
         expect(after.status).toBe(200);
         expect((await me(readCookies(after))).status).toBe(200);
+    });
+
+    it('reject a password that breaks any rule, and the link still works', async () => {
+        const { body } = await invite('reglas@example.com');
+        const token = tokenOf(body.invitationUrl);
+        const answers: string[] = [];
+
+        for (const wrong of ['Aa1!aaa', 'AAAAAA1!', 'aaaaaa1!', 'Aaaaaaa!', 'Aaaaaaa1']) {
+            const response = await setPassword(token, wrong);
+            answers.push(`${response.status} ${await response.text()}`);
+        }
+        const chosen = await setPassword(token, 'Aaaaaa1!');
+
+        expect(answers).toHaveLength(5);
+        for (const answer of answers.slice(1)) {
+            expect(answer).toMatch(/^400 .*Must have lowercase, uppercase/);
+        }
+        expect(answers[0]).toMatch(/^400 /);
+        expect(chosen.status).toBe(200);
     });
 
     it('never store nor log the token', async () => {
@@ -302,7 +321,7 @@ describe('invitations', () => {
             hours: -1
         });
 
-        const response = await setPassword(tokenOf(expired.url), 'a long new password');
+        const response = await setPassword(tokenOf(expired.url), 'A long new passw0rd!');
         const repeated = await invite('vencida@example.com');
 
         expect(response.status).toBe(400);
@@ -314,8 +333,8 @@ describe('invitations', () => {
         const renewed = await post(`/users/${body.user.id}/invitation`);
         const next = (await renewed.json()) as UserInviteResponse;
 
-        const chosen = await setPassword(tokenOf(next.invitationUrl), 'a long new password');
-        const old = await setPassword(tokenOf(body.invitationUrl), 'password of a stranger');
+        const chosen = await setPassword(tokenOf(next.invitationUrl), 'A long new passw0rd!');
+        const old = await setPassword(tokenOf(body.invitationUrl), 'Passw0rd of a stranger!');
 
         expect([chosen.status, old.status]).toEqual([200, 400]);
     });
@@ -324,7 +343,7 @@ describe('invitations', () => {
         const { body } = await invite('cancelada@example.com');
         await post(`/users/${body.user.id}/disable`);
 
-        const response = await setPassword(tokenOf(body.invitationUrl), 'a long new password');
+        const response = await setPassword(tokenOf(body.invitationUrl), 'A long new passw0rd!');
 
         expect(response.status).toBe(400);
     });
@@ -336,7 +355,7 @@ describe('invitations', () => {
             body: { email: 'pendiente@example.com' }
         });
 
-        const response = await setPassword(tokenOf(body.invitationUrl), 'a long new password');
+        const response = await setPassword(tokenOf(body.invitationUrl), 'A long new passw0rd!');
 
         expect(response.status).toBe(200);
     });
@@ -361,8 +380,8 @@ describe('password recovery', () => {
         const { passwordUrl } = (await response.json()) as UserPasswordLinkResponse;
         const token = tokenOf(passwordUrl) ?? 'missing';
         const current = await api.signIn(user.email);
-        const chosen = await setPassword(token, 'a long new password');
-        const again = await setPassword(token, 'another long password');
+        const chosen = await setPassword(token, 'A long new passw0rd!');
+        const again = await setPassword(token, 'Another long passw0rd!');
         const events = await api.db
             .select()
             .from(auditEvents)
@@ -422,7 +441,7 @@ describe('password recovery', () => {
             hours: 1
         });
 
-        const response = await setPassword(tokenOf(url), 'a long new password');
+        const response = await setPassword(tokenOf(url), 'A long new passw0rd!');
 
         expect(response.status).toBe(200);
         expect((await me(user.cookie)).status).toBe(401);
@@ -445,7 +464,7 @@ describe('password change', () => {
         const response = await api.request('/api/auth/change-password', {
             method: 'POST',
             cookie: user.cookie,
-            body: { currentPassword: PASSWORD, newPassword: 'a long new password' }
+            body: { currentPassword: PASSWORD, newPassword: 'A long new passw0rd!' }
         });
 
         const events = await api.db
@@ -455,8 +474,22 @@ describe('password change', () => {
         expect(response.status).toBe(200);
         expect((await me(other)).status).toBe(401);
         expect((await me(readCookies(response))).status).toBe(200);
-        expect((await setPassword(tokenOf(url), 'password of a stranger')).status).toBe(400);
+        expect((await setPassword(tokenOf(url), 'Passw0rd of a stranger!')).status).toBe(400);
         expect(events).toMatchObject([{ actorId: user.id, action: 'update' }]);
+    });
+
+    it('rejects a new password that breaks the rules', async () => {
+        const user = await api.createUser('comercial');
+
+        const response = await api.request('/api/auth/change-password', {
+            method: 'POST',
+            cookie: user.cookie,
+            body: { currentPassword: PASSWORD, newPassword: 'solo minusculas' }
+        });
+
+        expect(response.status).toBe(400);
+        expect(await response.text()).toContain('Must have lowercase, uppercase');
+        expect((await api.signIn(user.email)).status).toBe(200);
     });
 
     it('does nothing with a wrong current password', async () => {
@@ -465,7 +498,7 @@ describe('password change', () => {
         const response = await api.request('/api/auth/change-password', {
             method: 'POST',
             cookie: user.cookie,
-            body: { currentPassword: 'not the password', newPassword: 'a long new password' }
+            body: { currentPassword: 'not the password', newPassword: 'A long new passw0rd!' }
         });
 
         expect(response.status).toBe(400);
@@ -573,7 +606,8 @@ describe('first administrator', () => {
             const create = (email: string, password = PASSWORD) =>
                 createFirstAdmin({ services: own.services, name: 'Primera', email, password });
 
-            await expect(create('first@example.com', 'short')).rejects.toThrow('password');
+            await expect(create('first@example.com', 'short')).rejects.toThrow('contraseña');
+            await expect(create('first@example.com', 'solo minusculas')).rejects.toThrow('reglas');
             await create('First@example.com');
             await expect(create('second@example.com')).rejects.toThrow('already');
 

@@ -11,7 +11,7 @@ import { ApiRequestError, describeError } from '../src/lib/api-error.ts';
 import { contentPolicy } from '../src/lib/content-policy.ts';
 import { formatDateTime } from '../src/lib/dates.ts';
 import { applyFieldErrors } from '../src/lib/form-errors.ts';
-import { configureFormMessages } from '../src/lib/form-messages.ts';
+import { configureFormMessages, translateMessage } from '../src/lib/form-messages.ts';
 import { createQueryClient } from '../src/lib/query-client.ts';
 import { safeReturnPath } from '../src/lib/return-path.ts';
 
@@ -191,16 +191,21 @@ describe('form messages', () => {
         ]);
         expect(messageOf(userSchema.shape.role, 'owner')).toEqual(['Elija una de las opciones.']);
         expect(messageOf(newPasswordFormSchema.shape.newPassword, 'corta')).toEqual([
-            'Use al menos 12 caracteres.'
+            'Use al menos 8 caracteres.',
+            'Must have lowercase, uppercase, a number and a symbol'
         ]);
     });
 
     it('check that the password was repeated', () => {
-        const newPassword = 'una frase larga';
+        const newPassword = 'Una frase larga 1!';
 
         expect(messageOf(newPasswordFormSchema, { newPassword, confirmation: 'otra' })).toEqual([
-            'Las contraseñas no coinciden.'
+            'Must be the same password'
         ]);
+        expect(translateMessage('Must be the same password')).toBe('Las contraseñas no coinciden.');
+        expect(translateMessage('Must have lowercase, uppercase, a number and a symbol')).toContain(
+            'reglas de la contraseña'
+        );
         expect(
             changePasswordFormSchema.safeParse({
                 currentPassword: 'x',

@@ -40,7 +40,7 @@ const database = await createTestDatabase();
 const mediaDirectory = await mkdtemp(join(tmpdir(), 'aluplast-e2e-'));
 try {
     const { db, connectionString } = database;
-    const admin = { email: 'admin@example.com', password: randomUUID() };
+    const admin = { email: 'admin@example.com', password: `Aa1!${randomUUID()}` };
     const auth = createAuth({
         db,
         logger: createLogger({ level: 'error' }),
@@ -57,8 +57,8 @@ try {
     });
     await createFirstAdmin({ services: { db, auth }, name: 'Administración de prueba', ...admin });
     await seedDatabase({ db });
-    const seller = { email: 'comercial@example.com', password: randomUUID() };
-    const editor = { email: 'contenidos@example.com', password: randomUUID() };
+    const seller = { email: 'comercial@example.com', password: `Aa1!${randomUUID()}` };
+    const editor = { email: 'contenidos@example.com', password: `Aa1!${randomUUID()}` };
     const people = [
         { name: 'Comercial de prueba', role: 'comercial', ...seller },
         { name: 'Contenidos de prueba', role: 'user', ...editor }

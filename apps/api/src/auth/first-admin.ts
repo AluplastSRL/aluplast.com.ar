@@ -1,5 +1,5 @@
 import { accounts, users } from '@repo/db';
-import { userInviteSchema } from '@repo/schemas';
+import { passwordSchema, userInviteSchema } from '@repo/schemas';
 import { eq, sql } from 'drizzle-orm';
 import { recordAudit } from '../core/audit.ts';
 import type { AppServices } from '../core/context.ts';
@@ -20,11 +20,12 @@ export async function createFirstAdmin({
     readonly password: string;
 }): Promise<{ readonly id: string }> {
     const input = userInviteSchema.parse({ name, email, role: 'admin' });
-    const { password: passwords, options } = await auth.$context;
-    const minimum = options.emailAndPassword?.minPasswordLength ?? 12;
-    if (password.length < minimum || password.length > 128) {
-        throw new Error(`The password must have between ${minimum} and 128 characters`);
+    if (!passwordSchema.safeParse(password).success) {
+        throw new Error(
+            'La contraseña no cumple las reglas: 8 a 128 caracteres, con minúscula, mayúscula, número y carácter especial'
+        );
     }
+    const { password: passwords } = await auth.$context;
     const hash = await passwords.hash(password);
     return db.transaction(async (tx) => {
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext('users:administrators'))`);

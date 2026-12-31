@@ -1,8 +1,9 @@
 import { accounts, type Database, emailOutbox, sessions, users, verifications } from '@repo/db';
 import type { Logger } from '@repo/logger';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, passwordSchema } from '@repo/schemas';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { createAuthMiddleware } from 'better-auth/api';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { eq } from 'drizzle-orm';
 import { recordAudit } from '../core/audit.ts';
 import type { ApiConfig } from '../core/config.ts';
@@ -64,8 +65,8 @@ export function createAuth({
         emailAndPassword: {
             enabled: true,
             disableSignUp: true,
-            minPasswordLength: 12,
-            maxPasswordLength: 128,
+            minPasswordLength: PASSWORD_MIN_LENGTH,
+            maxPasswordLength: PASSWORD_MAX_LENGTH,
             revokeSessionsOnPasswordReset: true,
             resetPasswordTokenExpiresIn: HOUR,
             // Only the request is saved. The sender creates the link when it sends the email.
@@ -93,7 +94,15 @@ export function createAuth({
         verification: { storeIdentifier: 'hashed' },
         hooks: {
             before: createAuthMiddleware(async (ctx) => {
-                if (ctx.path !== '/change-password') return;
+                const isChange = ctx.path === '/change-password';
+                if (!isChange && ctx.path !== '/reset-password') return;
+                // The library only looks at the length. The link is still good after this.
+                const { error } = passwordSchema.safeParse(ctx.body?.newPassword);
+                if (error !== undefined) {
+                    const message = error.issues[0]?.message ?? 'Invalid password';
+                    throw new APIError('BAD_REQUEST', { message });
+                }
+                if (!isChange) return;
                 // Whoever changes the password may be expelling somebody else.
                 return { context: { body: { ...ctx.body, revokeOtherSessions: true } } };
             }),

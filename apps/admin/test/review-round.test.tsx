@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PasswordField } from '../src/components/ui/fields.tsx';
+import { NewPasswordField } from '../src/components/ui/NewPasswordField.tsx';
 import { SeoCard } from '../src/features/content/SeoCard.tsx';
 import { SiteFilter, SitesField } from '../src/features/content/site-controls.tsx';
 import { isForSites } from '../src/features/products/product-parts.ts';
@@ -22,6 +23,30 @@ describe('PasswordField', () => {
 
         expect([before, during, input.type]).toEqual(['password', 'text', 'password']);
         expect(input.value).toBe('algo');
+    });
+});
+
+describe('NewPasswordField', () => {
+    it('shows the rules that are missing and how good the password is', () => {
+        const show = (value: string) => {
+            cleanup();
+            render(<NewPasswordField label="Contraseña nueva" value={value} onChange={vi.fn()} />);
+            return {
+                level: screen.getByRole('meter').getAttribute('aria-valuetext'),
+                missing: screen
+                    .getAllByRole('listitem')
+                    .filter(({ textContent }) => textContent?.includes('(falta)')).length
+            };
+        };
+
+        expect(show('')).toEqual({ level: 'Sin escribir', missing: 5 });
+        expect(show('mesa')).toEqual({ level: 'Débil', missing: 4 });
+        expect(screen.getByRole('status').textContent).toBe('Nivel: Débil. Reglas que faltan: 4.');
+        expect(show('Mesa#7ko')).toEqual({ level: 'Aceptable', missing: 0 });
+        expect(show('Mesa#7kotruzplin')).toEqual({ level: 'Muy buena', missing: 0 });
+        expect(
+            screen.getByLabelText('Contraseña nueva').getAttribute('aria-describedby')
+        ).toContain(screen.getByRole('list').id);
     });
 });
 

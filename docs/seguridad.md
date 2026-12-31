@@ -6,7 +6,7 @@ Resumen de lo implementado y de lo que falta. El detalle de acceso está en [bac
 
 | Tema | Cómo | Código |
 |---|---|---|
-| Ingreso | Correo y contraseña de 12 caracteres o más. Sin registro público. El error no dice si el correo existe | `apps/api/src/auth` |
+| Ingreso | Correo y contraseña de 8 caracteres o más, con minúscula, mayúscula, número y carácter especial. Sin registro público. El error no dice si el correo existe | `apps/api/src/auth` |
 | Sesión | Cookie `HttpOnly`, `SameSite=Lax` y `Secure` en producción. Siete días, renovada con el uso. Se cierra al desactivar al usuario; un cambio de contraseña cierra las demás | `auth/auth.ts` |
 | Permisos | Cada ruta del panel declara el suyo y la API lo comprueba siempre. Una prueba falla si falta | `core/router.ts` |
 | Solicitudes de otro origen | Se rechaza un cambio del panel enviado desde otro sitio. CORS con lista de orígenes | `auth/middleware.ts`, `app.ts` |
