@@ -184,7 +184,13 @@ export function YoutubeDialog({
                         value={title}
                         onChange={({ target }) => setTitle(target.value)}
                     />
-                    <ErrorMessage error={add.error} />
+                    <ErrorMessage
+                        error={add.error}
+                        overrides={{
+                            forbidden:
+                                'Ese video está en la papelera. Pida a un administrador que lo agregue.'
+                        }}
+                    />
                     <Actions>
                         <Button type="submit" isBusy={add.isPending}>
                             Agregar

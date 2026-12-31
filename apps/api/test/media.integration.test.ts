@@ -120,6 +120,8 @@ describe('media library', () => {
 
         const [first, atOnce] = await Promise.all([add('Uno'), add('Uno')]);
         await panel('DELETE', `/media/${first.id}`);
+        const editor = createPanel({ api, cookie: (await api.createUser('user')).cookie });
+        await editor('POST', '/media/youtube', { videoId: 'abcdefghijk', title: 'Uno' }, 403);
         const again = await add('Otro título');
 
         expect(atOnce.id).toBe(first.id);

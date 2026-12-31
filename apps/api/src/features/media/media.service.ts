@@ -283,13 +283,18 @@ export async function isUploadPending({
 
 /**
  * Adds a video that is already published on YouTube. Each one is kept once: adding it again
- * gives the same file with the title it had, and takes it out of the trash.
+ * gives the same file with the title it had. If it is in the trash it comes back only for
+ * who can restore.
  */
 export async function addYoutubeVideo({
     services: { db },
     actorId,
+    canRestore,
     input
-}: Change & { readonly input: YoutubeMediaInsert }): Promise<MediaRow> {
+}: Change & {
+    readonly canRestore: boolean;
+    readonly input: YoutubeMediaInsert;
+}): Promise<MediaRow> {
     return db.transaction(async (tx) => {
         const [created] = await tx
             .insert(mediaAssets)
@@ -326,6 +331,9 @@ export async function addYoutubeVideo({
                 .for('update')
         );
         if (known.deletedAt === null) return known;
+        if (!canRestore) {
+            throw new ApiError({ code: 'forbidden', message: 'The video is in the trash' });
+        }
         await recordAudit({
             db: tx,
             actorId,
