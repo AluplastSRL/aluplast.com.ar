@@ -17,7 +17,7 @@ import { Actions, Row, Stack } from '../../components/ui/layout.tsx';
 import { ConfirmDialog, Modal } from '../../components/ui/Modal.tsx';
 import { ErrorMessage, useNotify } from '../../components/ui/messages.tsx';
 import { UnsavedChanges } from '../../components/ui/UnsavedChanges.tsx';
-import { describeError, type ErrorOverrides } from '../../lib/api-error.ts';
+import { describeError, type ErrorOverrides, hasErrorCode } from '../../lib/api-error.ts';
 import type { orderStepsFor } from './order-permissions.ts';
 import { applyOrderStep, assigneesQuery, ORDERS_KEY, orderQuery } from './orders.api.ts';
 
@@ -35,6 +35,12 @@ function useOrderStep({ text, onDone }: { readonly text: string; readonly onDone
         onSuccess: (order) => {
             queryClient.setQueryData(orderQuery({ id: order.id }).queryKey, order);
             notify(text);
+            onDone?.();
+        },
+        onError: (error) => {
+            // The window decided over an order that is not like that anymore.
+            if (!hasErrorCode({ error, code: 'conflict' })) return;
+            notify(describeError({ error, overrides: CHANGED }));
             onDone?.();
         },
         onSettled: () => void queryClient.invalidateQueries({ queryKey: ORDERS_KEY })
@@ -74,8 +80,10 @@ export function OrderActions({
                             {
                                 // The button disappears and would leave the focus nowhere.
                                 onSettled: () => document.getElementById('contenido')?.focus(),
-                                onError: (error) =>
-                                    notify(describeError({ error, overrides: CHANGED }))
+                                onError: (error) => {
+                                    if (hasErrorCode({ error, code: 'conflict' })) return;
+                                    notify(describeError({ error, overrides: CHANGED }));
+                                }
                             }
                         )
                     }

@@ -32,8 +32,8 @@ interface DrawnRow {
     readonly isHeader?: boolean;
 }
 
-/** Orders written before letting the server attend other requests. */
-const BATCH = 25;
+/** Longest work, in milliseconds, before letting the server attend other requests. */
+const MAX_WORK_MS = 15;
 
 /**
  * Text that the standard fonts can draw: they have the Western European characters. Any
@@ -54,27 +54,29 @@ const lines = (values: readonly (string | null)[]): string =>
         .join('\n');
 
 /**
- * Splits the products so that every row fits in one page.
+ * Splits the products so that every row fits in one page. Each one is measured once.
  */
 export function splitProducts({
     products,
-    fits
+    heightOf,
+    maxHeight
 }: {
     readonly products: readonly string[];
-    readonly fits: (text: string) => boolean;
+    readonly heightOf: (product: string) => number;
+    readonly maxHeight: number;
 }): string[] {
-    const parts: string[] = [];
-    let current = '';
+    const parts: string[][] = [[]];
+    let used = 0;
     for (const product of products) {
-        const next = current === '' ? product : `${current}\n${product}`;
-        if (current === '' || fits(next)) {
-            current = next;
-        } else {
-            parts.push(current);
-            current = product;
+        const height = heightOf(product);
+        if (used > 0 && used + height > maxHeight) {
+            parts.push([]);
+            used = 0;
         }
+        parts.at(-1)?.push(product);
+        used += height;
     }
-    return [...parts, current];
+    return parts.map((part) => part.join('\n'));
 }
 
 /** Writes the orders as a printable list. The message of the customer is not included. */
@@ -138,13 +140,19 @@ export async function toPdf({
 
     // Leaves room for the header of the page.
     const maxHeight = bottom - MARGIN - 40;
-    const fits = (text: string): boolean =>
-        doc.font(REGULAR, TEXT_SIZE).heightOfString(text, { width: textWidth(PRODUCTS) }) <=
-        maxHeight;
-    for (const [index, order] of orders.entries()) {
-        const [first = '', ...rest] = splitProducts({
+    const heightOf = (text: string): number =>
+        doc.font(REGULAR, TEXT_SIZE).heightOfString(text, { width: textWidth(PRODUCTS) });
+    let resumedAt = performance.now();
+    const rest = async (): Promise<void> => {
+        if (performance.now() - resumedAt < MAX_WORK_MS) return;
+        await setImmediate();
+        resumedAt = performance.now();
+    };
+    for (const order of orders) {
+        const [first = '', ...others] = splitProducts({
             products: order.products.map(toPdfText),
-            fits
+            heightOf,
+            maxHeight
         });
         drawRow({
             texts: [
@@ -162,14 +170,16 @@ export async function toPdf({
                 toPdfText(order.total === '' ? 'Sin precio' : order.total)
             ]
         });
-        for (const products of rest) {
+        for (const products of others) {
+            await rest();
             drawRow({ texts: [`${order.reference}\n(continúa)`, '', '', '', products, ''] });
         }
-        if (index % BATCH === BATCH - 1) await setImmediate();
+        await rest();
     }
 
     const { start, count } = doc.bufferedPageRange();
     for (let page = start; page < start + count; page += 1) {
+        await rest();
         doc.switchToPage(page);
         // Without its margin, writing at the bottom would add a page.
         doc.page.margins.bottom = 0;

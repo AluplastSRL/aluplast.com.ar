@@ -53,6 +53,6 @@ Código en `features/orders` y `features/home`.
 - **Fechas del filtro:** son días de la Argentina y el último se incluye completo.
 - **Textos:** los estados y resultados están en `packages/schemas/src/orders/order-labels.ts`, compartidos con la exportación.
 - **Exportar:** `downloadFile` pide el archivo con la sesión y muestra el error si falla. Usa los mismos filtros que se ven.
-- **Sin guardar:** `UnsavedChanges` pregunta antes de salir de una página con algo escrito. Va dentro del formulario.
+- **Sin guardar:** `UnsavedChanges` pregunta antes de salir de una página con algo escrito. Va dentro del formulario. No pregunta con el botón «Salir» ni cuando la sesión termina sola.
 - **Registros del servidor:** la búsqueda queda en la dirección y puede ser un nombre o un correo. Al desplegar, el proxy del panel no tiene que guardar la parte de la dirección que sigue a `?`.
 - **Inicio:** pedidos nuevos, propios en seguimiento y correos fallidos, según los permisos. Los borradores de contenido se suman en P5, cuando existan sus pantallas.

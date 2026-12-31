@@ -4,8 +4,8 @@
 
 - Listado con filtros, ficha con productos e historial, tomar, reasignar, notas, cerrar, reabrir y exportar en CSV y PDF. Inicio con lo pendiente de cada rol.
 - La API agrega al historial el nombre de quien recibió el pedido.
-- **PDF:** PDFKit 0.21.0, aprobado por el responsable. Medido con 5000 pedidos cortos: 3,2 s y pausas de hasta 27 ms; el límite quedó en 1000.
-- **Revisión independiente:** sin problemas altos. Se corrigieron cuatro medios: filtro de vendedor sin acceso, asignación que pisaba un cambio no visto, nota que se podía perder y foco al tomar un pedido.
+- **PDF:** PDFKit 0.21.0, aprobado por el responsable. El límite es de 1000 pedidos. Medido en esta máquina: 1000 cortos, 0,5 s con pausas de hasta 44 ms; 200 con 50 productos de nombres larguísimos, 3 s y hasta 119 ms.
+- **Revisión independiente:** sin problemas altos. Se corrigieron cuatro medios: filtro de vendedor sin acceso, asignación que pisaba un cambio no visto, nota que se podía perder y foco al tomar un pedido. Una segunda revisión, sobre el PDF y esos arreglos, encontró otros dos medios, también corregidos: el PDF frenaba la API con pedidos largos y una ventana quedaba trabada después de un cambio ajeno.
 - **Encontrado por los recorridos:** el paquete de producción no arrancaba porque una dependencia de PDFKit leía un archivo que no viaja en él (resuelto en `apps/api/vite.config.ts`), y las fechas del filtro no se podían escribir con el teclado (resuelto con `DateFilter`).
 - Los borradores de contenido del inicio pasan a P5, cuando existan sus pantallas.
 - **Observado:** una compilación del panel falló una vez con un error interno de rolldown y no se repitió en tres intentos seguidos. Causa sin determinar.

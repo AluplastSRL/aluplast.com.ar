@@ -135,7 +135,9 @@ export function OrdersPage({
                         <option value={currentUserId}>Yo</option>
                         {isOther && (
                             <option value={filters.vendedor}>
-                                {assignees.isPending ? 'Cargando…' : 'Persona sin acceso'}
+                                {assignees.data === undefined
+                                    ? 'Otra persona'
+                                    : 'Persona sin acceso'}
                             </option>
                         )}
                         {assignees.data

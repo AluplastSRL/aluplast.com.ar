@@ -82,8 +82,19 @@ test('an order is taken, followed, closed and exported', async ({ page, request 
     await dialog.getByRole('button', { name: 'Cerrar el pedido' }).click();
     await expect(dialog.getByLabel('Resultado')).toHaveAttribute('aria-invalid', 'true');
     await dialog.getByLabel('Resultado').selectOption('sale');
+    const stale = await page.context().newPage();
+    await stale.goto(page.url());
+    await stale.getByRole('button', { name: 'Cerrar el pedido' }).click();
+    await stale.getByRole('dialog').getByLabel('Resultado').selectOption('discarded');
     await dialog.getByRole('button', { name: 'Cerrar el pedido' }).click();
     await expect(page.getByText('Cerrado: venta')).toBeVisible();
+
+    // The window that was open in another tab closes, tells it and shows the real result.
+    await stale.getByRole('dialog').getByRole('button', { name: 'Cerrar el pedido' }).click();
+    await expect(stale.getByText('Otra persona cambió este pedido.').first()).toBeVisible();
+    await expect(stale.getByRole('dialog')).toHaveCount(0);
+    await expect(stale.getByText('Cerrado: venta')).toBeVisible();
+    await stale.close();
     await page.getByRole('button', { name: 'Reabrir' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Reabrir' }).click();
     const reassign = page.getByRole('button', { name: 'Reasignar' });

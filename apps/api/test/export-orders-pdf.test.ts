@@ -36,7 +36,7 @@ describe('orders in PDF', () => {
     it('never loses a product when it splits a long order', () => {
         const products = ['a', 'b', 'c', 'd', 'e'];
 
-        const parts = splitProducts({ products, fits: (text) => text.length <= 3 });
+        const parts = splitProducts({ products, heightOf: () => 10, maxHeight: 25 });
 
         expect(parts).toEqual(['a\nb', 'c\nd', 'e']);
     });
@@ -48,8 +48,9 @@ describe('orders in PDF', () => {
         expect(countPages(file)).toBe(1);
     });
 
-    it('fits the longest texts that the API accepts in the expected pages', async () => {
-        const long = 'W'.repeat(200);
+    const long = 'W'.repeat(200);
+
+    it('keeps in one row the longest customer that the API accepts', async () => {
         const extreme = {
             ...order,
             seller: long,
@@ -59,9 +60,21 @@ describe('orders in PDF', () => {
             customerEmail: `${long}@example.com`
         };
 
-        const file = await toPdf({ orders: [extreme, order] });
+        // Both orders fit below the title: an overflow would add a page.
+        expect(countPages(await toPdf({ orders: [extreme] }))).toBe(1);
+    });
 
-        // Title, then the long order in its own page: nothing overflows to an extra one.
-        expect(countPages(file)).toBeLessThanOrEqual(3);
+    it('continues in other pages an order with the most products and the longest names', async () => {
+        const products = Array.from({ length: 50 }, () => `1 x ${long} (${long})`);
+        const file = await toPdf({ orders: [{ ...order, products }] });
+        const [one, five] = await Promise.all(
+            [1, 5].map((amount) =>
+                toPdf({ orders: [{ ...order, products: products.slice(0, amount) }] })
+            )
+        );
+
+        expect(countPages(one ?? file)).toBe(1);
+        expect(countPages(five ?? file)).toBeGreaterThan(1);
+        expect(countPages(file)).toBeGreaterThan(countPages(five ?? file) * 4);
     });
 });
