@@ -17,9 +17,9 @@ No hay endpoints de pago ni de comprobantes: el pedido termina en el envío y lo
 - Pedido en ambos catálogos; admite combinaciones especiales claramente identificadas. En sillones, el servidor calcula el precio de referencia y nunca acepta el del navegador.
 - Persistir snapshot inmutable de nombres, opciones, cantidades y precios. No modificar por cambios posteriores de catálogo.
 - Idempotencia por operación y clave, con hash de payload; mismo contenido devuelve resultado previo, distinto contenido devuelve conflicto.
-- Estado de atención: attentionStatus pending/attended.
+- Estados del pedido: nuevo, en seguimiento y cerrado, con vendedor asignado y resultado (`docs/33`).
 - Avisar a ventas y enviar copia al cliente tras el pedido; reintentos de email sin duplicar pedidos. Propuesta: outbox persistente.
 - Errores: 400 validación, 401 autenticación, 403 permisos, 404 recurso no accesible, 409 conflicto, 429 límite, 503 dependencia temporal. Códigos estables en inglés, mensajes UI español.
 
 ## Admin
-GET /admin/requests con filtros por tipo, fecha y atención; GET /admin/requests/:id; PATCH /admin/requests/:id/attention; GET /admin/requests/export?format=csv|pdf. Admin y comercial autorizados; auditoría de atención y exportaciones. CSV UTF-8 con protección contra fórmulas; PDF con referencia y snapshot.
+GET /admin/requests con filtros por tipo, fecha y atención; GET /admin/requests/:id; acciones de seguimiento en `docs/33`; GET /admin/requests/export?format=csv|pdf. Admin y comercial autorizados; auditoría de atención y exportaciones. CSV UTF-8 con protección contra fórmulas; PDF con referencia y snapshot.

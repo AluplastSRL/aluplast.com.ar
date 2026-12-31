@@ -77,7 +77,7 @@ Las variables locales son opcionales: copiar el `.env.example` de la app como `.
 - **Producción:** no modificar producción, DNS ni cuentas, ni contratar servicios, sin autorización explícita.
 
 ## Límites de la fase actual
-Requieren aprobación previa: el esquema definitivo, los permisos, el diseño final y el staging. Detenerse en los gates G0 a G5 de `docs/31`. Si una contradicción afecta el alcance o los datos, registrarla y pedir una decisión.
+El backend sigue `docs/33-plan-backend.md`, aprobado: esquema, permisos y API. Requieren aprobación previa el diseño final, el staging y todo cambio de ese plan. Detenerse en los gates G0 a G5 de `docs/31`. Si una contradicción afecta el alcance o los datos, registrarla y pedir una decisión.
 
 ## Git
 - Conventional Commits, atómicos y sin líneas de atribución a herramientas o asistentes.
