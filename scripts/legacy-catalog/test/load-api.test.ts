@@ -55,7 +55,7 @@ describe('createMediaLoader', () => {
             journal
         });
 
-        expect(await media.load({ urls: URLS })).toEqual([]);
+        expect(await media.load({ urls: URLS, altText: 'Foto' })).toEqual([]);
         expect(journal.notes).toHaveLength(1);
         expect(journal.problems).toEqual([]);
     });
@@ -68,10 +68,42 @@ describe('createMediaLoader', () => {
             journal
         });
 
-        await media.load({ urls: URLS });
-        await media.load({ urls: URLS });
+        await media.load({ urls: URLS, altText: 'Foto' });
+        await media.load({ urls: URLS, altText: 'Foto' });
 
         expect(journal.problems).toHaveLength(2);
+    });
+
+    it('describes once the pictures of an earlier run, and a failure does not stop it', async () => {
+        const stored = URLS.map((url) => ({
+            id: url,
+            kind: 'image',
+            status: 'ready',
+            provider: 'local',
+            originalName: new URL(url).pathname.slice(1),
+            altText: null
+        }));
+        const sent: string[] = [];
+        const api = {
+            ...brokenApi(400),
+            listAll: async () => stored,
+            send: async ({ path, body }: { path: string; body: unknown }) => {
+                sent.push(`${path} ${JSON.stringify(body)}`);
+                if (path.endsWith(URLS[1] ?? '')) throw new Error('falló');
+                return {};
+            }
+        } as unknown as LoadApi;
+        const journal = createJournal();
+        const media = await createMediaLoader({ api, source: null, journal });
+
+        for (const url of [...URLS, ...URLS.slice(0, 1)]) {
+            await media.describe({ url, altText: 'Una puerta' });
+        }
+
+        expect(sent).toEqual(
+            URLS.map((url) => `/admin/media/${url} ${JSON.stringify({ altText: 'Una puerta' })}`)
+        );
+        expect(journal.problems).toHaveLength(1);
     });
 
     it('stops when the old site refuses the access', async () => {
@@ -83,7 +115,7 @@ describe('createMediaLoader', () => {
             journal: createJournal()
         });
 
-        await expect(media.load({ urls: URLS })).rejects.toThrow(BlockedError);
+        await expect(media.load({ urls: URLS, altText: 'Foto' })).rejects.toThrow(BlockedError);
         // It is not one more problem of the item: the whole load ends.
         const item = ensurePublished({
             context: { api: brokenApi(400), media, journal: createJournal() },
@@ -92,7 +124,7 @@ describe('createMediaLoader', () => {
             name: 'Uno',
             existing: undefined,
             schema: serviceAdminResponseSchema,
-            prepare: async () => ({ files: await media.load({ urls: URLS }) })
+            prepare: async () => ({ files: await media.load({ urls: URLS, altText: 'Foto' }) })
         });
         await expect(item).rejects.toThrow(BlockedError);
     });

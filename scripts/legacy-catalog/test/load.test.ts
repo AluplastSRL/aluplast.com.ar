@@ -10,6 +10,7 @@ import {
     productInsertSchema,
     productModelInsertSchema,
     projectInsertSchema,
+    type Site,
     serviceInsertSchema
 } from '@repo/schemas';
 import { describe, expect, it } from 'vitest';
@@ -88,6 +89,24 @@ describe('plan', () => {
         for (const values of content.branches) branchInsertSchema.parse(values);
         for (const { values } of content.partners) {
             partnerInsertSchema.parse({ ...values, logoMediaId: ID });
+        }
+    });
+
+    it('knows in which sites each line and color is used', () => {
+        const colorsOf = (site: Site) =>
+            new Set(
+                catalog.finishes
+                    .filter(({ values }) => values.sites?.includes(site))
+                    .map(({ values }) => values.slug)
+            );
+        const [inDesign, inOpenings] = [colorsOf('design'), colorsOf('institutional')];
+
+        // Listed in its page of materials, which is outside the catalog.
+        expect(inDesign.has('anodizado-natural')).toBe(true);
+        expect(inOpenings.has('anodizado-natural')).toBe(true);
+        expect(inDesign.has('anodizado-natural-lijado')).toBe(false);
+        for (const { site, finishSlugs } of catalog.products) {
+            for (const slug of finishSlugs) expect(colorsOf(site)).toContain(slug);
         }
     });
 

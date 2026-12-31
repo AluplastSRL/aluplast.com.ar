@@ -44,7 +44,9 @@ pnpm legacy:load --api https://api.staging.ejemplo.com
 - **Destino:** solo acepta esta máquina o una dirección con `https` y una parte que diga que es de pruebas (`staging`, `stg`, `test`, `testing`, `qa`, `dev` o `pruebas`), sin contar el dominio. No hay opción para saltearlo. Tampoco corre con `CI` definido.
 - **Dirección local:** usar `localhost`, como en `API_URL`, y no `127.0.0.1`.
 - **Archivos:** la primera vez descarga del sitio anterior unos 700 archivos, 350 MB estimados, de a uno cada 400 ms. Quedan en `.legacy-cache/files` y las corridas siguientes no los piden de nuevo.
-- **Repetir:** agrega lo que falta, incluidas las fotos que antes fallaron. No cambia los textos editados en el panel ni devuelve lo que está archivado o en la papelera.
+- **Repetir:** agrega lo que falta, incluidas las fotos que antes fallaron y la descripción de las que no la tienen. No cambia los textos editados en el panel ni devuelve lo que está archivado o en la papelera.
+- **Descripción de las fotos:** el sitio anterior no la publica. Se usa el nombre de lo que muestran, para reemplazarla después por una mejor.
+- **Sitios de líneas y colores:** según dónde los publica el sitio anterior. Solo se asignan al crearlos.
 - **Cuidado con los borradores:** una carga interrumpida los deja a medias, así que la siguiente publica los que tengan la misma dirección que algo del sitio anterior. Para ocultar algo, archivarlo.
 - **Galerías vacías:** si a algo se le quitan todas las imágenes, la próxima corrida las vuelve a poner.
 - **Base:** conviene una sin los datos ficticios de `pnpm db:seed`, para no mezclarlos.

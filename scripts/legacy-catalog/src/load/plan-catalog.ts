@@ -1,12 +1,13 @@
-import type {
-    AttributeInsert,
-    CategoryInsert,
-    FinishInsert,
-    LineInsert,
-    Measure,
-    ProductInsert,
-    ProductModelInsert,
-    Site
+import {
+    type AttributeInsert,
+    type CategoryInsert,
+    type FinishInsert,
+    type LineInsert,
+    type Measure,
+    type ProductInsert,
+    type ProductModelInsert,
+    SITES,
+    type Site
 } from '@repo/schemas';
 import type { Measure as LegacyMeasure, NormalizedProduct, RawProduct } from '../schemas.ts';
 import { CATALOG_PATHS } from '../urls.ts';
@@ -128,10 +129,15 @@ const TEXTURE = /\/img\/textures\/[^/]+$/;
 /** Structure colors, once each, and the fabrics named in the published combinations. */
 function planFinishes({ content, products }: Manifests): PlannedFinish[] {
     const found = new Map<string, PlannedFinish>();
-    for (const { type, title, data, mediaUrls } of content) {
+    const listedIn = new Map<string, Site[]>();
+    for (const { type, title, data, mediaUrls, sourceUrl } of content) {
         const swatchUrl = mediaUrls[0];
         if (type !== 'finish' || swatchUrl === undefined || !TEXTURE.test(swatchUrl)) continue;
         const key = toMatchKey({ text: title });
+        const site = new URL(sourceUrl).pathname.startsWith('/aluplast-design/')
+            ? 'design'
+            : 'institutional';
+        listedIn.set(key, unique([...(listedIn.get(key) ?? []), site]));
         const series = typeof data.series === 'string' ? data.series : null;
         // Both sites list the same colors, and only one of them gives the details.
         if (found.has(key) && series === null) continue;
@@ -148,12 +154,22 @@ function planFinishes({ content, products }: Manifests): PlannedFinish[] {
         });
     }
     for (const product of products) {
-        const name = readCombination({ product })?.fabric;
+        const combination = readCombination({ product });
+        const structure = toMatchKey({ text: combination?.structure ?? '' });
+        if (found.has(structure)) {
+            listedIn.set(structure, unique([...(listedIn.get(structure) ?? []), product.catalog]));
+        }
+        const name = combination?.fabric;
         if (!name) continue;
+        const key = toMatchKey({ text: name });
+        listedIn.set(key, unique([...(listedIn.get(key) ?? []), product.catalog]));
         const values = { kind: 'fabric', name, slug: toSlug({ text: name }) } as const;
-        found.set(toMatchKey({ text: name }), { values, swatchUrl: null });
+        found.set(key, { values, swatchUrl: null });
     }
-    return [...found.values()];
+    return [...found].map(([key, { values, swatchUrl }]) => ({
+        values: { ...values, sites: SITES.filter((site) => listedIn.get(key)?.includes(site)) },
+        swatchUrl
+    }));
 }
 
 /** Options with several values can be filtered. The rest only describe the product. */
@@ -250,7 +266,14 @@ export function planCatalog({ manifests }: { readonly manifests: Manifests }): C
     const lines = unique(manifests.products.flatMap(({ line }) => (line === null ? [] : [line])));
     return {
         categories: planCategories(manifests),
-        lines: lines.map((name) => ({ name, slug: toSlug({ text: name }) })),
+        lines: lines.map((name) => ({
+            name,
+            slug: toSlug({ text: name }),
+            // Those of the products that were published in it.
+            sites: SITES.filter((site) =>
+                manifests.products.some(({ line, catalog }) => line === name && catalog === site)
+            )
+        })),
         finishes,
         attributes: planAttributes(manifests),
         products: manifests.products.map((product, position) => {
