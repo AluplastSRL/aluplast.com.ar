@@ -92,6 +92,7 @@ const DATABASE_ERRORS: Readonly<Record<string, { code: ErrorCode; message: strin
     },
     '23514': { code: 'conflict', message: 'The change breaks a data rule' },
     '40P01': { code: 'conflict', message: 'Another change was in progress. Try again' },
+    '22008': { code: 'validation_failed', message: 'A date is out of range' },
     '22021': { code: 'validation_failed', message: 'A text has characters that are not valid' },
     '22P05': { code: 'validation_failed', message: 'A text has characters that are not valid' }
 };

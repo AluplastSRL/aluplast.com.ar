@@ -169,7 +169,7 @@ export function registerContentRoutes<TRow extends ContentRow, TQuery extends Co
         },
         {
             name: 'restore',
-            summary: 'Sacar de la papelera como borrador',
+            summary: 'Sacar de la papelera. Queda oculto',
             permission: restore,
             run: service.restore
         }

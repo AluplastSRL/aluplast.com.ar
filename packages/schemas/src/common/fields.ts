@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-/** Opaque identifier of every entity. */
-export const idSchema = z.uuid();
+/** Opaque identifier of every entity, in lowercase as the database returns it. */
+export const idSchema = z.uuid().toLowerCase();
 
 /** UTC instant in ISO 8601 with milliseconds, as stored and as sent over HTTP. */
 export const timestampSchema = z.iso.datetime();

@@ -1,5 +1,6 @@
 import { auditEvents, type Database } from '@repo/db';
 import type { AuditAction, AuditChanges, AuditEntity } from '@repo/schemas';
+import { stableJson } from './stable-json.ts';
 
 /** Columns that change on every write and add no information. */
 const IGNORED = new Set(['createdAt', 'updatedAt']);
@@ -17,7 +18,7 @@ export function diffRows({
         Object.entries(after)
             .filter(
                 ([key, value]) =>
-                    !IGNORED.has(key) && JSON.stringify(previous.get(key)) !== JSON.stringify(value)
+                    !IGNORED.has(key) && stableJson(previous.get(key)) !== stableJson(value)
             )
             .map(([key, value]) => [key, { from: previous.get(key) ?? null, to: value ?? null }])
     );

@@ -1,11 +1,59 @@
 import { type Database, redirects } from '@repo/db';
 import { buildPagePath, type PageKind, SITES, type Site } from '@repo/schemas';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, ne, sql } from 'drizzle-orm';
 import { recordAudit } from '../../core/audit.ts';
 
 /** Sites where a page exists. Entities without `site` belong to both. */
 export function sitesOf({ site }: { readonly site: Site | undefined }): readonly Site[] {
     return site === undefined ? SITES : [site];
+}
+
+/**
+ * Changes of redirects and addresses run one after the other until the transaction ends.
+ * Otherwise two valid changes at the same time could form a loop.
+ */
+export async function lockRedirects({ db }: { readonly db: Database }): Promise<void> {
+    await db.execute(sql`select pg_advisory_xact_lock(hashtext('redirects'))`);
+}
+
+/** Redirects that ended in an address that moved go straight to the new one. */
+export async function repointRedirects({
+    db,
+    actorId,
+    site,
+    fromPath,
+    toPath,
+    exceptId
+}: {
+    readonly db: Database;
+    readonly actorId: string;
+    readonly site: Site;
+    readonly fromPath: string;
+    readonly toPath: string;
+    /** Redirect that is being edited. */
+    readonly exceptId?: string;
+}): Promise<void> {
+    const moved = await db
+        .update(redirects)
+        .set({ toPath })
+        .where(
+            and(
+                eq(redirects.site, site),
+                eq(redirects.toPath, fromPath),
+                exceptId === undefined ? undefined : ne(redirects.id, exceptId)
+            )
+        )
+        .returning({ id: redirects.id });
+    for (const { id } of moved) {
+        await recordAudit({
+            db,
+            actorId,
+            action: 'update',
+            entity: 'redirect',
+            entityId: id,
+            changes: { toPath: { from: fromPath, to: toPath } }
+        });
+    }
 }
 
 /**
@@ -23,6 +71,7 @@ export async function claimAddress({
     readonly sites: readonly Site[];
     readonly path: string;
 }): Promise<void> {
+    await lockRedirects({ db });
     const removed = await db
         .delete(redirects)
         .where(and(inArray(redirects.site, [...sites]), eq(redirects.fromPath, path)))
@@ -63,21 +112,7 @@ export async function moveAddress({
     const sites = sitesOf({ site });
     await claimAddress({ db, actorId, sites, path: toPath });
     for (const target of sites) {
-        const moved = await db
-            .update(redirects)
-            .set({ toPath })
-            .where(and(eq(redirects.site, target), eq(redirects.toPath, fromPath)))
-            .returning({ id: redirects.id });
-        for (const { id } of moved) {
-            await recordAudit({
-                db,
-                actorId,
-                action: 'update',
-                entity: 'redirect',
-                entityId: id,
-                changes: { toPath: { from: fromPath, to: toPath } }
-            });
-        }
+        await repointRedirects({ db, actorId, site: target, fromPath, toPath });
         const [created] = await db
             .insert(redirects)
             .values({ site: target, fromPath, toPath, origin: 'automatic' })
