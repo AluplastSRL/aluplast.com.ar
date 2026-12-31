@@ -6,6 +6,7 @@ import {
     userInviteSchema,
     userListQuerySchema,
     userListResponseSchema,
+    userPasswordLinkResponseSchema,
     userRoleUpdateSchema,
     userSchema
 } from '@repo/schemas';
@@ -13,6 +14,7 @@ import type { AppServices } from '../../core/context.ts';
 import { adminRoute, createRouter, jsonBody } from '../../core/router.ts';
 import {
     changeRole,
+    createRecoveryLink,
     inviteUser,
     listUsers,
     renewInvitation,
@@ -90,6 +92,27 @@ export function createUserRoutes({ services }: { readonly services: AppServices 
         async (c) =>
             c.json(
                 await renewInvitation({
+                    services,
+                    actorId: c.get('actor').id,
+                    id: c.req.valid('param').id
+                }),
+                200
+            )
+    );
+
+    router.openapi(
+        adminRoute({
+            method: 'post',
+            path: '/admin/users/{id}/password-link',
+            tag,
+            permission,
+            summary: 'Generar un enlace para quien olvidó su contraseña',
+            request: { params },
+            response: userPasswordLinkResponseSchema
+        }),
+        async (c) =>
+            c.json(
+                await createRecoveryLink({
                     services,
                     actorId: c.get('actor').id,
                     id: c.req.valid('param').id

@@ -9,6 +9,8 @@ const SET_PASSWORD_PATH = '/definir-contrasena/';
 
 export const INVITATION_HOURS = 72;
 export const RECOVERY_HOURS = 1;
+/** Longer than an email because an administrator delivers it by hand. */
+export const SHARED_RECOVERY_HOURS = 24;
 
 /** Cancels every link of a user. Better Auth keeps the old ones valid otherwise. */
 export async function revokePasswordLinks({

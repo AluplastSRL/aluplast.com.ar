@@ -42,9 +42,9 @@ El panel llama a la API con `credentials: 'include'`. En producción, panel y AP
 
 ## Invitaciones y recuperación
 - Al invitar, la API devuelve el enlace una sola vez y el administrador lo comparte. Vence a las 72 horas.
-- El enlace abre `/definir-contrasena/#token=…` en el panel. El fragmento no viaja al servidor ni aparece en sus registros. Esa pantalla todavía no existe.
+- El enlace abre `/definir-contrasena/#token=…` en el panel. El fragmento no viaja al servidor ni aparece en sus registros.
 - Los tokens se guardan con hash. No se escriben en registros, auditoría ni correos pendientes.
-- La recuperación deja un correo pendiente por usuario y hora. No llega a nadie hasta conectar el envío; mientras tanto, un usuario sin contraseña necesita ayuda de quien administra el servidor.
+- La recuperación deja un correo pendiente por usuario y hora. No llega a nadie hasta conectar el envío; mientras tanto, un administrador genera el enlace con `POST /api/v1/admin/users/{id}/password-link` y lo comparte. Vence a las 24 horas, la contraseña anterior sirve hasta elegir la nueva y la auditoría registra quién lo pidió.
 - Un enlace nuevo anula los anteriores del mismo usuario. También los anulan elegir una contraseña, desactivar y activar.
 - Elegir una contraseña nueva cierra las otras sesiones y queda en la auditoría.
 

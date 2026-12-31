@@ -4,7 +4,8 @@ import { and, count, eq, exists, isNull, ne, sql } from 'drizzle-orm';
 import {
     createPasswordLink,
     INVITATION_HOURS,
-    revokePasswordLinks
+    revokePasswordLinks,
+    SHARED_RECOVERY_HOURS
 } from '../../auth/password-link.ts';
 import { diffRows, recordAudit } from '../../core/audit.ts';
 import type { AppServices } from '../../core/context.ts';
@@ -166,6 +167,43 @@ export async function renewInvitation({
         }
         await recordAudit({ db: tx, actorId, action: 'invite', entity: 'user', entityId: id });
         return linkFor({ services: { ...services, db: tx }, id });
+    });
+}
+
+/**
+ * Creates a link for an active user who forgot the password. The current password keeps
+ * working until a new one is chosen, and the audit shows who asked for the link.
+ */
+export async function createRecoveryLink({
+    services,
+    actorId,
+    id
+}: {
+    readonly services: Context;
+    readonly actorId: string;
+    readonly id: string;
+}) {
+    return services.db.transaction(async (tx) => {
+        await tx.select({ id: users.id }).from(users).where(eq(users.id, id)).for('update');
+        const user = await findUser({ db: tx, id });
+        if (!user.hasPassword || user.disabledAt !== null) {
+            throw new ApiError({ code: 'conflict', message: 'The user is not active' });
+        }
+        await recordAudit({
+            db: tx,
+            actorId,
+            action: 'update',
+            entity: 'user',
+            entityId: id,
+            changes: { passwordLink: { from: null, to: 'created' } }
+        });
+        const { url, expiresAt } = await createPasswordLink({
+            ...services,
+            db: tx,
+            userId: id,
+            hours: SHARED_RECOVERY_HOURS
+        });
+        return { user: toUser(user), passwordUrl: url, expiresAt: expiresAt.toISOString() };
     });
 }
 
