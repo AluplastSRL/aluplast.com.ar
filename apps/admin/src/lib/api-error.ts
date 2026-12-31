@@ -1,7 +1,7 @@
 import type { ErrorCode, ErrorResponse } from '@repo/schemas';
 
 /** Codes of the API plus the failures that happen before getting a valid answer. */
-export type RequestErrorCode = ErrorCode | 'network' | 'invalid_response';
+export type RequestErrorCode = ErrorCode | 'network' | 'timeout' | 'invalid_response';
 
 type FieldError = NonNullable<ErrorResponse['error']['fields']>[number];
 
@@ -37,6 +37,8 @@ const MESSAGES: Readonly<Record<RequestErrorCode, string>> = {
     unavailable: 'El servicio no está disponible en este momento.',
     internal: 'Ocurrió un error inesperado. Intente de nuevo.',
     network: 'No se pudo conectar. Revise su conexión e intente de nuevo.',
+    timeout:
+        'El servidor tardó demasiado en responder. Si estaba guardando algo, revise si quedó guardado antes de intentar de nuevo.',
     invalid_response: 'La respuesta del servidor no es válida. Actualice la página.'
 };
 

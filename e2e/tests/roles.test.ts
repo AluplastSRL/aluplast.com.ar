@@ -1,5 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
-import { ADMIN_SESSION, EDITOR_SESSION, PANEL_URL, SELLER_SESSION } from './support.ts';
+import { expect, type Page } from '@playwright/test';
+import { ADMIN_SESSION, EDITOR_SESSION, PANEL_URL, SELLER_SESSION, test } from './support.ts';
 
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });

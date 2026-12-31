@@ -72,6 +72,9 @@ export const addYoutubeVideo = (video: YoutubeMediaInsert) =>
         schema: mediaAdminResponseSchema
     });
 
+/** Longest wait without sending anything. A large file can take much more in total. */
+const STALLED_MS = 60_000;
+
 /** Sends the file straight to the storage. `fetch` cannot tell how much was sent. */
 function sendFile({
     upload: { method, url, fields },
@@ -88,13 +91,21 @@ function sendFile({
         const fail = () =>
             reject(new ApiRequestError({ code: 'network', message: 'The file was not received' }));
         const request = new XMLHttpRequest();
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const waitMore = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => request.abort(), STALLED_MS);
+        };
+        request.onloadend = () => clearTimeout(timer);
         request.open(method, url);
         request.upload.onprogress = ({ loaded, total }) => {
+            waitMore();
             if (total > 0) onProgress(Math.round((loaded / total) * 100));
         };
         request.onload = () => (request.status >= 200 && request.status < 300 ? resolve() : fail());
         request.onerror = fail;
         request.onabort = fail;
+        waitMore();
         signal.addEventListener('abort', () => request.abort(), { once: true });
         if (method === 'PUT') {
             request.send(file);

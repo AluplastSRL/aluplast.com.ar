@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { ADMIN, fillSignIn, PANEL_URL } from './support.ts';
+import { test as base, expect } from '@playwright/test';
+import { ADMIN, fillSignIn, PANEL_URL, test } from './support.ts';
 
 const PASSWORD = 'una frase larga de prueba';
 const NEW_PASSWORD = 'otra frase larga de prueba';
@@ -139,4 +139,29 @@ test('a link without token is explained and pages cannot be framed', async ({ pa
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('El enlace no es válido');
     expect(response?.headers()['x-frame-options']).toBe('DENY');
+});
+
+// Without the check of `support.ts`: here something is blocked on purpose.
+base('the panel does not run code that is not its own', async ({ page }) => {
+    const first = await page.goto(`${PANEL_URL}/ingresar/`);
+    const second = await page.request.get(`${PANEL_URL}/ingresar/`);
+    const blocked = page.waitForEvent('console', (message) =>
+        message.text().includes('Content Security Policy')
+    );
+
+    // As a text with a script would do if it reached the page.
+    await page.evaluate(() => {
+        const script = document.createElement('script');
+        script.textContent = 'document.title = "changed"';
+        document.body.append(script);
+        document.body.insertAdjacentHTML('beforeend', '<img src="x:" onerror="document.title=1">');
+    });
+    await blocked;
+
+    await expect(page).not.toHaveTitle(/changed|1/);
+    const policies = [first?.headers(), second.headers()].map(
+        (headers) => headers?.['content-security-policy']
+    );
+    expect(policies[0]).toContain("script-src 'self' 'nonce-");
+    expect(policies[0]).not.toBe(policies[1]);
 });

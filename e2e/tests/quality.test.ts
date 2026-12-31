@@ -1,5 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
-import { ADMIN_SESSION, PANEL_URL } from './support.ts';
+import { expect, type Page } from '@playwright/test';
+import { ADMIN_SESSION, PANEL_URL, test } from './support.ts';
 
 test.use({ storageState: ADMIN_SESSION });
 

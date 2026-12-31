@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { type BrowserContext, test as base, expect, type Page } from '@playwright/test';
 
 /** Administrator created by `run.ts` for this execution. */
 export const ADMIN = {
@@ -31,6 +31,29 @@ export const PICTURE = {
         'base64'
     )
 };
+
+/** Test that also fails if the content policy of the panel blocks something that a page uses. */
+export const test = base.extend<{ readonly blockedContent: undefined }>({
+    blockedContent: [
+        async ({ browser, context }, use) => {
+            const blocked: string[] = [];
+            const watch = (opened: BrowserContext) => {
+                opened.on('console', (message) => {
+                    if (message.text().includes('Content Security Policy')) {
+                        blocked.push(message.text());
+                    }
+                });
+            };
+            watch(context);
+            // Those that the test opens for another person.
+            browser.on('context', watch);
+            await use(undefined);
+            browser.off('context', watch);
+            expect(blocked).toEqual([]);
+        },
+        { auto: true }
+    ]
+});
 
 /** Fills the sign-in form that is already open. */
 export async function fillSignIn({
