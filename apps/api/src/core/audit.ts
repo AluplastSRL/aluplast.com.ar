@@ -24,6 +24,10 @@ export function diffRows({
     );
 }
 
+/** Keeps the name of what is deleted for good: afterwards nothing else tells it. */
+export const lastName = (name: string | null | undefined): AuditChanges | null =>
+    name ? { name: { from: name, to: null } } : null;
+
 /**
  * Records who did what. Call it inside the transaction of the change, so there is no
  * change without its trace. Never pass personal data of customers in `changes`.

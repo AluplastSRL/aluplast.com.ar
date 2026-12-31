@@ -74,6 +74,12 @@ En desarrollo se guardan en `MEDIA_DIRECTORY`. En producción la subida responde
 
 Un archivo en uso no se puede eliminar. Una tabla nueva que use archivos se agrega a `REFERENCES` en `media.service.ts`.
 
+## Auditoría
+`GET /admin/audit-events` lista los cambios, el más reciente primero, con filtros por persona, acción y elemento.
+- `subject` trae el nombre actual, el sitio y el `id` del elemento cuya página lo muestra: el de una publicación es su producto. Se arma en `features/audit/audit-subjects.ts`; una entidad nueva se agrega ahí.
+- Un borrado definitivo guarda el nombre en `changes`, con `lastName`, porque después no queda de dónde leerlo. En ese caso `subject.id` es `null`.
+- El autor de una reseña no se nombra ni se guarda nunca. Los campos privados se registran como cambiados, sin su valor.
+
 ## Vista previa
 `POST /admin/previews` devuelve un enlace firmado que vence a los 30 minutos y muestra un solo borrador en `GET /previews/{entity}/{token}`, con la forma de su página pública. Sirve para `product`, `project`, `news`, `service` y `branch`.
 

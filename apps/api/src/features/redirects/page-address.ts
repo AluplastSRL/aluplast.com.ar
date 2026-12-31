@@ -85,7 +85,8 @@ export async function claimAddress({
             entityId: redirect.id,
             changes: {
                 fromPath: { from: redirect.fromPath, to: null },
-                toPath: { from: redirect.toPath, to: null }
+                toPath: { from: redirect.toPath, to: null },
+                site: { from: redirect.site, to: null }
             }
         });
     }

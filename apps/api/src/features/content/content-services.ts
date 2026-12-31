@@ -120,7 +120,8 @@ export const faqService = createContentService<Faq, FaqListQuery>({
 export const reviewService = createContentService<Review, ReviewListQuery>({
     table: reviews,
     entity: 'review',
-    privateFields: ['authorName', 'text'],
+    // The link of a review can lead to its author.
+    privateFields: ['authorName', 'text', 'sourceUrl'],
     searchColumns: [reviews.authorName, reviews.text],
     orderBy: [asc(reviews.position), desc(reviews.createdAt)],
     filters: ({ branchId, status }) => [

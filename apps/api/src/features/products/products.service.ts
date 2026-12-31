@@ -20,7 +20,7 @@ import type {
     ProductUpdate
 } from '@repo/schemas';
 import { and, asc, count, desc, eq, exists, inArray, isNotNull, isNull } from 'drizzle-orm';
-import { diffRows, recordAudit } from '../../core/audit.ts';
+import { diffRows, lastName, recordAudit } from '../../core/audit.ts';
 import { containsText, firstOr404, pageWindow } from '../../core/query.ts';
 import { toAdminMedia } from '../media/media.service.ts';
 import { loadCovers } from './product-cards.ts';
@@ -321,7 +321,7 @@ export async function changeProductTrash({
     action
 }: ProductChange & { readonly action: 'delete' | 'restore' | 'purge' }): Promise<void> {
     await db.transaction(async (tx) => {
-        await lockProduct({ db: tx, id, isDeleted: action !== 'delete' });
+        const { name } = await lockProduct({ db: tx, id, isDeleted: action !== 'delete' });
         if (action === 'purge') {
             await tx.delete(products).where(eq(products.id, id));
         } else {
@@ -339,6 +339,13 @@ export async function changeProductTrash({
                     )
                 );
         }
-        await recordAudit({ db: tx, actorId, action, entity: 'product', entityId: id });
+        await recordAudit({
+            db: tx,
+            actorId,
+            action,
+            entity: 'product',
+            entityId: id,
+            changes: action === 'purge' ? lastName(name) : null
+        });
     });
 }

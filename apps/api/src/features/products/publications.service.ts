@@ -7,7 +7,7 @@ import type {
 } from '@repo/schemas';
 import { buildPagePath } from '@repo/schemas';
 import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm';
-import { diffRows, recordAudit } from '../../core/audit.ts';
+import { diffRows, lastName, recordAudit } from '../../core/audit.ts';
 import { ApiError, invalidField } from '../../core/errors.ts';
 import { firstOr404 } from '../../core/query.ts';
 import { claimAddress, moveAddress } from '../redirects/page-address.ts';
@@ -210,7 +210,7 @@ export async function removePublication({
     site
 }: PublicationChange): Promise<void> {
     await db.transaction(async (tx) => {
-        await lockProduct({ db: tx, id });
+        const { name } = await lockProduct({ db: tx, id });
         const publication = await findPublication({ db: tx, id, site });
         if (publication.status === 'published') {
             throw new ApiError({ code: 'conflict', message: 'Archive the publication first' });
@@ -221,7 +221,8 @@ export async function removePublication({
             actorId,
             action: 'delete',
             entity: 'product_publication',
-            entityId: publication.id
+            entityId: publication.id,
+            changes: { ...lastName(name), site: { from: site, to: null } }
         });
     });
 }

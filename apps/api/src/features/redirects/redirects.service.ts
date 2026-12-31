@@ -269,14 +269,18 @@ export async function deleteRedirect({ db, actorId, id }: Change & { readonly id
         if (deleted === undefined) {
             throw new ApiError({ code: 'not_found', message: 'Not found' });
         }
-        const { fromPath, toPath } = deleted;
+        const { fromPath, toPath, site } = deleted;
         await recordAudit({
             db: tx,
             actorId,
             action: 'purge',
             entity: 'redirect',
             entityId: id,
-            changes: { fromPath: { from: fromPath, to: null }, toPath: { from: toPath, to: null } }
+            changes: {
+                fromPath: { from: fromPath, to: null },
+                toPath: { from: toPath, to: null },
+                site: { from: site, to: null }
+            }
         });
         return deleted;
     });

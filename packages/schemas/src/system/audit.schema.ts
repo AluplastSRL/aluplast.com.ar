@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { idSchema, timestampSchema } from '../common/fields.ts';
 import { pageOf, paginationFields } from '../common/http.ts';
-import { auditActionSchema } from '../enums.ts';
+import { auditActionSchema, siteSchema } from '../enums.ts';
 
 /** Kinds of entity that leave a trace when they change. */
 export const AUDIT_ENTITIES = [
@@ -56,8 +56,22 @@ export const auditListQuerySchema = z.object({
 });
 export type AuditListQuery = z.infer<typeof auditListQuerySchema>;
 
+/**
+ * What an event is about, as it is called today. `id` is the one of the item whose page
+ * shows it: the product, for a publication. It is `null` when the item was deleted for good.
+ */
+export const auditSubjectSchema = z.object({
+    id: idSchema.nullable(),
+    name: z.string().nullable(),
+    site: siteSchema.nullable()
+});
+export type AuditSubject = z.infer<typeof auditSubjectSchema>;
+
 export const auditEventResponseSchema = auditEventSchema
-    .extend({ actor: z.object({ id: idSchema, name: z.string() }).nullable() })
+    .extend({
+        actor: z.object({ id: idSchema, name: z.string() }).nullable(),
+        subject: auditSubjectSchema.nullable()
+    })
     .meta({ id: 'AuditEvent' });
 export type AuditEventResponse = z.infer<typeof auditEventResponseSchema>;
 

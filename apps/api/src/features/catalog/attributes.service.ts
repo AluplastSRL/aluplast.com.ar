@@ -13,7 +13,7 @@ import type {
     AuditAction
 } from '@repo/schemas';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { diffRows, recordAudit } from '../../core/audit.ts';
+import { diffRows, lastName, recordAudit } from '../../core/audit.ts';
 import { ApiError, invalidField, notFound } from '../../core/errors.ts';
 import { assertSameIds, firstOr404, lastPosition } from '../../core/query.ts';
 import { categoryService } from './catalog-content.ts';
@@ -83,7 +83,7 @@ async function changeAttribute({
             action,
             entity: 'attribute',
             entityId: id,
-            changes: after === undefined ? null : diffRows({ before, after })
+            changes: after === undefined ? lastName(before.name) : diffRows({ before, after })
         });
         return after ?? before;
     });
