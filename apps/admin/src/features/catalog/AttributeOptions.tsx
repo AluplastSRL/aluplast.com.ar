@@ -6,16 +6,15 @@ import {
 } from '@repo/schemas';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button, IconButton } from '../../components/ui/Button.tsx';
 import { Actions, Card, Form, Stack } from '../../components/ui/layout.tsx';
 import { ConfirmDialog, Modal } from '../../components/ui/Modal.tsx';
-import { ErrorMessage, useNotify } from '../../components/ui/messages.tsx';
+import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { SortableList } from '../../components/ui/SortableList.tsx';
 import { Hint } from '../../components/ui/text.tsx';
-import { describeError } from '../../lib/api-error.ts';
 import { formResolver } from '../../lib/form-messages.ts';
-import { applyOrder } from '../../lib/order.ts';
+import { useQuickOrder } from '../content/use-quick-order.ts';
 import { useSaveForm } from '../content/use-save-form.ts';
 import {
     ATTRIBUTES_KEY,
@@ -53,32 +52,15 @@ export function AttributeOptions({
     const { id } = attribute;
     const queryClient = useQueryClient();
     const store = useStoreAttribute();
-    const notify = useNotify();
     const [open, setOpen] = useState<Open | null>(null);
     const close = () => setOpen(null);
-    // Order chosen here, shown at once: the next move starts from it and not from the saved one.
-    const [draft, setDraft] = useState<readonly string[]>([]);
-    const saving = useRef(0);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: it runs when the saved options change
-    useEffect(() => {
-        if (saving.current === 0) setDraft([]);
-    }, [attribute.options]);
-    const sort = useMutation({
-        // Quick moves wait for each other. Each one has the whole order, so the last one stays.
-        scope: { id: `options-${id}` },
-        mutationFn: (ids: readonly string[]) => reorderOptions({ id, ids }),
-        onSuccess: store,
-        onSettled: () => {
-            saving.current -= 1;
-        },
-        onError: (error) => {
-            // A later move is still being saved, and it has the whole order.
-            if (saving.current > 1) return;
-            setDraft([]);
-            const conflict = 'Las opciones cambiaron. Revíselas y ordénelas de nuevo.';
-            notify(describeError({ error, overrides: { conflict } }));
-            void queryClient.invalidateQueries({ queryKey: ATTRIBUTES_KEY });
-        }
+    const { sorted: options, sort } = useQuickOrder({
+        rows: attribute.options,
+        scope: `options-${id}`,
+        conflict: 'Las opciones cambiaron. Revíselas y ordénelas de nuevo.',
+        save: (ids) => reorderOptions({ id, ids }),
+        onSaved: store,
+        onFailed: () => void queryClient.invalidateQueries({ queryKey: ATTRIBUTES_KEY })
     });
     const remove = useMutation({
         mutationFn: ({ optionId }: { readonly optionId: string }) => deleteOption({ id, optionId }),
@@ -87,7 +69,6 @@ export function AttributeOptions({
             close();
         }
     });
-    const options = applyOrder({ rows: attribute.options, ids: draft });
     return (
         <Card
             title="Opciones"
@@ -108,11 +89,7 @@ export function AttributeOptions({
                 <SortableList
                     label="Opciones"
                     isDisabled={isReadOnly}
-                    onSort={(ids) => {
-                        setDraft(ids);
-                        saving.current += 1;
-                        sort.mutate(ids);
-                    }}
+                    onSort={sort}
                     items={options.map((option) => ({
                         id: option.id,
                         label: option.name,

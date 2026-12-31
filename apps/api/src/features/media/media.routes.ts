@@ -9,6 +9,7 @@ import {
     mediaUpdateSchema,
     mediaUploadRequestSchema,
     mediaUploadTicketSchema,
+    roleHasPermission,
     youtubeMediaInsertSchema
 } from '@repo/schemas';
 import { z } from 'zod';
@@ -100,7 +101,9 @@ export function createMediaRoutes({
         }),
         async (c) => {
             const input = c.req.valid('json');
-            const media = await addYoutubeVideo({ services, actorId: c.get('actor').id, input });
+            const { id: actorId, role } = c.get('actor');
+            const canRestore = roleHasPermission({ role, permission: 'catalog:restore' });
+            const media = await addYoutubeVideo({ services, actorId, canRestore, input });
             return c.json(show(media), 200);
         }
     );

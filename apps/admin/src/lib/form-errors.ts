@@ -19,3 +19,38 @@ export function applyFieldErrors<TValues extends FieldValues>({
     for (const name of known) setError(name, { message: 'Revise este dato.' });
     return known.length === error.fields.length;
 }
+
+/** First message inside the errors of a control made of several. */
+export function firstMessage(error: unknown): string | undefined {
+    if (typeof error !== 'object' || error === null) return undefined;
+    if ('message' in error && typeof error.message === 'string') return error.message;
+    for (const value of Object.values(error)) {
+        const message = firstMessage(value);
+        if (message !== undefined) return message;
+    }
+    return undefined;
+}
+
+/**
+ * Message of one place inside the errors of a list. The `get` of React Hook Form cannot be
+ * used for this: it finds nothing when it starts from an array.
+ */
+export function messageAt({
+    errors,
+    path,
+    isDeep = false
+}: {
+    readonly errors: unknown;
+    readonly path: readonly (string | number)[];
+    /** Also looks inside, for a control that holds several values. */
+    readonly isDeep?: boolean;
+}): string | undefined {
+    let place = errors;
+    for (const step of path) {
+        if (typeof place !== 'object' || place === null) return undefined;
+        place = Reflect.get(place, step);
+    }
+    if (isDeep) return firstMessage(place);
+    if (typeof place !== 'object' || place === null || !('message' in place)) return undefined;
+    return typeof place.message === 'string' ? place.message : undefined;
+}

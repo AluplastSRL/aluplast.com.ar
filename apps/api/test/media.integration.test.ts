@@ -110,6 +110,24 @@ describe('media library', () => {
         expect((await api.app.request(media.url)).status).toBe(404);
     });
 
+    it('keeps each YouTube video once and brings it back from the trash', async () => {
+        const add = (title: string) =>
+            panel<{ id: string; originalName: string; deletedAt: string | null }>(
+                'POST',
+                '/media/youtube',
+                { videoId: 'abcdefghijk', title }
+            );
+
+        const [first, atOnce] = await Promise.all([add('Uno'), add('Uno')]);
+        await panel('DELETE', `/media/${first.id}`);
+        const editor = createPanel({ api, cookie: (await api.createUser('user')).cookie });
+        await editor('POST', '/media/youtube', { videoId: 'abcdefghijk', title: 'Uno' }, 403);
+        const again = await add('Otro título');
+
+        expect(atOnce.id).toBe(first.id);
+        expect(again).toMatchObject({ id: first.id, originalName: 'Uno', deletedAt: null });
+    });
+
     it('is not available in production without a provider', async () => {
         const production = await createTestApi({ config: { isProduction: true } });
         try {

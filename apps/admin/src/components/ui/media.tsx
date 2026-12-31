@@ -1,3 +1,5 @@
+import type { MediaKind } from '@repo/schemas';
+import { FileText, Film } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 /** Small picture of a row. Its row already says what it is. */
@@ -9,6 +11,17 @@ export function Thumbnail({ url }: { readonly url: string }) {
             loading="lazy"
             className="size-10 rounded-control border border-line object-cover"
         />
+    );
+}
+
+/** Picture of any file: itself if it is an image, or an icon. */
+export function FilePicture({ kind, url }: { readonly kind: MediaKind; readonly url: string }) {
+    if (kind === 'image') return <Thumbnail url={url} />;
+    const Icon = kind === 'video' ? Film : FileText;
+    return (
+        <span className="grid size-10 shrink-0 place-items-center rounded-control border border-line text-muted">
+            <Icon aria-hidden size={20} />
+        </span>
     );
 }
 

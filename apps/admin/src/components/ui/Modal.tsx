@@ -29,6 +29,7 @@ export function Modal({
     description,
     isLocked = false,
     keepsOpenOutside = false,
+    hasChanges = false,
     onClose,
     children
 }: {
@@ -38,12 +39,20 @@ export function Modal({
     readonly isLocked?: boolean;
     /** For content that cannot be seen again: a click outside does not close it. */
     readonly keepsOpenOutside?: boolean;
+    /** Asks before closing, because something was written and not saved. */
+    readonly hasChanges?: boolean;
     readonly onClose: () => void;
     readonly children: ReactNode;
 }) {
     const returnFocus = useReturnFocus();
+    const [isAsking, setIsAsking] = useState(false);
+    const close = (): void => {
+        if (isLocked) return;
+        if (hasChanges) setIsAsking(true);
+        else onClose();
+    };
     return (
-        <Dialog.Root open onOpenChange={(open) => !open && !isLocked && onClose()}>
+        <Dialog.Root open onOpenChange={(open) => !open && close()}>
             <Dialog.Portal>
                 <Dialog.Overlay className={OVERLAY} />
                 <Dialog.Content
@@ -64,6 +73,18 @@ export function Modal({
                         </Dialog.Description>
                     )}
                     {children}
+                    {isAsking && (
+                        <ConfirmDialog
+                            title="¿Cerrar sin guardar?"
+                            description="Lo que escribió se va a perder."
+                            confirmLabel="Cerrar sin guardar"
+                            isDangerous
+                            isBusy={false}
+                            error={null}
+                            onConfirm={onClose}
+                            onClose={() => setIsAsking(false)}
+                        />
+                    )}
                 </Dialog.Content>
             </Dialog.Portal>
         </Dialog.Root>

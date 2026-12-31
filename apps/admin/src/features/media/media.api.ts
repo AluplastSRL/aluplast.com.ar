@@ -4,7 +4,8 @@ import {
     type MediaKind,
     type MediaUploadTicket,
     mediaAdminResponseSchema,
-    mediaUploadTicketSchema
+    mediaUploadTicketSchema,
+    type YoutubeMediaInsert
 } from '@repo/schemas';
 import { queryOptions } from '@tanstack/react-query';
 import { apiRequest } from '../../lib/api-client.ts';
@@ -29,26 +30,47 @@ const FORMATS: Readonly<Record<MediaKind, string>> = {
     document: 'PDF'
 };
 
-/** Formats and size that a kind of file accepts, for people. */
-export const describeLimits = ({ kind }: { readonly kind: MediaKind }) =>
-    `${FORMATS[kind]}, de hasta ${MEDIA_LIMITS[kind].bytes / MEGABYTE} MB.`;
+/** Formats and size that some kinds of file accept, for people. */
+export const describeLimits = ({ kinds }: { readonly kinds: readonly MediaKind[] }) =>
+    kinds
+        .map((kind) => `${FORMATS[kind]}, de hasta ${MEDIA_LIMITS[kind].bytes / MEGABYTE} MB.`)
+        .join(' ');
+
+/** Which of the accepted kinds a file is, according to its format. */
+export const kindOf = ({
+    file,
+    kinds
+}: {
+    readonly file: Pick<File, 'type'>;
+    readonly kinds: readonly MediaKind[];
+}): MediaKind | undefined =>
+    kinds.find((kind) => MEDIA_LIMITS[kind].mimeTypes.some((type) => type === file.type));
 
 /** Reason why a file cannot be uploaded, or `null` if it can. The API checks it again. */
 export function checkFile({
     file,
-    kind
+    kinds
 }: {
     readonly file: Pick<File, 'type' | 'size'>;
-    readonly kind: MediaKind;
+    readonly kinds: readonly MediaKind[];
 }): string | null {
-    const { bytes, mimeTypes } = MEDIA_LIMITS[kind];
-    if (!mimeTypes.some((type) => type === file.type)) {
-        return `El formato no sirve. Use ${describeLimits({ kind })}`;
-    }
+    const kind = kindOf({ file, kinds });
+    if (kind === undefined) return `El formato no sirve. Use ${describeLimits({ kinds })}`;
     if (file.size === 0) return 'El archivo está vacío.';
-    if (file.size > bytes) return `Es demasiado grande. Use ${describeLimits({ kind })}`;
+    if (file.size > MEDIA_LIMITS[kind].bytes) {
+        return `Es demasiado grande. Use ${describeLimits({ kinds: [kind] })}`;
+    }
     return null;
 }
+
+/** Links a video of YouTube. Nothing is uploaded. */
+export const addYoutubeVideo = (video: YoutubeMediaInsert) =>
+    apiRequest({
+        path: `${PATH}/youtube`,
+        method: 'POST',
+        body: video,
+        schema: mediaAdminResponseSchema
+    });
 
 /** Sends the file straight to the storage. `fetch` cannot tell how much was sent. */
 function sendFile({

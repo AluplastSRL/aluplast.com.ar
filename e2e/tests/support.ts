@@ -12,7 +12,21 @@ export const SELLER = {
     password: process.env.E2E_SELLER_PASSWORD ?? ''
 };
 
+/** Session of the administrator, saved by `session.setup.ts` in the temporary folder. */
+export const ADMIN_SESSION = `${process.env.E2E_MEDIA_DIRECTORY ?? '.'}/admin-session.json`;
+
 export const PANEL_URL = 'http://127.0.0.1:4323';
+export const API_URL = 'http://127.0.0.1:4324/api/v1';
+
+/** Picture of one pixel. */
+export const PICTURE = {
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
+        'base64'
+    )
+};
 
 /** Fills the sign-in form that is already open. */
 export async function fillSignIn({

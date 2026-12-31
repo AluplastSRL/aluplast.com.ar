@@ -19,12 +19,19 @@ import {
     productRelationsReplaceSchema,
     productUpdateSchema,
     productVariantInsertSchema,
-    productVariantUpdateSchema
+    productVariantUpdateSchema,
+    reorderSchema
 } from '@repo/schemas';
 import { doneSchema } from '../../core/content-routes.ts';
 import type { AppServices } from '../../core/context.ts';
 import { registerEdit } from '../../core/edit-routes.ts';
 import { adminRoute, createRouter, jsonBody } from '../../core/router.ts';
+import {
+    replaceAttributes,
+    replaceFinishes,
+    replaceMedia,
+    replaceRelations
+} from './product-lists.service.ts';
 import {
     addModel,
     addProductLine,
@@ -32,10 +39,7 @@ import {
     removeModel,
     removeProductLine,
     removeVariant,
-    replaceAttributes,
-    replaceFinishes,
-    replaceMedia,
-    replaceRelations,
+    reorderPart,
     updateModel,
     updateProductLine,
     updateVariant
@@ -219,6 +223,21 @@ export function createProductRoutes({ services }: { readonly services: AppServic
         params: publication,
         apply: (change) => setPublicationStatus({ ...change, status: 'archived' })
     });
+
+    for (const [part, summary] of [
+        ['lines', 'Ordenar las líneas. Recibe todas'],
+        ['models', 'Ordenar los modelos. Recibe todos'],
+        ['variants', 'Ordenar las variantes. Recibe todas']
+    ] as const) {
+        edit({
+            method: 'post',
+            path: `/${part}/reorder`,
+            summary,
+            params,
+            body: reorderSchema,
+            apply: (change, { ids }) => reorderPart({ ...change, part, ids })
+        });
+    }
 
     const part = productPartParamsSchema;
     edit({

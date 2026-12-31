@@ -6,6 +6,7 @@ import {
     Layers,
     ListFilter,
     type LucideIcon,
+    Package,
     Palette,
     Users
 } from 'lucide-react';
@@ -15,6 +16,7 @@ interface NavigationItem {
     readonly to:
         | '/'
         | '/pedidos/'
+        | '/catalogo/productos/'
         | '/catalogo/categorias/'
         | '/catalogo/lineas/'
         | '/catalogo/colores/'
@@ -29,6 +31,12 @@ interface NavigationItem {
 const NAVIGATION: readonly NavigationItem[] = [
     { label: 'Inicio', to: '/', icon: House, permission: null },
     { label: 'Pedidos', to: '/pedidos/', icon: ClipboardList, permission: 'orders:read' },
+    {
+        label: 'Productos',
+        to: '/catalogo/productos/',
+        icon: Package,
+        permission: 'catalog:read'
+    },
     {
         label: 'Categorías',
         to: '/catalogo/categorias/',

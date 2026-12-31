@@ -1,9 +1,13 @@
 import type {
     AttributeType,
     LineTier,
+    MeasureUnit,
+    ProductMediaRole,
+    ProductRelationKind,
     PublicationStatus,
     UserRole,
-    UserStatus
+    UserStatus,
+    VariantAvailability
 } from '@repo/schemas';
 
 export const ROLE_LABELS: Readonly<Record<UserRole, string>> = {
@@ -40,4 +44,32 @@ export const ATTRIBUTE_TYPE_LABELS: Readonly<Record<AttributeType, string>> = {
     option: 'Lista de opciones',
     boolean: 'Sí o no',
     number: 'Número'
+};
+
+export const AVAILABILITY_LABELS: Readonly<Record<VariantAvailability, string>> = {
+    available: 'Disponible',
+    consult_only: 'A consultar',
+    unavailable: 'No disponible'
+};
+
+export const MEASURE_UNIT_LABELS: Readonly<Record<MeasureUnit, string>> = {
+    mm: 'mm',
+    cm: 'cm',
+    m: 'm',
+    kg: 'kg',
+    deg: '°'
+};
+
+export const MEDIA_ROLE_LABELS: Readonly<Record<ProductMediaRole, string>> = {
+    gallery: 'Galería',
+    render: 'Renders',
+    operation_video: 'Videos de funcionamiento',
+    instructions: 'Instructivos',
+    datasheet: 'Fichas técnicas'
+};
+
+export const RELATION_KIND_LABELS: Readonly<Record<ProductRelationKind, string>> = {
+    recommended: 'Recomendados',
+    complementary: 'Complementarios',
+    compatible: 'Compatibles'
 };

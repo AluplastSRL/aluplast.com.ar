@@ -51,6 +51,11 @@ export default defineConfig({
     testDir: './tests',
     forbidOnly: Boolean(process.env.CI),
     reporter: 'list',
+    projects: [
+        // One sign-in for every test of the administrator: the API limits them per minute.
+        { name: 'session', testMatch: 'session.setup.ts' },
+        { name: 'tests', dependencies: ['session'] }
+    ],
     webServer: [
         server({ app: 'web', command: 'pnpm run start', port: 4321 }),
         server({ app: 'design', command: 'pnpm run start', port: 4322 }),

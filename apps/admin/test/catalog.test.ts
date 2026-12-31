@@ -207,7 +207,7 @@ describe('Markdown editor', () => {
 describe('checkFile', () => {
     it('explains the format and the size before sending anything', () => {
         const check = (type: string, size: number) =>
-            checkFile({ file: { type, size }, kind: 'image' });
+            checkFile({ file: { type, size }, kinds: ['image'] });
 
         expect(check('image/png', 10)).toBeNull();
         expect(check('image/gif', 10)).toContain('JPG, PNG, WebP o AVIF');

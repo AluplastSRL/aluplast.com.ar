@@ -11,10 +11,18 @@ const TONES: Readonly<Record<PublicationStatus, Tone>> = {
 
 /** Whether visitors can see something. */
 export function ContentStatus({
-    row: { status, deletedAt }
+    row: { status, deletedAt },
+    label
 }: {
     readonly row: Pick<ContentRow, 'status' | 'deletedAt'>;
+    /** Where it has that state, if there are several places. */
+    readonly label?: string;
 }) {
     if (deletedAt !== null) return <Badge tone="danger">En la papelera</Badge>;
-    return <Badge tone={TONES[status]}>{PUBLICATION_STATUS_LABELS[status]}</Badge>;
+    return (
+        <Badge tone={TONES[status]}>
+            {label === undefined ? '' : `${label}: `}
+            {PUBLICATION_STATUS_LABELS[status]}
+        </Badge>
+    );
 }
