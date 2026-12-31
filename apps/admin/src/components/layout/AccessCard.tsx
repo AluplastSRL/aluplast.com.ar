@@ -13,14 +13,18 @@ export function AccessCard({
     readonly children: ReactNode;
 }) {
     return (
-        <main className="grid min-h-dvh place-items-center p-4">
-            <div className="w-full flex max-w-access flex-col gap-card rounded-card border border-line bg-surface p-card sm:p-10">
-                <Logo />
-                <header className="flex flex-col gap-2">
-                    <h1 className="font-strong text-title">{title}</h1>
-                    {description !== undefined && <Hint>{description}</Hint>}
-                </header>
-                {children}
+        <main className="grid min-h-dvh place-items-center bg-menu p-4">
+            <div className="w-full max-w-access overflow-hidden rounded-window bg-surface shadow-window">
+                <div className="flex justify-center border-line border-b bg-canvas p-card">
+                    <Logo />
+                </div>
+                <div className="flex flex-col gap-card p-card sm:p-10">
+                    <header className="flex flex-col gap-2">
+                        <h1 className="font-strong text-title leading-tight">{title}</h1>
+                        {description !== undefined && <Hint>{description}</Hint>}
+                    </header>
+                    {children}
+                </div>
             </div>
         </main>
     );

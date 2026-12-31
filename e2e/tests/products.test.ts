@@ -139,11 +139,17 @@ test('a product is loaded completely and published in each site', async ({ page,
         { ...PICTURE, name: 'una.png' },
         { ...PICTURE, name: 'otra.png' }
     ]);
+    // Every photo has to be described before it is sent.
+    await dialog.getByLabel('Descripción de una.png').fill('Puerta cerrada');
+    await dialog.getByRole('button', { name: 'Subir', exact: true }).click();
+    const second = dialog.getByLabel('Descripción de otra.png');
+    await expect(second).toHaveAccessibleDescription(/Describa la foto/);
+    await second.fill('Puerta');
     await dialog.getByRole('button', { name: 'Subir', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     const photos = page.getByRole('list', { name: 'Galería' }).getByRole('listitem');
     await expect(photos).toHaveCount(2);
-    await button(page, 'Describir otra.png').click();
+    await button(page, 'Describir Puerta').click();
     await dialog.getByLabel('Descripción').fill('Puerta abierta');
     await dialog.getByRole('button', { name: 'Guardar la descripción' }).click();
     await button(page, 'Subir Puerta abierta').click();
@@ -191,8 +197,8 @@ test('a product is loaded completely and published in each site', async ({ page,
     // Each site has its own address, categories and state.
     await tab(page, 'Sitios').click();
     const places = [
-        { site: 'Institucional', category: 'Aberturas de ejemplo › Ventanas de ejemplo' },
-        { site: 'Design', category: 'Sillones de ejemplo' }
+        { site: 'Aluplast Aberturas', category: 'Aberturas de ejemplo › Ventanas de ejemplo' },
+        { site: 'Aluplast Design', category: 'Sillones de ejemplo' }
     ];
     for (const { site, category } of places) {
         const card = region(page, site);
@@ -261,17 +267,17 @@ test('a product is loaded completely and published in each site', async ({ page,
 
     // Hidden in one site, and then in both from the list.
     await tab(page, 'Sitios').click();
-    await button(page, 'Archivar en Design').click();
+    await button(page, 'Archivar en Aluplast Design').click();
     await confirm.getByRole('button', { name: 'Archivar' }).click();
-    await expect(button(page, 'Quitar de Design')).toBeVisible();
+    await expect(button(page, 'Quitar de Aluplast Design')).toBeVisible();
     const hidden = await request.get(`${API_URL}/sites/design/products/puerta-de-prueba`);
     expect(hidden.status()).toBe(404);
     await page.getByRole('link', { name: 'Volver a productos' }).click();
-    await page.getByLabel('Sitio', { exact: true }).selectOption('institutional');
+    await page.getByRole('radio', { name: 'Aluplast Aberturas' }).check();
     await page.getByLabel('Buscar').fill('puerta de');
     const row = page.getByRole('row').filter({ hasText: 'Puerta de prueba' });
-    await expect(row).toContainText('Institucional: Publicado');
-    await expect(row).toContainText('Design: Archivado');
+    await expect(row).toContainText('Aluplast Aberturas: Publicado');
+    await expect(row).toContainText('Aluplast Design: Archivado');
     await button(page, 'Acciones de Puerta de prueba').click();
     await page.getByRole('menuitem', { name: 'Eliminar' }).click();
     await confirm.getByRole('button', { name: 'Eliminar' }).click();
@@ -281,6 +287,6 @@ test('a product is loaded completely and published in each site', async ({ page,
     await expect(page.getByLabel('Nombre')).toBeDisabled();
     await expect(tab(page, 'Variantes')).toHaveCount(0);
     await button(page, 'Restaurar').click();
-    await expect(page.getByText('Institucional: Archivado')).toBeVisible();
+    await expect(page.getByText('Aluplast Aberturas: Archivado')).toBeVisible();
     await expect(page.getByLabel('Nombre')).toBeEnabled();
 });

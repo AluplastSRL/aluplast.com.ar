@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { TextField } from '../../components/ui/fields.tsx';
 import { Actions, Form, Stack } from '../../components/ui/layout.tsx';
 import { Modal } from '../../components/ui/Modal.tsx';
-import { ProgressBar } from '../../components/ui/media.tsx';
+import { Picture, ProgressBar } from '../../components/ui/media.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { Hint } from '../../components/ui/text.tsx';
 import { toYoutubeId } from '../../lib/youtube.ts';
@@ -20,6 +20,22 @@ import {
 } from './media.api.ts';
 
 const ALT_HINT = 'Diga qué se ve. La leen los buscadores y quienes no pueden ver la imagen.';
+
+interface ChosenFile {
+    readonly file: File;
+    readonly altText: string;
+}
+
+/** Shows a file before it is sent, so it can be described. */
+function ChosenPicture({ file }: { readonly file: File }) {
+    const [url, setUrl] = useState<string | null>(null);
+    useEffect(() => {
+        const address = URL.createObjectURL(file);
+        setUrl(address);
+        return () => URL.revokeObjectURL(address);
+    }, [file]);
+    return url === null ? null : <Picture url={url} alt="" />;
+}
 
 const toAltText = (text: string): string | null => (text.trim() === '' ? null : text.trim());
 
@@ -40,23 +56,23 @@ export function UploadDialog({
     readonly onUploaded: (media: MediaAdminResponse) => void;
 }) {
     const queryClient = useQueryClient();
-    const [files, setFiles] = useState<readonly File[]>([]);
-    const [altText, setAltText] = useState('');
+    const [files, setFiles] = useState<readonly ChosenFile[]>([]);
+    const [isSent, setIsSent] = useState(false);
     const [problem, setProblem] = useState<string | undefined>();
     const [progress, setProgress] = useState(0);
     const cancel = useRef<AbortController>(undefined);
     useEffect(() => () => cancel.current?.abort(), []);
     const upload = useMutation({
-        mutationFn: async (chosen: readonly File[]) => {
+        mutationFn: async (chosen: readonly ChosenFile[]) => {
             const controller = new AbortController();
             const { signal } = controller;
             cancel.current = controller;
-            for (const [index, file] of chosen.entries()) {
+            for (const [index, { file, altText }] of chosen.entries()) {
                 setProgress(0);
                 const media = await uploadMedia({
                     file,
                     kind: kindOf({ file, kinds }) ?? 'image',
-                    altText: chosen.length === 1 ? toAltText(altText) : null,
+                    altText: toAltText(altText),
                     onProgress: setProgress,
                     signal
                 });
@@ -70,17 +86,25 @@ export function UploadDialog({
         }
     });
     const send = (): void => {
-        const reasons = files.flatMap((file) => {
+        const reasons = files.flatMap(({ file }) => {
             const reason = checkFile({ file, kinds });
             if (reason === null) return [];
             return files.length === 1 ? reason : `${file.name}: ${reason}`;
         });
         const reason = files.length === 0 ? 'Elija un archivo.' : reasons[0];
         setProblem(reason);
-        if (reason === undefined) upload.mutate(files);
+        setIsSent(true);
+        if (reason === undefined && !files.some(needsAltText)) upload.mutate(files);
     };
+    const needsAltText = ({ file, altText }: ChosenFile): boolean =>
+        kindOf({ file, kinds }) === 'image' && toAltText(altText) === null;
     return (
-        <Modal title={title} keepsOpenOutside onClose={onClose}>
+        <Modal
+            title={title}
+            keepsOpenOutside
+            hasChanges={files.some(({ altText }) => altText.trim() !== '')}
+            onClose={onClose}
+        >
             <Form isDisabled={upload.isPending} onSubmit={send}>
                 <Stack>
                     <TextField
@@ -91,26 +115,49 @@ export function UploadDialog({
                         hint={`${describeLimits({ kinds })}${isMultiple ? ' Puede elegir varios.' : ''}`}
                         error={problem}
                         onChange={({ target }) => {
-                            setFiles([...(target.files ?? [])]);
+                            setFiles(
+                                [...(target.files ?? [])].map((file) => ({ file, altText: '' }))
+                            );
                             setProblem(undefined);
+                            setIsSent(false);
                             upload.reset();
                         }}
                     />
-                    {files.length > 1 ? (
+                    {files.length > 1 && (
                         <Hint>
                             {upload.isPending || upload.isError
                                 ? `Faltan ${files.length} archivos.`
-                                : `${files.length} archivos. Se describen después, uno por uno.`}
+                                : `${files.length} archivos. Describa cada foto.`}
                         </Hint>
-                    ) : (
-                        <TextField
-                            label="Descripción"
-                            hint={ALT_HINT}
-                            maxLength={300}
-                            value={altText}
-                            onChange={({ target }) => setAltText(target.value)}
-                        />
                     )}
+                    {files.map((chosen, index) => {
+                        const { file, altText } = chosen;
+                        const isImage = kindOf({ file, kinds }) === 'image';
+                        return (
+                            // biome-ignore lint/suspicious/noArrayIndexKey: two can have the same name
+                            <Stack key={`${index}-${file.name}`}>
+                                {isImage && <ChosenPicture file={file} />}
+                                <TextField
+                                    label={
+                                        files.length === 1
+                                            ? 'Descripción'
+                                            : `Descripción de ${file.name}`
+                                    }
+                                    hint={isImage ? ALT_HINT : 'Opcional. Diga qué muestra.'}
+                                    maxLength={300}
+                                    value={altText}
+                                    error={
+                                        isSent && needsAltText(chosen)
+                                            ? 'Describa la foto para poder subirla.'
+                                            : undefined
+                                    }
+                                    onChange={({ target }) =>
+                                        setFiles(files.with(index, { file, altText: target.value }))
+                                    }
+                                />
+                            </Stack>
+                        );
+                    })}
                     {upload.isPending && <ProgressBar label="Progreso" value={progress} />}
                     <ErrorMessage
                         error={upload.error}
@@ -214,14 +261,20 @@ export function DescriptionDialog({
 }) {
     const queryClient = useQueryClient();
     const [altText, setAltText] = useState(media.altText ?? '');
+    const [isSent, setIsSent] = useState(false);
     const save = useMutation({
-        mutationFn: () => updateAltText({ id: media.id, altText: toAltText(altText) }),
+        mutationFn: (text: string) => updateAltText({ id: media.id, altText: text }),
         onSuccess: (saved) => {
             queryClient.setQueryData(mediaQuery({ id: saved.id }).queryKey, saved);
             onSaved?.(saved);
             onClose();
         }
     });
+    const text = toAltText(altText);
+    const send = (): void => {
+        setIsSent(true);
+        if (text !== null) save.mutate(text);
+    };
     return (
         <Modal
             title="Descripción del archivo"
@@ -229,12 +282,13 @@ export function DescriptionDialog({
             isLocked={save.isPending}
             onClose={onClose}
         >
-            <Form onSubmit={() => save.mutate()}>
+            <Form onSubmit={send}>
                 <Stack>
                     <TextField
                         label="Descripción"
                         hint={ALT_HINT}
                         maxLength={300}
+                        error={isSent && text === null ? 'Complete este campo.' : undefined}
                         value={altText}
                         onChange={({ target }) => setAltText(target.value)}
                     />

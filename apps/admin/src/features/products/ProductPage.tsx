@@ -1,16 +1,15 @@
 import type { CurrentUserResponse, ProductAdminResponse } from '@repo/schemas';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Button } from '../../components/ui/Button.tsx';
-import { Card, Row, Stack } from '../../components/ui/layout.tsx';
+import { Stack } from '../../components/ui/layout.tsx';
 import { ErrorState, LoadingState } from '../../components/ui/messages.tsx';
 import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { type Tab, Tabs } from '../../components/ui/Tabs.tsx';
 import { Hint, TextLink } from '../../components/ui/text.tsx';
 import { UnsavedChanges } from '../../components/ui/UnsavedChanges.tsx';
 import { attributesQuery } from '../catalog/attributes.api.ts';
+import { ActionButtons } from '../content/ContentHeader.tsx';
 import type { ContentAction } from '../content/content.api.ts';
-import { ACTION_LABELS, DANGEROUS_ACTIONS } from '../content/content-section.ts';
 import { useContentAction } from '../content/use-content-action.tsx';
 import { AttributesTab } from './AttributesTab.tsx';
 import { GeneralTab } from './GeneralTab.tsx';
@@ -181,17 +180,22 @@ function ProductEditor({
             <PageHeader
                 title={product.name}
                 back={back}
-                description={
+                status={
                     <SiteStatuses
                         publications={product.publications}
                         deletedAt={product.deletedAt}
                     />
                 }
+                action={
+                    <ProductActions product={product} user={user} hasChanges={unsaved.size > 0} />
+                }
             />
             <Stack>
+                {unsaved.size > 0 && (
+                    <Hint>Guarde los cambios para poder eliminar el producto.</Hint>
+                )}
                 {isInTrash && <Hint>No se puede modificar mientras esté en la papelera.</Hint>}
                 <Tabs label="Partes del producto" value={current} tabs={tabs} onChange={onTab} />
-                <ProductActions product={product} user={user} hasChanges={unsaved.size > 0} />
             </Stack>
         </>
     );
@@ -218,23 +222,13 @@ function ProductActions({
     const actions: readonly ContentAction[] = PRODUCT_ACTIONS.available({ row: product, user });
     if (actions.length === 0) return null;
     return (
-        <Card title="Acciones">
-            <Stack>
-                {hasChanges && <Hint>Guarde los cambios antes de usar estas acciones.</Hint>}
-                <Row>
-                    {actions.map((action) => (
-                        <Button
-                            key={action}
-                            variant={DANGEROUS_ACTIONS.has(action) ? 'danger' : 'secondary'}
-                            disabled={isBusy || hasChanges}
-                            onClick={() => start({ action, row: product })}
-                        >
-                            {ACTION_LABELS[action]}
-                        </Button>
-                    ))}
-                </Row>
-            </Stack>
+        <>
+            <ActionButtons
+                actions={actions}
+                isDisabled={isBusy || hasChanges}
+                onStart={(action) => start({ action, row: product })}
+            />
             {dialog}
-        </Card>
+        </>
     );
 }

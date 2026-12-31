@@ -4,6 +4,7 @@ const TONES = {
     success: 'bg-success-soft text-success',
     warning: 'bg-warning-soft text-warning',
     info: 'bg-primary-soft text-primary',
+    accent: 'bg-accent-soft text-accent',
     neutral: 'bg-neutral-soft text-neutral',
     danger: 'bg-danger-soft text-danger'
 } as const;

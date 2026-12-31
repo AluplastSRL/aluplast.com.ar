@@ -1,4 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { type Column, DataTable } from './DataTable.tsx';
 import { Stack } from './layout.tsx';
 import { ErrorMessage, ErrorState, LoadingState } from './messages.tsx';
@@ -22,7 +23,7 @@ export function ListPanel<TRow extends { readonly id: string }>({
     readonly caption: string;
     readonly query: UseQueryResult<Page<TRow>>;
     readonly columns: readonly Column<TRow>[];
-    readonly emptyText: string;
+    readonly emptyText: ReactNode;
     readonly onPage: (page: number) => void;
 }) {
     const { data, error } = query;
@@ -31,14 +32,14 @@ export function ListPanel<TRow extends { readonly id: string }>({
             {data !== undefined && <ErrorMessage error={error} />}
             <div
                 aria-busy={query.isFetching}
-                className="overflow-hidden rounded-card border border-line bg-surface"
+                className="overflow-hidden rounded-card border border-line bg-surface shadow-card"
             >
                 {query.isPending && <LoadingState />}
                 {data === undefined && query.isError && (
                     <ErrorState error={error} onRetry={() => void query.refetch()} />
                 )}
                 {data?.items.length === 0 && (
-                    <p className="px-card py-12 text-center text-muted">{emptyText}</p>
+                    <div className="px-card py-12 text-center text-muted">{emptyText}</div>
                 )}
                 {data !== undefined && data.items.length > 0 && (
                     <DataTable caption={caption} columns={columns} rows={data.items} />

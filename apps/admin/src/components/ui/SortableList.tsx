@@ -1,10 +1,19 @@
 import { AutoScroller, Feedback, PointerSensor } from '@dnd-kit/dom';
+import { RestrictToElement } from '@dnd-kit/dom/modifiers';
 import { DragDropProvider } from '@dnd-kit/react';
 import { isSortable, useSortable } from '@dnd-kit/react/sortable';
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react';
 import { type ReactNode, useRef, useState } from 'react';
 import { moveItem } from '../../lib/order.ts';
 import { IconButton } from './Button.tsx';
+
+/**
+ * A row is as wide as its list, so keeping it inside only lets it go up and down. Its place
+ * in the page does not change while it is dragged, so its parent is always the list.
+ */
+const INSIDE_THE_LIST = RestrictToElement.configure({
+    element: ({ source }) => source?.element?.parentElement ?? null
+});
 
 export interface SortableItem {
     readonly id: string;
@@ -45,6 +54,7 @@ export function SortableList({
         <DragDropProvider
             sensors={[PointerSensor]}
             plugins={[AutoScroller, Feedback]}
+            modifiers={[INSIDE_THE_LIST]}
             onDragStart={() => {
                 isDragging.current = true;
             }}

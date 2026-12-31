@@ -18,7 +18,12 @@ export function Unbroken({ children }: { readonly children: ReactNode }) {
 }
 
 function TextAnchor(props: Omit<ComponentProps<'a'>, 'className'>) {
-    return <a {...props} className="text-primary underline" />;
+    return (
+        <a
+            {...props}
+            className="text-primary underline decoration-line underline-offset-4 transition-colors hover:decoration-primary"
+        />
+    );
 }
 
 /** Link under the form of an access page. */
@@ -66,9 +71,11 @@ function CardAnchor({
     return (
         <a
             {...props}
-            className="flex items-center gap-3 rounded-card border border-line bg-surface p-card font-emphasis hover:border-primary"
+            className="flex h-full items-center gap-3 rounded-card border border-line bg-surface p-gap font-emphasis text-label shadow-card transition-colors hover:border-primary"
         >
-            <Icon aria-hidden size={20} className="text-primary" />
+            <span className="grid size-10 shrink-0 place-items-center rounded-control bg-primary-soft text-primary">
+                <Icon aria-hidden size={20} />
+            </span>
             {children}
         </a>
     );
@@ -76,3 +83,35 @@ function CardAnchor({
 
 /** Entrance to a section, as a box with its icon. */
 export const CardLink = createLink(CardAnchor);
+
+function FigureAnchor({
+    icon: Icon,
+    label,
+    value,
+    ...props
+}: Omit<ComponentProps<'a'>, 'className' | 'children'> & {
+    readonly icon: LucideIcon;
+    readonly label: string;
+    /** `undefined` while it loads. */
+    readonly value: number | undefined;
+}) {
+    return (
+        <a
+            {...props}
+            className="flex h-full items-center justify-between gap-3 rounded-card border border-line bg-surface p-card shadow-card transition-colors hover:border-primary"
+        >
+            <span className="flex flex-col">
+                <span className="text-label text-muted">{label}</span>
+                <span className="font-strong text-figure tabular-nums leading-tight">
+                    {value ?? '…'}
+                </span>
+            </span>
+            <span className="grid size-12 shrink-0 place-items-center rounded-control bg-primary-soft text-primary">
+                <Icon aria-hidden size={24} />
+            </span>
+        </a>
+    );
+}
+
+/** A number that matters, which opens its list. */
+export const FigureLink = createLink(FigureAnchor);

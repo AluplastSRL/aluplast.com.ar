@@ -22,6 +22,12 @@ export const mediaQuery = ({ id }: { readonly id: string }) =>
             apiRequest({ path: `${PATH}/${id}`, schema: mediaAdminResponseSchema, signal })
     });
 
+/** A picture loaded before its description was asked for. */
+export const isUndescribed = ({
+    kind,
+    altText
+}: Pick<MediaAdminResponse, 'kind' | 'altText'>): boolean => kind === 'image' && altText === null;
+
 const MEGABYTE = 1024 * 1024;
 
 const FORMATS: Readonly<Record<MediaKind, string>> = {
@@ -154,13 +160,7 @@ export async function uploadMedia({
     });
 }
 
-export const updateAltText = ({
-    id,
-    altText
-}: {
-    readonly id: string;
-    readonly altText: string | null;
-}) =>
+export const updateAltText = ({ id, altText }: { readonly id: string; readonly altText: string }) =>
     apiRequest({
         path: `${PATH}/${id}`,
         method: 'PATCH',

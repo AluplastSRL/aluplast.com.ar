@@ -26,6 +26,7 @@ import { useSaveForm } from '../content/use-save-form.ts';
 import { PartsCard } from './PartsCard.tsx';
 import {
     type FinishChoice,
+    isForSites,
     lineName,
     readFinishes,
     toggleFinish,
@@ -59,7 +60,9 @@ export function LinesTab(props: TabProps) {
                     detail: description === null ? undefined : 'Con descripción propia'
                 }))}
                 canAdd={lines.data?.some(
-                    ({ id }) => !product.lines.some(({ lineId }) => lineId === id)
+                    (row) =>
+                        isForSites({ row, product }) &&
+                        !product.lines.some(({ lineId }) => lineId === row.id)
                 )}
                 texts={{
                     title: 'Líneas',
@@ -146,7 +149,9 @@ function LineDialog({
                         )}
                         {line === null &&
                             lines.data
-                                ?.filter((row) => !used.includes(row.id))
+                                ?.filter(
+                                    (row) => !used.includes(row.id) && isForSites({ row, product })
+                                )
                                 .map((row) => (
                                     <option key={row.id} value={row.id}>
                                         {row.name}
@@ -212,6 +217,9 @@ function FinishesCard({ product, isReadOnly, isPublic }: TabProps) {
         before: saved,
         after: draft.items
     });
+    // What was already offered stays in sight, even if it is not used in these sites any more.
+    const isChosen = (id: string): boolean =>
+        [...saved, ...draft.items].some(({ finishId }) => finishId === id);
     const isDisabled = isReadOnly || draft.isSaving;
     const toChoice = ({
         id,
@@ -247,7 +255,7 @@ function FinishesCard({ product, isReadOnly, isPublic }: TabProps) {
             <Stack>
                 <Hint>
                     Marque los que se ofrecen en este producto. Una variante nueva solo puede elegir
-                    entre los marcados.
+                    entre los marcados. Se muestran los que se usan en los sitios del producto.
                 </Hint>
                 {product.lines.length > 0 && (
                     <SelectField
@@ -268,7 +276,10 @@ function FinishesCard({ product, isReadOnly, isPublic }: TabProps) {
                     <Hint>Todavía no hay colores ni telas. Se crean en Colores y telas.</Hint>
                 )}
                 {FINISH_KINDS.map((kind) => {
-                    const rows = known.filter((row) => row.kind === kind);
+                    const rows = known.filter(
+                        (row) =>
+                            row.kind === kind && (isForSites({ row, product }) || isChosen(row.id))
+                    );
                     if (rows.length === 0) return null;
                     return (
                         <FieldGroup key={kind} label={FINISH_KIND_LABELS[kind]}>

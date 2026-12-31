@@ -52,7 +52,6 @@ import { Route as PanelContenidoPreguntasIdRouteImport } from './routes/_panel/c
 import { Route as PanelContenidoPreguntasNuevaRouteImport } from './routes/_panel/contenido/preguntas/nueva'
 import { Route as PanelContenidoResenasIndexRouteImport } from './routes/_panel/contenido/resenas/index'
 import { Route as PanelContenidoResenasIdRouteImport } from './routes/_panel/contenido/resenas/$id'
-import { Route as PanelContenidoResenasNuevaRouteImport } from './routes/_panel/contenido/resenas/nueva'
 import { Route as PanelContenidoServiciosIndexRouteImport } from './routes/_panel/contenido/servicios/index'
 import { Route as PanelContenidoServiciosIdRouteImport } from './routes/_panel/contenido/servicios/$id'
 import { Route as PanelContenidoServiciosNuevaRouteImport } from './routes/_panel/contenido/servicios/nueva'
@@ -299,12 +298,6 @@ const PanelContenidoResenasIdRoute = PanelContenidoResenasIdRouteImport.update({
   path: '/contenido/resenas/$id',
   getParentRoute: () => PanelRoute,
 } as any)
-const PanelContenidoResenasNuevaRoute =
-  PanelContenidoResenasNuevaRouteImport.update({
-    id: '/contenido/resenas/nueva',
-    path: '/contenido/resenas/nueva',
-    getParentRoute: () => PanelRoute,
-  } as any)
 const PanelContenidoServiciosIndexRoute =
   PanelContenidoServiciosIndexRouteImport.update({
     id: '/contenido/servicios/',
@@ -379,7 +372,6 @@ export interface FileRoutesByFullPath {
   '/contenido/preguntas/$id': typeof PanelContenidoPreguntasIdRoute
   '/contenido/preguntas/nueva': typeof PanelContenidoPreguntasNuevaRoute
   '/contenido/resenas/$id': typeof PanelContenidoResenasIdRoute
-  '/contenido/resenas/nueva': typeof PanelContenidoResenasNuevaRoute
   '/contenido/servicios/$id': typeof PanelContenidoServiciosIdRoute
   '/contenido/servicios/nueva': typeof PanelContenidoServiciosNuevaRoute
   '/contenido/sucursales/$id': typeof PanelContenidoSucursalesIdRoute
@@ -430,7 +422,6 @@ export interface FileRoutesByTo {
   '/contenido/preguntas/$id': typeof PanelContenidoPreguntasIdRoute
   '/contenido/preguntas/nueva': typeof PanelContenidoPreguntasNuevaRoute
   '/contenido/resenas/$id': typeof PanelContenidoResenasIdRoute
-  '/contenido/resenas/nueva': typeof PanelContenidoResenasNuevaRoute
   '/contenido/servicios/$id': typeof PanelContenidoServiciosIdRoute
   '/contenido/servicios/nueva': typeof PanelContenidoServiciosNuevaRoute
   '/contenido/sucursales/$id': typeof PanelContenidoSucursalesIdRoute
@@ -484,7 +475,6 @@ export interface FileRoutesById {
   '/_panel/contenido/preguntas/$id': typeof PanelContenidoPreguntasIdRoute
   '/_panel/contenido/preguntas/nueva': typeof PanelContenidoPreguntasNuevaRoute
   '/_panel/contenido/resenas/$id': typeof PanelContenidoResenasIdRoute
-  '/_panel/contenido/resenas/nueva': typeof PanelContenidoResenasNuevaRoute
   '/_panel/contenido/servicios/$id': typeof PanelContenidoServiciosIdRoute
   '/_panel/contenido/servicios/nueva': typeof PanelContenidoServiciosNuevaRoute
   '/_panel/contenido/sucursales/$id': typeof PanelContenidoSucursalesIdRoute
@@ -537,7 +527,6 @@ export interface FileRouteTypes {
     | '/contenido/preguntas/$id'
     | '/contenido/preguntas/nueva'
     | '/contenido/resenas/$id'
-    | '/contenido/resenas/nueva'
     | '/contenido/servicios/$id'
     | '/contenido/servicios/nueva'
     | '/contenido/sucursales/$id'
@@ -588,7 +577,6 @@ export interface FileRouteTypes {
     | '/contenido/preguntas/$id'
     | '/contenido/preguntas/nueva'
     | '/contenido/resenas/$id'
-    | '/contenido/resenas/nueva'
     | '/contenido/servicios/$id'
     | '/contenido/servicios/nueva'
     | '/contenido/sucursales/$id'
@@ -641,7 +629,6 @@ export interface FileRouteTypes {
     | '/_panel/contenido/preguntas/$id'
     | '/_panel/contenido/preguntas/nueva'
     | '/_panel/contenido/resenas/$id'
-    | '/_panel/contenido/resenas/nueva'
     | '/_panel/contenido/servicios/$id'
     | '/_panel/contenido/servicios/nueva'
     | '/_panel/contenido/sucursales/$id'
@@ -969,13 +956,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelContenidoResenasIdRouteImport
       parentRoute: typeof PanelRoute
     }
-    '/_panel/contenido/resenas/nueva': {
-      id: '/_panel/contenido/resenas/nueva'
-      path: '/contenido/resenas/nueva'
-      fullPath: '/contenido/resenas/nueva'
-      preLoaderRoute: typeof PanelContenidoResenasNuevaRouteImport
-      parentRoute: typeof PanelRoute
-    }
     '/_panel/contenido/servicios/': {
       id: '/_panel/contenido/servicios/'
       path: '/contenido/servicios'
@@ -1072,7 +1052,6 @@ interface PanelRouteChildren {
   PanelContenidoPreguntasIdRoute: typeof PanelContenidoPreguntasIdRoute
   PanelContenidoPreguntasNuevaRoute: typeof PanelContenidoPreguntasNuevaRoute
   PanelContenidoResenasIdRoute: typeof PanelContenidoResenasIdRoute
-  PanelContenidoResenasNuevaRoute: typeof PanelContenidoResenasNuevaRoute
   PanelContenidoServiciosIdRoute: typeof PanelContenidoServiciosIdRoute
   PanelContenidoServiciosNuevaRoute: typeof PanelContenidoServiciosNuevaRoute
   PanelContenidoSucursalesIdRoute: typeof PanelContenidoSucursalesIdRoute
@@ -1121,7 +1100,6 @@ const PanelRouteChildren: PanelRouteChildren = {
   PanelContenidoPreguntasIdRoute: PanelContenidoPreguntasIdRoute,
   PanelContenidoPreguntasNuevaRoute: PanelContenidoPreguntasNuevaRoute,
   PanelContenidoResenasIdRoute: PanelContenidoResenasIdRoute,
-  PanelContenidoResenasNuevaRoute: PanelContenidoResenasNuevaRoute,
   PanelContenidoServiciosIdRoute: PanelContenidoServiciosIdRoute,
   PanelContenidoServiciosNuevaRoute: PanelContenidoServiciosNuevaRoute,
   PanelContenidoSucursalesIdRoute: PanelContenidoSucursalesIdRoute,

@@ -113,7 +113,7 @@ describe('contentPolicy', () => {
             expect.arrayContaining([
                 "script-src 'self' 'nonce-abc'",
                 "connect-src 'self' https://api.example.com",
-                "img-src 'self' data: https://api.example.com",
+                "img-src 'self' data: blob: https://api.example.com",
                 "frame-ancestors 'none'"
             ])
         );

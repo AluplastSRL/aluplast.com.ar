@@ -4,7 +4,7 @@ import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { AccessCard } from '../../components/layout/AccessCard.tsx';
 import { Button } from '../../components/ui/Button.tsx';
-import { TextField } from '../../components/ui/fields.tsx';
+import { PasswordField } from '../../components/ui/fields.tsx';
 import { Stack } from '../../components/ui/layout.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { TextLink } from '../../components/ui/text.tsx';
@@ -61,16 +61,14 @@ function SetPasswordForm({ token }: { readonly token: string }) {
         <AccessCard title="Elegir una contraseña" description={PASSWORD_HINT}>
             <form noValidate onSubmit={handleSubmit((values) => save.mutate(values))}>
                 <Stack>
-                    <TextField
+                    <PasswordField
                         label="Contraseña nueva"
-                        type="password"
                         autoComplete="new-password"
                         error={formState.errors.newPassword?.message}
                         {...register('newPassword')}
                     />
-                    <TextField
+                    <PasswordField
                         label="Repetir la contraseña"
-                        type="password"
                         autoComplete="new-password"
                         error={formState.errors.confirmation?.message}
                         {...register('confirmation')}

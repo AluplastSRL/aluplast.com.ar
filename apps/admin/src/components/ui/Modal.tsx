@@ -7,7 +7,7 @@ import { ErrorMessage } from './messages.tsx';
 
 const OVERLAY = 'fixed inset-0 z-40 bg-overlay';
 const CONTENT =
-    'fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100vw-2rem)] max-w-window -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-window bg-surface p-card shadow-window';
+    'fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100vw-2rem)] max-w-window -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-window bg-surface p-gap shadow-window sm:p-card';
 
 /**
  * Gives the focus back to what opened a window. Radix does it only for windows that have

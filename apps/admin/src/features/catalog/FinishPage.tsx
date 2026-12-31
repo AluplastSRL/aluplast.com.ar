@@ -5,6 +5,7 @@ import { Card, Stack } from '../../components/ui/layout.tsx';
 import { TextListField } from '../../components/ui/TextListField.tsx';
 import { ContentEditor } from '../content/ContentEditor.tsx';
 import { NameFields, OPTIONAL_TEXT } from '../content/form-controls.tsx';
+import { SitesField } from '../content/site-controls.tsx';
 import { ImageField } from '../media/ImageField.tsx';
 import { finishSection } from './sections.ts';
 
@@ -91,6 +92,11 @@ export function FinishPage({
                                     ))}
                                 </SelectField>
                             )}
+                        />
+                        <SitesField
+                            control={form.control}
+                            name="sites"
+                            hint="Elija los sitios donde se ofrece. Al cargar un producto solo se muestran los de sus sitios."
                         />
                         <TextField
                             label="Serie"

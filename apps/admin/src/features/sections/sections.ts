@@ -8,6 +8,8 @@ import {
     faqInsertSchema,
     faqSchema,
     mediaAdminResponseSchema,
+    type NewsArticleInsert,
+    newsArticleInsertSchema,
     newsItemSchema,
     type PartnerInsert,
     type ProjectInsert,
@@ -16,8 +18,6 @@ import {
     partnerSchema,
     projectInsertSchema,
     projectSchema,
-    type ReviewInsert,
-    reviewInsertSchema,
     reviewSchema,
     type ServiceAdminResponse,
     type ServiceInsert,
@@ -28,8 +28,7 @@ import {
 import { z } from 'zod';
 import { formResolver } from '../../lib/form-messages.ts';
 import { createContentApi } from '../content/content.api.ts';
-import type { ContentSection } from '../content/content-section.ts';
-import { type NewsValues, newsFormSchema, toNewsBody } from './news-form.ts';
+import type { ContentKind, ContentSection } from '../content/content-section.ts';
 
 const permissions = { write: 'content:write', restore: 'content:restore' } as const;
 
@@ -76,6 +75,18 @@ export const projectSection: ContentSection<ProjectRow, ProjectInsert> = {
         hiding: 'Deja de verse en el sitio.',
         conflict
     },
+    copy: {
+        toValues: ({ row, name, slug }) => ({
+            ...projectSection.toValues(row),
+            title: name,
+            slug,
+            isFeatured: false,
+            legacyUrl: null,
+            seoTitle: null,
+            seoDescription: null
+        }),
+        omits: 'Las fotos y los videos no se copian.'
+    },
     resolver: formResolver({ schema: projectInsertSchema }),
     toValues: (row) => ({
         site: row?.site ?? 'institutional',
@@ -102,38 +113,48 @@ export const projectSection: ContentSection<ProjectRow, ProjectInsert> = {
     ]
 };
 
-export const newsSection: ContentSection<NewsRow, NewsValues> = {
+export const newsSection: ContentSection<NewsRow, NewsArticleInsert> = {
     api: createContentApi({ path: 'news', item: newsRow, list: pageOf({ item: newsRow }) }),
     path: '/contenido/novedades/',
     permissions,
     texts: {
         title: 'Novedades',
         description:
-            'Artículos propios y publicaciones de las redes, de la más nueva a la más vieja.',
+            'Artículos propios y publicaciones de las redes, de la más nueva a la más vieja. Lo que viene de una red se muestra, pero no se edita.',
         one: 'la novedad',
-        create: 'Nueva novedad',
+        create: 'Nuevo artículo',
         later: 'Las fotos y los videos se agregan después de guardar.',
         hiding: 'Deja de verse en el sitio.',
         conflict,
         nameHeader: 'Título'
     },
-    resolver: formResolver({ schema: newsFormSchema }),
+    canEdit: ({ kind }) => kind === 'article',
+    copy: {
+        toValues: ({ row, name, slug }) => ({
+            ...newsSection.toValues(row),
+            title: name,
+            slug,
+            publishedAt: null,
+            seoTitle: null,
+            seoDescription: null
+        }),
+        omits: 'Las fotos y los videos no se copian.'
+    },
+    resolver: formResolver({ schema: newsArticleInsertSchema }),
     toValues: (row) => ({
-        kind: row?.kind ?? 'article',
+        kind: 'article',
         site: row?.site ?? 'institutional',
         title: row?.title ?? '',
         slug: row?.slug ?? '',
         summary: row?.summary ?? null,
-        body: row?.body ?? null,
+        body: row?.body ?? '',
         category: row?.category ?? null,
-        socialNetwork: row?.socialNetwork ?? 'instagram',
-        externalUrl: row?.externalUrl ?? '',
         publishedAt: row?.publishedAt ?? null,
         seoTitle: row?.seoTitle ?? null,
         seoDescription: row?.seoDescription ?? null
     }),
-    toBody: ({ values, row }) =>
-        toNewsBody({ values, kind: row?.kind ?? values.kind ?? 'article' }),
+    // The API always asks for the kind, also to edit.
+    toBody: ({ values }) => ({ ...values, kind: 'article' }),
     fields: [
         'site',
         'title',
@@ -141,8 +162,6 @@ export const newsSection: ContentSection<NewsRow, NewsValues> = {
         'summary',
         'body',
         'category',
-        'socialNetwork',
-        'externalUrl',
         'publishedAt',
         'seoTitle',
         'seoDescription'
@@ -164,6 +183,15 @@ export const serviceSection: ContentSection<ServiceAdminResponse, ServiceInsert>
         create: 'Nuevo servicio',
         hiding: 'Deja de verse en el sitio.',
         conflict: conflict.replace('otra', 'otro')
+    },
+    copy: {
+        toValues: ({ row, name, slug }) => ({
+            ...serviceSection.toValues(row),
+            name,
+            slug,
+            seoTitle: null,
+            seoDescription: null
+        })
     },
     resolver: formResolver({ schema: serviceInsertSchema }),
     toValues: (row) => ({
@@ -282,6 +310,13 @@ export const faqSection: ContentSection<FaqRow, FaqInsert> = {
         conflict: changedConflict,
         nameHeader: 'Pregunta'
     },
+    copy: {
+        toValues: ({ row, name }) => ({
+            ...faqSection.toValues(row),
+            question: name
+        }),
+        nameLength: 300
+    },
     resolver: formResolver({ schema: faqInsertSchema }),
     toValues: (row) => ({
         site: row?.site ?? 'institutional',
@@ -292,29 +327,18 @@ export const faqSection: ContentSection<FaqRow, FaqInsert> = {
     fields: ['site', 'question', 'answer', 'topic']
 };
 
-export const reviewSection: ContentSection<ReviewRow, ReviewInsert> = {
+/** They come from Google, so the panel only shows, sorts and hides them. */
+export const reviewSection: ContentKind<ReviewRow> = {
     api: createContentApi({ path: 'reviews', item: reviewRow, list: pageOf({ item: reviewRow }) }),
     path: '/contenido/resenas/',
     permissions,
     texts: {
         title: 'Reseñas',
-        description: 'Opiniones de clientes, copiadas a mano, comunes a los dos sitios.',
+        description:
+            'Opiniones de clientes en Google, comunes a los dos sitios. No se editan: puede elegir cuáles se ven y en qué orden.',
         one: 'la reseña de',
-        create: 'Nueva reseña',
         hiding: 'Deja de verse en los sitios.',
-        conflict: changedConflict,
-        nameHeader: 'Autor'
-    },
-    resolver: formResolver({ schema: reviewInsertSchema }),
-    toValues: (row) => ({
-        // Nobody should publish a review as one of Google only because it was the first option.
-        source: row?.source ?? ('' as ReviewInsert['source']),
-        authorName: row?.authorName ?? '',
-        rating: row?.rating ?? Number.NaN,
-        text: row?.text ?? null,
-        reviewedAt: row?.reviewedAt ?? null,
-        sourceUrl: row?.sourceUrl ?? null,
-        branchId: row?.branchId ?? null
-    }),
-    fields: ['source', 'authorName', 'rating', 'text', 'reviewedAt', 'sourceUrl', 'branchId']
+        nameHeader: 'Autor',
+        empty: 'Todavía no hay reseñas. Van a llegar desde Google cuando se conecte la cuenta de Aluplast.'
+    }
 };

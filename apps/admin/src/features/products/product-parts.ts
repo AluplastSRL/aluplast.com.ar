@@ -208,3 +208,17 @@ export function describeMeasure(measure: Measure): string {
     const [min, max] = [measure.min, measure.max].map((value) => formatNumber({ value }));
     return `${measure.label}: ${min} a ${max} ${unit}`;
 }
+
+/**
+ * Whether something shared, such as a line, is used in a site of the product. A product that is
+ * in no site yet can take any.
+ */
+export const isForSites = ({
+    row,
+    product
+}: {
+    readonly row: { readonly sites: readonly Site[] };
+    readonly product: Pick<ProductAdminResponse, 'publications'>;
+}): boolean =>
+    product.publications.length === 0 ||
+    product.publications.some(({ site }) => row.sites.includes(site));

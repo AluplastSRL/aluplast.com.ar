@@ -1,5 +1,6 @@
 import {
     buildPagePath,
+    defaultSeo,
     type ProductAdminResponse,
     type ProductPublicationAdminResponse,
     type ProductPublicationInsert,
@@ -8,41 +9,35 @@ import {
     SITES,
     type Site
 } from '@repo/schemas';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Controller } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import { Button, IconButton } from '../../components/ui/Button.tsx';
-import {
-    CheckboxField,
-    FieldGroup,
-    SelectField,
-    TextAreaField,
-    TextField
-} from '../../components/ui/fields.tsx';
+import { CheckboxField, FieldGroup, SelectField, TextField } from '../../components/ui/fields.tsx';
 import { Card, Form, Row, Stack } from '../../components/ui/layout.tsx';
-import { ConfirmDialog } from '../../components/ui/Modal.tsx';
 import { ErrorMessage, useNotify } from '../../components/ui/messages.tsx';
 import { NumberField } from '../../components/ui/number-fields.tsx';
 import { SortableList } from '../../components/ui/SortableList.tsx';
 import { Hint } from '../../components/ui/text.tsx';
-import { describeError } from '../../lib/api-error.ts';
 import { formResolver } from '../../lib/form-messages.ts';
 import { toSlug } from '../../lib/slug.ts';
 import { categorySection } from '../catalog/sections.ts';
 import { ContentStatus } from '../content/ContentStatus.tsx';
+import { ACTION_ICONS } from '../content/content-section.ts';
 import { saveLabel } from '../content/DraftActions.tsx';
 import { OPTIONAL_TEXT } from '../content/form-controls.tsx';
+import { SeoFields } from '../content/SeoCard.tsx';
 import { useSaveForm } from '../content/use-save-form.ts';
 import { categoryOptions } from './product-parts.ts';
 import {
     addPublication,
     productQuery,
-    runPublicationAction,
     updatePublication,
     useStoreProduct
 } from './products.api.ts';
 import { useReportUnsaved } from './unsaved-parts.tsx';
+import { usePublicationAction } from './use-publication-action.tsx';
 
 const MAX_CATEGORIES = 20;
 
@@ -174,6 +169,7 @@ function PublicationForm({
     });
     const { register, control, formState } = form;
     const { errors, isDirty } = formState;
+    const slug = useWatch({ control, name: 'slug' }).trim();
     const hasChanges = !isReadOnly && (publication === null || isDirty);
     useReportUnsaved({ part: `sitios-${site}`, isDirty: hasChanges });
     return (
@@ -219,18 +215,10 @@ function PublicationForm({
                             />
                         )}
                     />
-                    <TextField
-                        label="Título para buscadores"
-                        hint="Opcional. Si queda vacío, se usa el nombre."
-                        error={errors.seoTitle?.message}
-                        {...register('seoTitle', OPTIONAL_TEXT)}
-                    />
-                    <TextAreaField
-                        label="Resumen para buscadores"
-                        hint="Opcional. Si queda vacío, el sitio lo arma con la descripción."
-                        rows={3}
-                        error={errors.seoDescription?.message}
-                        {...register('seoDescription', OPTIONAL_TEXT)}
+                    <SeoFields
+                        form={form}
+                        defaults={defaultSeo({ name: product.name, texts: [product.description] })}
+                        path={slug === '' ? null : buildPagePath({ kind: 'product', slug })}
                     />
                     <TextField
                         label="Dirección en el sitio anterior"
@@ -344,7 +332,7 @@ function CategoriesField({
 
 /** Publishes, hides or takes the product out of a site. */
 function PublicationActions({
-    product: { id, name },
+    product,
     publication: { site, status },
     isBlocked,
     onRemoved
@@ -354,32 +342,9 @@ function PublicationActions({
     readonly isBlocked: boolean;
     readonly onRemoved: () => void;
 }) {
-    const store = useStoreProduct();
-    const notify = useNotify();
-    const [asking, setAsking] = useState<'archive' | 'remove' | null>(null);
+    const { start, isBusy, dialog } = usePublicationAction({ onRemoved });
     const label = SITE_LABELS[site];
-    const run = useMutation({
-        mutationFn: (action: 'publish' | 'archive' | 'remove') =>
-            runPublicationAction({ id, site, action }),
-        onSuccess: (saved, action) => {
-            if (action === 'remove') onRemoved();
-            store(saved);
-            setAsking(null);
-            const done = {
-                publish: 'Se publicó en',
-                archive: 'Se archivó en',
-                remove: 'Se quitó de'
-            };
-            notify(`${done[action]} ${label}.`);
-        },
-        onError: (error, action) => {
-            if (action === 'publish') notify(describeError({ error }));
-        }
-    });
-    const ask = (action: 'archive' | 'remove'): void => {
-        run.reset();
-        setAsking(action);
-    };
+    const isDisabled = isBlocked || isBusy;
     return (
         <Stack>
             {isBlocked && <Hint>Guarde los cambios antes de usar estas acciones.</Hint>}
@@ -387,8 +352,9 @@ function PublicationActions({
                 {status === 'published' ? (
                     <Button
                         variant="secondary"
-                        disabled={isBlocked || run.isPending}
-                        onClick={() => ask('archive')}
+                        icon={ACTION_ICONS.archive}
+                        disabled={isDisabled}
+                        onClick={() => start({ product, site, action: 'archive' })}
                     >
                         {`Archivar en ${label}`}
                     </Button>
@@ -396,41 +362,24 @@ function PublicationActions({
                     <>
                         <Button
                             variant="secondary"
-                            disabled={isBlocked || run.isPending}
-                            onClick={() => run.mutate('publish')}
+                            icon={ACTION_ICONS.publish}
+                            disabled={isDisabled}
+                            onClick={() => start({ product, site, action: 'publish' })}
                         >
                             {`Publicar en ${label}`}
                         </Button>
                         <Button
-                            variant="danger"
-                            disabled={isBlocked || run.isPending}
-                            onClick={() => ask('remove')}
+                            variant="quietDanger"
+                            icon={Trash2}
+                            disabled={isDisabled}
+                            onClick={() => start({ product, site, action: 'remove' })}
                         >
                             {`Quitar de ${label}`}
                         </Button>
                     </>
                 )}
             </Row>
-            {asking !== null && (
-                <ConfirmDialog
-                    title={
-                        asking === 'archive'
-                            ? `¿Archivar «${name}» en ${label}?`
-                            : `¿Quitar «${name}» de ${label}?`
-                    }
-                    description={
-                        asking === 'archive'
-                            ? 'Deja de verse en ese sitio. Se puede volver a publicar.'
-                            : 'Se borran su dirección, sus categorías y sus datos para buscadores en ese sitio. Si la página ya se había publicado, las redirecciones que llegan a ella dejan de funcionar.'
-                    }
-                    confirmLabel={asking === 'archive' ? 'Archivar' : 'Quitar'}
-                    isDangerous={asking === 'remove'}
-                    isBusy={run.isPending}
-                    error={run.error}
-                    onConfirm={() => run.mutate(asking)}
-                    onClose={() => setAsking(null)}
-                />
-            )}
+            {dialog}
         </Stack>
     );
 }

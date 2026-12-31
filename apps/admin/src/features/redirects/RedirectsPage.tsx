@@ -2,10 +2,10 @@ import {
     type CurrentUserResponse,
     REDIRECT_ORIGINS,
     type RedirectAdminResponse,
-    redirectOriginSchema,
-    SITE_LABELS
+    redirectOriginSchema
 } from '@repo/schemas';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ActionsMenu } from '../../components/ui/ActionsMenu.tsx';
 import { Button } from '../../components/ui/Button.tsx';
@@ -19,7 +19,7 @@ import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { SearchField } from '../../components/ui/SearchField.tsx';
 import { Unbroken } from '../../components/ui/text.tsx';
 import { REDIRECT_ORIGIN_LABELS } from '../../lib/labels.ts';
-import { SiteFilter } from '../content/section-fields.tsx';
+import { SiteBadges, SiteFilter } from '../content/site-controls.tsx';
 import { RedirectDialog } from './RedirectDialog.tsx';
 import {
     deleteRedirect,
@@ -35,7 +35,7 @@ const COLUMNS: readonly Column<RedirectAdminResponse>[] = [
         cell: ({ fromPath }) => <Unbroken>{fromPath}</Unbroken>
     },
     { header: 'Dirección nueva', cell: ({ toPath }) => <Unbroken>{toPath}</Unbroken> },
-    { header: 'Sitio', cell: ({ site }) => SITE_LABELS[site] },
+    { header: 'Sitio', cell: ({ site }) => <SiteBadges sites={[site]} /> },
     { header: 'Origen', cell: ({ origin }) => REDIRECT_ORIGIN_LABELS[origin] },
     { header: 'Nota', cell: ({ note }) => note ?? 'Sin nota' }
 ];
@@ -66,9 +66,14 @@ export function RedirectsPage({
             <ActionsMenu
                 label={`Acciones de ${row.fromPath}`}
                 actions={[
-                    { label: 'Editar', onSelect: () => setOpen({ kind: 'edit', row }) },
+                    {
+                        label: 'Editar',
+                        icon: Pencil,
+                        onSelect: () => setOpen({ kind: 'edit', row })
+                    },
                     {
                         label: 'Borrar definitivamente',
+                        icon: Trash2,
                         isDangerous: true,
                         onSelect: () => setOpen({ kind: 'delete', row })
                     }
@@ -83,18 +88,20 @@ export function RedirectsPage({
                 description="Llevan de una dirección vieja a la actual. Las automáticas se crean solas al cambiar la dirección de algo publicado."
                 action={
                     canWrite && (
-                        <Button onClick={() => setOpen({ kind: 'new' })}>Nueva redirección</Button>
+                        <Button icon={Plus} onClick={() => setOpen({ kind: 'new' })}>
+                            Nueva redirección
+                        </Button>
                     )
                 }
             />
             <Stack>
+                <SiteFilter value={filters.sitio} onChange={(sitio) => onFilter({ sitio })} />
                 <FilterBar>
                     <SearchField
                         label="Buscar"
                         value={filters.q ?? ''}
                         onSearch={(q) => onFilter({ q: q === '' ? undefined : q })}
                     />
-                    <SiteFilter value={filters.sitio} onChange={(sitio) => onFilter({ sitio })} />
                     <SelectField
                         label="Origen"
                         value={filters.origen ?? ''}

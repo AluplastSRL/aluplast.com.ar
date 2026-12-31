@@ -33,11 +33,11 @@ test('an invited user chooses a password, signs in and loses the access', async 
     const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const guest = await guestContext.newPage();
     await guest.goto(link);
-    await guest.getByLabel('Contraseña nueva').fill(PASSWORD);
-    await guest.getByLabel('Repetir la contraseña').fill('otra cosa distinta');
+    await guest.getByLabel('Contraseña nueva', { exact: true }).fill(PASSWORD);
+    await guest.getByLabel('Repetir la contraseña', { exact: true }).fill('otra cosa distinta');
     await guest.getByRole('button', { name: 'Guardar la contraseña' }).click();
     await expect(guest.getByText('Las contraseñas no coinciden.')).toBeVisible();
-    await guest.getByLabel('Repetir la contraseña').fill(PASSWORD);
+    await guest.getByLabel('Repetir la contraseña', { exact: true }).fill(PASSWORD);
     await guest.getByRole('button', { name: 'Guardar la contraseña' }).click();
     await guest.getByRole('link', { name: 'Ir al ingreso' }).click();
     await fillSignIn({ page: guest, email: 'ventas@example.com', password: PASSWORD });
@@ -68,9 +68,9 @@ test('an invited user chooses a password, signs in and loses the access', async 
     // Own password.
     await guest.goto(`${PANEL_URL}/mi-cuenta/`);
     const changeOwn = async (current: string, next: string): Promise<void> => {
-        await guest.getByLabel('Contraseña actual').fill(current);
+        await guest.getByLabel('Contraseña actual', { exact: true }).fill(current);
         await guest.getByLabel('Contraseña nueva', { exact: true }).fill(next);
-        await guest.getByLabel('Repetir la contraseña nueva').fill(next);
+        await guest.getByLabel('Repetir la contraseña nueva', { exact: true }).fill(next);
         await guest.getByRole('button', { name: 'Cambiar la contraseña' }).click();
     };
     await changeOwn('no es la contraseña', NEW_PASSWORD);
@@ -87,8 +87,8 @@ test('an invited user chooses a password, signs in and loses the access', async 
     const tab = await guestContext.newPage();
     const choose = async (address: string): Promise<void> => {
         await tab.goto(address);
-        await tab.getByLabel('Contraseña nueva').fill(PASSWORD);
-        await tab.getByLabel('Repetir la contraseña').fill(PASSWORD);
+        await tab.getByLabel('Contraseña nueva', { exact: true }).fill(PASSWORD);
+        await tab.getByLabel('Repetir la contraseña', { exact: true }).fill(PASSWORD);
         await tab.getByRole('button', { name: 'Guardar la contraseña' }).click();
     };
     await choose(link);

@@ -12,6 +12,7 @@ import { UnsavedChanges } from '../../components/ui/UnsavedChanges.tsx';
 import type { ContentApi, ContentRow } from '../content/content.api.ts';
 import { DraftActions } from '../content/DraftActions.tsx';
 import { useListDraft } from '../content/use-list-draft.ts';
+import { isUndescribed } from '../media/media.api.ts';
 import { DescriptionDialog, UploadDialog, YoutubeDialog } from '../media/media-dialogs.tsx';
 
 const KINDS = ['image', 'video'] as const;
@@ -91,9 +92,12 @@ export function GalleryCard<TRow extends GalleryRow>({
                                 label,
                                 picture: asset && <FilePicture kind={asset.kind} url={asset.url} />,
                                 detail: asset && (
-                                    <ExternalLink href={asset.url} isNewTab>
-                                        Ver
-                                    </ExternalLink>
+                                    <>
+                                        {isUndescribed(asset) && 'Falta la descripción. '}
+                                        <ExternalLink href={asset.url} isNewTab>
+                                            Ver
+                                        </ExternalLink>
+                                    </>
                                 ),
                                 actions: isLocked ? undefined : (
                                     <>

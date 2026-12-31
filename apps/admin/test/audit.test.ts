@@ -12,10 +12,15 @@ describe('describeSubject', () => {
 
     it.each([
         ['product', live, ID, 'Producto: Mesa'],
-        ['product_publication', inDesign, ID, 'Producto en un sitio: Mesa (Design)'],
+        ['product_publication', inDesign, ID, 'Producto en un sitio: Mesa (Aluplast Design)'],
         ['partner', { ...live, name: null }, ID, 'Empresa: sin nombre'],
         ['review', { ...live, name: null }, ID, 'Reseña'],
-        ['site_content', { ...inDesign, name: 'hero' }, ID, 'Texto de un sitio: Portada (Design)'],
+        [
+            'site_content',
+            { ...inDesign, name: 'hero' },
+            ID,
+            'Texto de un sitio: Portada (Aluplast Design)'
+        ],
         ['email', { ...live, name: 'order_copy' }, ID, 'Correo: Copia al cliente'],
         ['line', null, ID, 'Línea: ya no existe'],
         ['order', null, null, 'Pedido: varios']

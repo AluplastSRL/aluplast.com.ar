@@ -41,7 +41,7 @@ describe('styles', () => {
         const prefix =
             '(?:bg|fill|stroke|outline|ring|from|via|divide|accent|caret|decoration|placeholder|text|font|shadow|border(?:-[trblxyse])?|rounded(?:-(?:[trblse]|tl|tr|bl|br))?)';
         const structure =
-            '[trblxy](?:-\\d)?|\\d|left|right|center|none|transparent|current|collapse';
+            '[trblxy](?:-\\d)?|\\d|left|right|center|none|transparent|current|collapse|dashed|offset-\\d';
         const unknown = new RegExp(
             `(?<![\\w-])${prefix}-(?!(?:${names}|${structure})(?![\\w-]))[\\w[#(]`
         );

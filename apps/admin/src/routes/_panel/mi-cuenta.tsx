@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { Button } from '../../components/ui/Button.tsx';
-import { TextField } from '../../components/ui/fields.tsx';
+import { PasswordField } from '../../components/ui/fields.tsx';
 import { Actions, Card, Stack } from '../../components/ui/layout.tsx';
 import { ErrorMessage, useNotify } from '../../components/ui/messages.tsx';
 import { PageHeader } from '../../components/ui/PageHeader.tsx';
@@ -46,24 +46,21 @@ function AccountPage() {
                     )}
                 >
                     <Stack>
-                        <TextField
+                        <PasswordField
                             label="Contraseña actual"
-                            type="password"
                             autoComplete="current-password"
                             error={errors.currentPassword?.message}
                             {...register('currentPassword')}
                         />
-                        <TextField
+                        <PasswordField
                             label="Contraseña nueva"
-                            type="password"
                             autoComplete="new-password"
                             hint={PASSWORD_HINT}
                             error={errors.newPassword?.message}
                             {...register('newPassword')}
                         />
-                        <TextField
+                        <PasswordField
                             label="Repetir la contraseña nueva"
-                            type="password"
                             autoComplete="new-password"
                             error={errors.confirmation?.message}
                             {...register('confirmation')}

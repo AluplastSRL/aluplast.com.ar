@@ -1,9 +1,9 @@
-import { type CurrentUserResponse, NEWS_KINDS, newsKindSchema, SITE_LABELS } from '@repo/schemas';
+import { type CurrentUserResponse, NEWS_KINDS, newsKindSchema } from '@repo/schemas';
 import { SelectField } from '../../components/ui/fields.tsx';
 import { formatDay } from '../../lib/dates.ts';
-import { NEWS_KIND_LABELS } from '../../lib/labels.ts';
+import { NEWS_KIND_LABELS, SOCIAL_NETWORK_LABELS } from '../../lib/labels.ts';
 import { ContentListPage } from '../content/ContentListPage.tsx';
-import { SiteFilter } from '../content/section-fields.tsx';
+import { SiteBadges } from '../content/site-controls.tsx';
 import type { NewsFilters } from './filters.ts';
 import { newsSection } from './sections.ts';
 
@@ -24,28 +24,32 @@ export function NewsPage({
             filters={filters}
             extra={{ site: filters.sitio, kind: filters.tipo }}
             onFilter={onFilter}
+            site={{ value: filters.sitio, onChange: (sitio) => onFilter({ sitio }) }}
             extraFilters={
-                <>
-                    <SiteFilter value={filters.sitio} onChange={(sitio) => onFilter({ sitio })} />
-                    <SelectField
-                        label="Tipo"
-                        value={filters.tipo ?? ''}
-                        onChange={({ target }) =>
-                            onFilter({ tipo: newsKindSchema.safeParse(target.value).data })
-                        }
-                    >
-                        <option value="">Todos</option>
-                        {NEWS_KINDS.map((kind) => (
-                            <option key={kind} value={kind}>
-                                {NEWS_KIND_LABELS[kind]}
-                            </option>
-                        ))}
-                    </SelectField>
-                </>
+                <SelectField
+                    label="Tipo"
+                    value={filters.tipo ?? ''}
+                    onChange={({ target }) =>
+                        onFilter({ tipo: newsKindSchema.safeParse(target.value).data })
+                    }
+                >
+                    <option value="">Todos</option>
+                    {NEWS_KINDS.map((kind) => (
+                        <option key={kind} value={kind}>
+                            {NEWS_KIND_LABELS[kind]}
+                        </option>
+                    ))}
+                </SelectField>
             }
             columns={[
-                { header: 'Sitio', cell: ({ site }) => SITE_LABELS[site] },
-                { header: 'Tipo', cell: ({ kind }) => NEWS_KIND_LABELS[kind] },
+                { header: 'Sitio', cell: ({ site }) => <SiteBadges sites={[site]} /> },
+                {
+                    header: 'Tipo',
+                    cell: ({ kind, socialNetwork }) =>
+                        socialNetwork === null
+                            ? NEWS_KIND_LABELS[kind]
+                            : SOCIAL_NETWORK_LABELS[socialNetwork]
+                },
                 {
                     header: 'Fecha',
                     cell: ({ publishedAt }) =>

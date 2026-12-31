@@ -7,7 +7,8 @@ import {
 import { SelectField } from '../../components/ui/fields.tsx';
 import { ColorSample } from '../../components/ui/media.tsx';
 import { ContentListPage } from '../content/ContentListPage.tsx';
-import { MediaThumbnail } from '../media/ImageField.tsx';
+import { SiteBadges } from '../content/site-controls.tsx';
+import { RowPicture } from '../media/ImageField.tsx';
 import type { FinishFilters } from './filters.ts';
 import { finishSection } from './sections.ts';
 
@@ -26,7 +27,8 @@ export function FinishesPage({
             section={finishSection}
             user={user}
             filters={filters}
-            extra={{ kind: filters.tipo }}
+            extra={{ kind: filters.tipo, site: filters.sitio }}
+            site={{ value: filters.sitio, onChange: (sitio) => onFilter({ sitio }) }}
             onFilter={onFilter}
             toGroups={(rows) =>
                 FINISH_KINDS.map((kind) => ({
@@ -53,14 +55,15 @@ export function FinishesPage({
                     ))}
                 </SelectField>
             }
+            picture={({ swatchMediaId, colorHex }) =>
+                swatchMediaId === null && colorHex !== null ? (
+                    <ColorSample color={colorHex} />
+                ) : (
+                    <RowPicture id={swatchMediaId} />
+                )
+            }
             columns={[
-                {
-                    header: 'Muestra',
-                    cell: ({ swatchMediaId, colorHex }) => {
-                        if (swatchMediaId !== null) return <MediaThumbnail id={swatchMediaId} />;
-                        return colorHex === null ? 'Sin muestra' : <ColorSample color={colorHex} />;
-                    }
-                },
+                { header: 'Dónde se usa', cell: ({ sites }) => <SiteBadges sites={sites} /> },
                 { header: 'Tipo', cell: ({ kind }) => FINISH_KIND_LABELS[kind] },
                 { header: 'Serie', cell: ({ series }) => series ?? 'Sin definir' }
             ]}

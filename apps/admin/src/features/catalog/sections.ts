@@ -13,7 +13,8 @@ import {
     type LineInsert,
     lineAdminResponseSchema,
     lineInsertSchema,
-    lineListResponseSchema
+    lineListResponseSchema,
+    SITES
 } from '@repo/schemas';
 import { formResolver } from '../../lib/form-messages.ts';
 import { createContentApi } from '../content/content.api.ts';
@@ -39,6 +40,17 @@ export const categorySection: ContentSection<CategoryAdminResponse, CategoryInse
         create: 'Nueva categoría',
         hiding: 'Deja de verse en el sitio, junto con las categorías que tiene adentro.',
         conflict
+    },
+    copy: {
+        toValues: ({ row, name, slug }) => ({
+            ...categorySection.toValues(row),
+            name,
+            slug,
+            isFeatured: false,
+            seoTitle: null,
+            seoDescription: null
+        }),
+        omits: 'Los filtros no se copian.'
     },
     resolver: formResolver({ schema: categoryInsertSchema }),
     toValues: (row) => ({
@@ -74,21 +86,29 @@ export const lineSection: ContentSection<LineAdminResponse, LineInsert> = {
     permissions,
     texts: {
         title: 'Líneas',
-        description: 'Líneas de productos, comunes a los dos sitios.',
+        description: 'Líneas de productos. Cada una indica en qué sitio se usa.',
         one: 'la línea',
         create: 'Nueva línea',
         hiding: 'Deja de verse en los sitios, junto con las variantes que la usan.',
         conflict
     },
+    copy: {
+        toValues: ({ row, name, slug }) => ({
+            ...lineSection.toValues(row),
+            name,
+            slug
+        })
+    },
     resolver: formResolver({ schema: lineInsertSchema }),
     toValues: (row) => ({
         name: row?.name ?? '',
         slug: row?.slug ?? '',
+        sites: row?.sites ?? [...SITES],
         tier: row?.tier ?? null,
         description: row?.description ?? null,
         coverMediaId: row?.coverMediaId ?? null
     }),
-    fields: ['name', 'slug', 'tier', 'description', 'coverMediaId']
+    fields: ['name', 'slug', 'sites', 'tier', 'description', 'coverMediaId']
 };
 
 export const finishSection: ContentSection<FinishAdminResponse, FinishInsert> = {
@@ -101,21 +121,29 @@ export const finishSection: ContentSection<FinishAdminResponse, FinishInsert> = 
     permissions,
     texts: {
         title: 'Colores y telas',
-        description: 'Colores de estructura y telas, comunes a todo el catálogo.',
+        description: 'Colores de estructura y telas. Cada uno indica en qué sitio se usa.',
         one: 'la terminación',
         create: 'Nuevo color o tela',
         hiding: 'Deja de verse en los sitios, junto con las variantes que la usan.',
         conflict
+    },
+    copy: {
+        toValues: ({ row, name, slug }) => ({
+            ...finishSection.toValues(row),
+            name,
+            slug
+        })
     },
     resolver: formResolver({ schema: finishInsertSchema }),
     toValues: (row) => ({
         kind: row?.kind ?? 'structure',
         name: row?.name ?? '',
         slug: row?.slug ?? '',
+        sites: row?.sites ?? [...SITES],
         series: row?.series ?? null,
         details: row?.details ?? [],
         colorHex: row?.colorHex ?? null,
         swatchMediaId: row?.swatchMediaId ?? null
     }),
-    fields: ['kind', 'name', 'slug', 'series', 'colorHex', 'swatchMediaId']
+    fields: ['kind', 'name', 'slug', 'sites', 'series', 'colorHex', 'swatchMediaId']
 };

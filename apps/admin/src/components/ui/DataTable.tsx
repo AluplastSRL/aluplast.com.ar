@@ -24,7 +24,7 @@ export function DataTable<TRow extends { readonly id: string }>({
         <table className="block w-full text-left text-label md:table">
             <caption className="sr-only">{caption}</caption>
             <thead className="sr-only md:not-sr-only md:table-header-group">
-                <tr className="border-line border-b bg-canvas text-muted">
+                <tr className="border-line border-b bg-canvas text-muted text-note">
                     {columns.map(({ header, kind }) => (
                         <th
                             key={header}
@@ -40,12 +40,12 @@ export function DataTable<TRow extends { readonly id: string }>({
                 {rows.map((row) => (
                     <tr
                         key={row.id}
-                        className="relative block border-line border-b p-4 last:border-b-0 md:table-row md:p-0"
+                        className="relative block border-line border-b p-4 transition-colors last:border-b-0 hover:bg-canvas md:table-row md:p-0"
                     >
                         {columns.map(({ header, cell, kind }) => (
                             <td
                                 key={header}
-                                className={`block py-0.5 md:table-cell md:px-4 md:py-3 ${kind === 'actions' ? 'absolute top-2 right-2 md:static md:text-right' : ''} ${kind === 'number' ? 'tabular-nums md:text-right' : ''} ${kind === 'title' ? 'pr-12 font-emphasis md:pr-4' : ''}`}
+                                className={`block py-0.5 md:table-cell md:px-4 md:py-2.5 md:align-middle ${kind === 'actions' ? 'absolute top-2 right-2 md:static md:text-right' : ''} ${kind === 'number' ? 'tabular-nums md:text-right' : ''} ${kind === 'title' ? 'pr-12 font-emphasis md:pr-4' : ''}`}
                             >
                                 {(kind === undefined || kind === 'number') && (
                                     <span className="text-muted md:hidden">{header}: </span>
