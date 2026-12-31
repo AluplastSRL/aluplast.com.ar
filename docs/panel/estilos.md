@@ -26,16 +26,18 @@ Las variables se nombran por su función y no por su valor: `primary`, `danger`,
 Al cambiar un color hay que mantener el contraste: 4,5:1 en textos y 3:1 en el borde de los controles.
 
 ## Componentes
-- **Estructura:** `Stack`, `Row`, `Actions`, `CardGrid`, `FilterBar`, `SplitLayout` y `Card`, en `ui/layout.tsx`.
+- **Estructura:** `Stack`, `Row`, `Actions`, `CardGrid`, `FilterBar`, `SplitLayout`, `Card` y `Form`, en `ui/layout.tsx`.
 - **Texto y enlaces:** `Hint`, `Unbroken`, `Quote`, `ExternalLink`, `TextLink`, `FormFooter` y `CardLink`, en `ui/text.tsx`.
 - **Acciones:** `Button`, `IconButton` y `ActionsMenu`.
-- **Formularios:** `TextField`, `TextAreaField`, `SelectField`, `SearchField` y `DateFilter`.
+- **Formularios:** `TextField`, `TextAreaField`, `SelectField`, `CheckboxField`, `ColorField`, `TextListField`, `MarkdownField`, `SearchField` y `DateFilter`. `FieldGroup` reúne varios controles bajo un título.
+- **Imágenes:** `Picture`, `Thumbnail`, `ColorSample` y `ProgressBar`, en `ui/media.tsx`.
 - **Estados y avisos:** `Badge`, `Callout`, `ErrorMessage` y `useNotify`.
-- **Listados:** `ListPanel` reúne tabla, carga, vacío, error y páginas.
+- **Listados:** `ListPanel` reúne tabla, carga, vacío, error y páginas. `SortableList` se ordena arrastrando o con botones.
 - **Fichas:** `DetailList`, `Timeline` y `Total`, en `ui/details.tsx`. `ShortList` muestra las primeras filas de un listado.
 - **Ventanas:** `Modal`, `ConfirmDialog` y `UnsavedChanges`.
 
 ## Reglas
+- Lo escrito con el editor visual no lleva clases: su aspecto está en `.rich-text`, en `styles.css`.
 - Las páginas no llevan `className` ni `style`. Si falta algo, se agrega o amplía un componente.
 - `Button` y los demás no aceptan clases desde afuera. Una variante nueva se suma en el componente.
 - Las escalas de Tailwind están anuladas: `bg-white`, `text-sm` o `rounded-lg` no existen. Solo valen los nombres de `theme.css`.

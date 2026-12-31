@@ -37,7 +37,10 @@ export function freeText({ max }: { readonly max: number }) {
 /** Paragraph-sized plain text. */
 export const summarySchema = freeText({ max: 600 });
 
-/** Long text in Markdown. Consumers must render it without raw HTML. */
+/**
+ * Long text in Markdown. Consumers must render it without raw HTML, and only with links to
+ * pages of the site or with `http`, `https`, `mailto` and `tel`: the text is not checked here.
+ */
 export const markdownSchema = freeText({ max: 20_000 });
 
 /** Zero-based manual order. Ties are resolved by name or creation date. */

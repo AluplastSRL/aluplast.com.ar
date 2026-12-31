@@ -68,3 +68,32 @@ export function Card({
         </section>
     );
 }
+
+/**
+ * Form of a page or a window. A window can be opened from inside another form, and its
+ * submission must not reach the one behind.
+ */
+export function Form({
+    isDisabled = false,
+    onSubmit,
+    children
+}: Children & {
+    /** Shows the data without letting anybody change it. */
+    readonly isDisabled?: boolean;
+    readonly onSubmit: () => void;
+}) {
+    return (
+        <form
+            noValidate
+            onSubmit={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                onSubmit();
+            }}
+        >
+            <fieldset disabled={isDisabled} className="min-w-0">
+                {children}
+            </fieldset>
+        </form>
+    );
+}

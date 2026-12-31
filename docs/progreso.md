@@ -1,5 +1,17 @@
 # Progreso
 
+## 31/12/2026: panel P3, base del catálogo y archivos
+
+- Categorías en dos niveles, líneas, colores y telas, atributos con sus opciones, y filtros de cada categoría. Alta, edición, publicación, papelera, orden y subida de imágenes.
+- Base común de listado, ficha y acciones en `features/content`, que después usan las secciones de contenido. Cómo agregar una: `docs/panel/README.md`.
+- **Cambios en la API:** lo nuevo queda al final de su lista, el listado de categorías sale agrupado y hay dos rutas para ordenar atributos y opciones.
+- **Dependencias:** las aprobadas en el plan. Se declaró también `@dnd-kit/dom` 0.5.4, el núcleo de `@dnd-kit/react` que su documentación pide importar.
+- **Editor visual:** se comprobó con 22 textos qué conserva. Negrita, cursiva, subtítulos, listas, citas y enlaces vuelven idénticos.
+- **Encontrado por el recorrido:** lo escrito justo después de tocar «Negrita» se perdía. Corregido.
+- **Revisión independiente:** un hallazgo alto, corregido con prueba de regresión: una ficha abierta con datos en memoria no mostraba lo que otra persona acababa de guardar y podía pisarlo. También se corrigieron tres medios (unidad en atributos que no son números, movimientos rápidos que se perdían y categoría publicada dentro de una oculta) y los bajos con efecto.
+- La subida de archivos funciona solo fuera de producción hasta conectar Cloudinary.
+- Sin verificar: lector de pantalla real y teléfono real.
+
 ## 31/12/2026: panel P2, pedidos e inicio
 
 - Listado con filtros, ficha con productos e historial, tomar, reasignar, notas, cerrar, reabrir y exportar en CSV y PDF. Inicio con lo pendiente de cada rol.

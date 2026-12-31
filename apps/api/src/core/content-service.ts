@@ -6,7 +6,7 @@ import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { claimAddress, moveAddress, sitesOf } from '../features/redirects/page-address.ts';
 import { diffRows, recordAudit } from './audit.ts';
 import { ApiError } from './errors.ts';
-import { containsText, firstOr404, pageWindow } from './query.ts';
+import { containsText, firstOr404, lastPosition, pageWindow } from './query.ts';
 
 /** Table with status and trash. */
 export type ContentTable = PgTable & {
@@ -153,7 +153,14 @@ export function createContentService<TRow extends ContentRow, TQuery extends Con
     }: Omit<Change, 'id'> & { readonly values: Values }): Promise<TRow> =>
         db.transaction(async (tx) => {
             await definition.validate?.({ db: tx, values, before: null });
-            const rows = await tx.insert(table).values(values).returning();
+            const rows = await tx
+                .insert(table)
+                .values(
+                    table.position === undefined
+                        ? values
+                        : { position: lastPosition({ column: table.position }), ...values }
+                )
+                .returning();
             const row = firstOr404(rows as unknown as TRow[]);
             await recordAudit({ db: tx, actorId, action: 'create', entity, entityId: row.id });
             return row;

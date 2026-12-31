@@ -1,9 +1,25 @@
 import type { CurrentUserResponse, Permission } from '@repo/schemas';
-import { ClipboardList, House, type LucideIcon, Users } from 'lucide-react';
+import {
+    ClipboardList,
+    FolderTree,
+    House,
+    Layers,
+    ListFilter,
+    type LucideIcon,
+    Palette,
+    Users
+} from 'lucide-react';
 
 interface NavigationItem {
     readonly label: string;
-    readonly to: '/' | '/pedidos/' | '/usuarios/';
+    readonly to:
+        | '/'
+        | '/pedidos/'
+        | '/catalogo/categorias/'
+        | '/catalogo/lineas/'
+        | '/catalogo/colores/'
+        | '/catalogo/atributos/'
+        | '/usuarios/';
     readonly icon: LucideIcon;
     /** `null` means that everybody can see it. */
     readonly permission: Permission | null;
@@ -13,6 +29,25 @@ interface NavigationItem {
 const NAVIGATION: readonly NavigationItem[] = [
     { label: 'Inicio', to: '/', icon: House, permission: null },
     { label: 'Pedidos', to: '/pedidos/', icon: ClipboardList, permission: 'orders:read' },
+    {
+        label: 'Categorías',
+        to: '/catalogo/categorias/',
+        icon: FolderTree,
+        permission: 'catalog:read'
+    },
+    { label: 'Líneas', to: '/catalogo/lineas/', icon: Layers, permission: 'catalog:read' },
+    {
+        label: 'Colores y telas',
+        to: '/catalogo/colores/',
+        icon: Palette,
+        permission: 'catalog:read'
+    },
+    {
+        label: 'Atributos',
+        to: '/catalogo/atributos/',
+        icon: ListFilter,
+        permission: 'catalog:read'
+    },
     { label: 'Usuarios', to: '/usuarios/', icon: Users, permission: 'users:manage' }
 ];
 

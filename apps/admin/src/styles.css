@@ -31,3 +31,43 @@
     }
     /* biome-ignore-end lint/complexity/noImportantStyles: end of the rule */
 }
+
+/* Text written with the editor. Its elements have no classes of their own. */
+@layer components {
+    .rich-text > * + * {
+        margin-top: calc(var(--spacing) * 3);
+    }
+
+    .rich-text h2 {
+        font-size: var(--text-section);
+        font-weight: var(--font-weight-strong);
+    }
+
+    .rich-text :is(h3, h4, h5, h6) {
+        font-weight: var(--font-weight-strong);
+    }
+
+    .rich-text strong {
+        font-weight: var(--font-weight-strong);
+    }
+
+    .rich-text ul {
+        list-style: disc;
+        padding-left: calc(var(--spacing) * 6);
+    }
+
+    .rich-text ol {
+        list-style: decimal;
+        padding-left: calc(var(--spacing) * 6);
+    }
+
+    .rich-text a {
+        color: var(--color-primary);
+        text-decoration: underline;
+    }
+
+    .rich-text blockquote {
+        border-left: 2px solid var(--color-line);
+        padding-left: var(--spacing-gap);
+    }
+}

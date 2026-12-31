@@ -4,23 +4,26 @@ import { defineConfig } from '@playwright/test';
 
 // Servers inherit the same network block as the tests: only local hosts are reachable.
 const register = fileURLToPath(import.meta.resolve('@repo/testing/register'));
-const { DATABASE_URL, E2E_ADMIN_EMAIL } = process.env;
-if (DATABASE_URL === undefined || E2E_ADMIN_EMAIL === undefined) {
+const { DATABASE_URL, E2E_ADMIN_EMAIL, E2E_MEDIA_DIRECTORY } = process.env;
+if (!DATABASE_URL || !E2E_ADMIN_EMAIL || !E2E_MEDIA_DIRECTORY) {
     throw new Error('Run the tests with `pnpm test:e2e`: it prepares a temporary database');
 }
 const databaseUrl: string = DATABASE_URL;
+const mediaDirectory: string = E2E_MEDIA_DIRECTORY;
 
 /** Describes one application server started from its production build. */
 function server({
     app,
     command,
     port,
-    path = '/'
+    path = '/',
+    variables = {}
 }: {
     readonly app: string;
     readonly command: string;
     readonly port: number;
     readonly path?: string;
+    readonly variables?: Readonly<Record<string, string>>;
 }) {
     return {
         command,
@@ -38,7 +41,8 @@ function server({
             WEB_URL: 'http://127.0.0.1:4321',
             DESIGN_URL: 'http://127.0.0.1:4322',
             ASTRO_TELEMETRY_DISABLED: '1',
-            NODE_OPTIONS: `--import ${register}`
+            NODE_OPTIONS: `--import ${register}`,
+            ...variables
         }
     };
 }
@@ -51,6 +55,13 @@ export default defineConfig({
         server({ app: 'web', command: 'pnpm run start', port: 4321 }),
         server({ app: 'design', command: 'pnpm run start', port: 4322 }),
         server({ app: 'admin', command: 'pnpm run start', port: 4323 }),
-        server({ app: 'api', command: 'pnpm run start', port: 4324, path: '/health' })
+        server({
+            app: 'api',
+            command: 'pnpm run start',
+            port: 4324,
+            path: '/health',
+            // The local storage of files only exists outside production.
+            variables: { NODE_ENV: 'development', MEDIA_DIRECTORY: mediaDirectory }
+        })
     ]
 });
