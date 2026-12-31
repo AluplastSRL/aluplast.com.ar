@@ -7,6 +7,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import { navigationFor } from '../../components/layout/navigation.ts';
 import { Callout } from '../../components/ui/Badge.tsx';
 import { CardGrid, Stack } from '../../components/ui/layout.tsx';
+import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { ShortList } from '../../components/ui/ShortList.tsx';
 import { CardLink, Hint, TextLink } from '../../components/ui/text.tsx';
@@ -103,8 +104,8 @@ function Orders({
 }
 
 function FailedEmails() {
-    const { data: total = 0 } = useQuery(failedEmailsQuery);
-    if (total === 0) return null;
+    const { data: total = 0, error } = useQuery(failedEmailsQuery);
+    if (total === 0) return <ErrorMessage error={error} />;
     return (
         <Callout tone="warning">
             {total === 1

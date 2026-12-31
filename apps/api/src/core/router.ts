@@ -33,7 +33,6 @@ export function jsonBody<TSchema extends z.ZodType>({ schema }: { readonly schem
     return { required: true, content: { 'application/json': { schema } } } as const;
 }
 
-const csvSchema = z.string();
 const errorContent = { 'application/json': { schema: errorResponseSchema } };
 const invalid = { 400: { description: 'Invalid request', content: errorContent } } as const;
 const missing = { 404: { description: 'Not found', content: errorContent } } as const;
@@ -98,19 +97,25 @@ export function adminRoute<
     });
 }
 
-/** Defines a panel route that downloads a CSV file. */
-export function adminCsvRoute<TPath extends string, TQuery extends z.ZodObject>({
+/** Defines a panel route that downloads a file of one type. */
+export function adminFileRoute<
+    TPath extends string,
+    TQuery extends z.ZodObject,
+    TType extends string
+>({
     path,
     tag,
     summary,
     permission,
-    query
+    query,
+    type
 }: {
     readonly path: TPath;
     readonly tag: string;
     readonly summary: string;
     readonly permission: Permission;
     readonly query: TQuery;
+    readonly type: TType;
 }) {
     return createRoute({
         method: 'get',
@@ -122,7 +127,7 @@ export function adminCsvRoute<TPath extends string, TQuery extends z.ZodObject>(
         middleware: [requirePermission({ permission })],
         'x-permission': permission,
         responses: {
-            200: { description: 'Successful', content: { 'text/csv': { schema: csvSchema } } },
+            200: { description: 'Successful', content: { [type]: { schema: z.string() } } },
             ...adminErrors
         }
     });

@@ -8,22 +8,28 @@ import {
 } from '@repo/schemas';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '../../components/ui/Button.tsx';
-import { SelectField, TextField } from '../../components/ui/fields.tsx';
+import { SelectField } from '../../components/ui/fields.tsx';
 import { ListPanel } from '../../components/ui/ListPanel.tsx';
-import { FilterBar, Stack } from '../../components/ui/layout.tsx';
+import { FilterBar, Row, Stack } from '../../components/ui/layout.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { PageHeader } from '../../components/ui/PageHeader.tsx';
-import { SearchField } from '../../components/ui/SearchField.tsx';
+import { DateFilter, SearchField } from '../../components/ui/SearchField.tsx';
 import { TextLink } from '../../components/ui/text.tsx';
 import { formatDateTime } from '../../lib/dates.ts';
 import { OrderStatusBadge } from './OrderStatus.tsx';
 import {
     assigneesQuery,
+    type ExportFormat,
     exportOrders,
     type OrderFilters,
     orderFiltersSchema,
     ordersQuery
 } from './orders.api.ts';
+
+const EXPORT_FORMATS: readonly { readonly format: ExportFormat; readonly label: string }[] = [
+    { format: 'csv', label: 'Exportar en CSV' },
+    { format: 'pdf', label: 'Exportar en PDF' }
+];
 
 /** Orders of both sites with their filters. */
 export function OrdersPage({
@@ -40,9 +46,16 @@ export function OrdersPage({
     const orders = useQuery(ordersQuery({ filters }));
     const assignees = useQuery(assigneesQuery);
     const download = useMutation({ mutationFn: exportOrders });
+    // Somebody who cannot receive orders anymore keeps the ones they had.
+    const isOther =
+        filters.vendedor !== undefined &&
+        !['none', currentUserId].includes(filters.vendedor) &&
+        !assignees.data?.some(({ id }) => id === filters.vendedor);
     /** Changes one filter and returns to the first page. */
     const change = (name: keyof OrderFilters, value: string): void => {
         const next = orderFiltersSchema.parse({ ...filters, [name]: value, page: undefined });
+        // The failure of an export belongs to the previous filters.
+        download.reset();
         // Only a closed order has a result.
         onFilter(next.estado === 'closed' ? next : { ...next, resultado: undefined });
     };
@@ -53,13 +66,21 @@ export function OrdersPage({
                 description="Pedidos de los dos sitios, del más reciente al más antiguo."
                 action={
                     canExport && (
-                        <Button
-                            variant="secondary"
-                            isBusy={download.isPending}
-                            onClick={() => download.mutate({ filters })}
-                        >
-                            Exportar en CSV
-                        </Button>
+                        <Row>
+                            {EXPORT_FORMATS.map(({ format, label }) => (
+                                <Button
+                                    key={format}
+                                    variant="secondary"
+                                    disabled={download.isPending}
+                                    isBusy={
+                                        download.isPending && download.variables.format === format
+                                    }
+                                    onClick={() => download.mutate({ filters, format })}
+                                >
+                                    {label}
+                                </Button>
+                            ))}
+                        </Row>
                     )
                 }
             />
@@ -68,9 +89,10 @@ export function OrdersPage({
                     error={download.error}
                     overrides={{
                         validation_failed:
-                            'Se pueden exportar hasta 5000 pedidos. Elija un rango de fechas más corto.'
+                            'Son demasiados pedidos: hasta 5000 en CSV y 1000 en PDF. Elija un rango de fechas más corto.'
                     }}
                 />
+                <ErrorMessage error={assignees.error} />
                 <FilterBar>
                     <SearchField
                         label="Buscar por referencia o cliente"
@@ -111,6 +133,11 @@ export function OrdersPage({
                         <option value="">Todos</option>
                         <option value="none">Sin asignar</option>
                         <option value={currentUserId}>Yo</option>
+                        {isOther && (
+                            <option value={filters.vendedor}>
+                                {assignees.isPending ? 'Cargando…' : 'Persona sin acceso'}
+                            </option>
+                        )}
                         {assignees.data
                             ?.filter(({ id }) => id !== currentUserId)
                             .map(({ id, name }) => (
@@ -131,19 +158,17 @@ export function OrdersPage({
                             </option>
                         ))}
                     </SelectField>
-                    <TextField
+                    <DateFilter
                         label="Desde"
-                        type="date"
                         max={filters.hasta}
                         value={filters.desde ?? ''}
-                        onChange={(event) => change('desde', event.target.value)}
+                        onPick={(day) => change('desde', day)}
                     />
-                    <TextField
+                    <DateFilter
                         label="Hasta"
-                        type="date"
                         min={filters.desde}
                         value={filters.hasta ?? ''}
-                        onChange={(event) => change('hasta', event.target.value)}
+                        onPick={(day) => change('hasta', day)}
                     />
                 </FilterBar>
                 <ListPanel

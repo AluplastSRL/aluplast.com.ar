@@ -169,7 +169,11 @@ export type OrderEvent = z.infer<typeof orderEventSchema>;
 
 const noteSchema = freeText({ max: 2000 });
 
-export const orderAssignSchema = z.strictObject({ assigneeId: idSchema });
+export const orderAssignSchema = z.strictObject({
+    assigneeId: idSchema,
+    /** Who had the order when the person decided: if it changed, nothing is assigned. */
+    previousAssigneeId: idSchema.nullable()
+});
 export type OrderAssign = z.infer<typeof orderAssignSchema>;
 
 export const orderCloseSchema = z.strictObject({

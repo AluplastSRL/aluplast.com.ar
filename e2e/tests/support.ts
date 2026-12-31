@@ -6,6 +6,12 @@ export const ADMIN = {
     password: process.env.E2E_ADMIN_PASSWORD ?? ''
 };
 
+/** Seller created by `run.ts` for this execution. */
+export const SELLER = {
+    email: process.env.E2E_SELLER_EMAIL ?? '',
+    password: process.env.E2E_SELLER_PASSWORD ?? ''
+};
+
 export const PANEL_URL = 'http://127.0.0.1:4323';
 
 /** Fills the sign-in form that is already open. */

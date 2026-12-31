@@ -3,6 +3,7 @@ import {
     type Money,
     type OrderAdminDetail,
     type OrderAdminResponse,
+    type OrderAssign,
     type OrderClose,
     type OrderEventData,
     type OrderEventType,
@@ -274,15 +275,18 @@ export async function listAssignees({ db }: { readonly db: Database }) {
 }
 
 export const assignOrder = ({
-    assigneeId,
+    input: { assigneeId, previousAssigneeId },
     ...action
-}: OrderAction & { readonly assigneeId: string }) =>
+}: OrderAction & { readonly input: OrderAssign }) =>
     changeOrder({
         ...action,
         run: async ({ tx, order }) => {
             assertCanManage({ order, actor: action.actor });
             if (order.status === 'closed' || order.assigneeId === assigneeId) {
                 throw new ApiError({ code: 'conflict', message: 'Nothing to assign' });
+            }
+            if (order.assigneeId !== previousAssigneeId) {
+                throw new ApiError({ code: 'conflict', message: 'The seller changed' });
             }
             const candidates = await listAssignees({ db: tx });
             if (!candidates.some((candidate) => candidate.id === assigneeId)) {

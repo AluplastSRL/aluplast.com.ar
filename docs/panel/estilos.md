@@ -29,11 +29,11 @@ Al cambiar un color hay que mantener el contraste: 4,5:1 en textos y 3:1 en el b
 - **Estructura:** `Stack`, `Row`, `Actions`, `CardGrid`, `FilterBar`, `SplitLayout` y `Card`, en `ui/layout.tsx`.
 - **Texto y enlaces:** `Hint`, `Unbroken`, `Quote`, `ExternalLink`, `TextLink`, `FormFooter` y `CardLink`, en `ui/text.tsx`.
 - **Acciones:** `Button`, `IconButton` y `ActionsMenu`.
-- **Formularios:** `TextField`, `TextAreaField`, `SelectField` y `SearchField`.
+- **Formularios:** `TextField`, `TextAreaField`, `SelectField`, `SearchField` y `DateFilter`.
 - **Estados y avisos:** `Badge`, `Callout`, `ErrorMessage` y `useNotify`.
 - **Listados:** `ListPanel` reúne tabla, carga, vacío, error y páginas.
 - **Fichas:** `DetailList`, `Timeline` y `Total`, en `ui/details.tsx`. `ShortList` muestra las primeras filas de un listado.
-- **Ventanas:** `Modal` y `ConfirmDialog`.
+- **Ventanas:** `Modal`, `ConfirmDialog` y `UnsavedChanges`.
 
 ## Reglas
 - Las páginas no llevan `className` ni `style`. Si falta algo, se agrega o amplía un componente.

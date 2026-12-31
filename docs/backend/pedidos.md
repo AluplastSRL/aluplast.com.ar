@@ -18,7 +18,7 @@ Código en `apps/api/src/features/orders` y `features/emails`. No hay pago en l�
 | Acción, en `POST /admin/orders/{id}/…` | Desde | Quién |
 |---|---|---|
 | `take` | Nuevo | Cualquier vendedor. Si dos lo toman a la vez, lo obtiene uno y el otro recibe 409 |
-| `assign` | Nuevo o en seguimiento | Un administrador o el vendedor asignado |
+| `assign` | Nuevo o en seguimiento | Un administrador o el vendedor asignado. Se envía quién lo tenía (`previousAssigneeId`): si cambió, responde 409 |
 | `close`, con resultado | En seguimiento | Un administrador o el vendedor asignado |
 | `reopen` | Cerrado | Un administrador o el vendedor asignado |
 | `notes` | Cualquiera | Cualquier vendedor |
@@ -26,6 +26,14 @@ Código en `apps/api/src/features/orders` y `features/emails`. No hay pago en l�
 Todos los vendedores ven todos los pedidos. `GET /admin/orders/assignees` lista a quién se puede asignar: usuarios activos que ya definieron su contraseña. Cada paso queda en el historial del pedido, que no se edita ni se borra, con quién lo hizo y a quién se asignó. La auditoría registra el paso sin datos del cliente ni el texto de la nota.
 
 `GET /admin/orders/export` descarga en CSV lo mismo que filtra el listado, hasta 5000 pedidos. Separa con punto y coma. Si faltan precios, el total dice «(parcial)». Un texto que una planilla ejecutaría como fórmula lleva un apóstrofo adelante; también los teléfonos que empiezan con `+`.
+
+`GET /admin/orders/export-pdf` entrega lo mismo para leer o imprimir, hasta 1000 pedidos, con PDFKit (`export-orders-pdf.ts`). Un pedido muy largo sigue en la página siguiente.
+- **No incluye** el mensaje del cliente, el CUIT ni la dirección de obra: están en el CSV y en la ficha.
+- **Caracteres:** usa las fuentes estándar, que cubren el español. Un emoji sale como «?».
+- **Tablas:** no se usa la de PDFKit porque recorta las tildes de las mayúsculas.
+- **Fuentes:** se registran en el código para que queden dentro del paquete de producción.
+
+Las dos exportaciones quedan en la auditoría con su formato y cantidad.
 
 ## Correos pendientes
 Pedido, historial y correos se guardan juntos en una transacción: si el proveedor falla, el pedido no se pierde.

@@ -1,5 +1,6 @@
 import {
     type OrderAdminDetail,
+    type OrderAssign,
     type OrderClose,
     orderAdminDetailSchema,
     orderAssigneeFilterSchema,
@@ -16,14 +17,14 @@ import { startOfDay, toDay } from '../../lib/dates.ts';
 
 const PATH = '/api/v1/admin/orders';
 
-/** New orders arrive by themselves, so the lists ask again while they are visible. */
+/** Orders arrive and change by themselves, so the pages ask again while they are visible. */
 const REFRESH_MS = 60_000;
 
 const daySchema = z.iso.date().optional().catch(undefined);
 
 /** Filters of the list, as they appear in the address. Invalid values are ignored. */
 export const orderFiltersSchema = z.object({
-    q: z.string().max(100).optional().catch(undefined),
+    q: z.string().trim().max(100).optional().catch(undefined),
     estado: orderStatusSchema.optional().catch(undefined),
     resultado: orderOutcomeSchema.optional().catch(undefined),
     sitio: siteSchema.optional().catch(undefined),
@@ -79,6 +80,7 @@ export const ordersQuery = ({
 export const orderQuery = ({ id }: { readonly id: string }) =>
     queryOptions({
         queryKey: [...ORDERS_KEY, 'detail', id],
+        refetchInterval: REFRESH_MS,
         queryFn: ({ signal }) =>
             apiRequest({
                 path: `${PATH}/${encodeURIComponent(id)}`,
@@ -104,7 +106,7 @@ export const assigneesQuery = queryOptions({
 /** Step of the follow-up with its data. */
 export type OrderStep =
     | { readonly name: 'take' | 'reopen' }
-    | { readonly name: 'assign'; readonly body: { readonly assigneeId: string } }
+    | { readonly name: 'assign'; readonly body: OrderAssign }
     | { readonly name: 'close'; readonly body: OrderClose }
     | { readonly name: 'notes'; readonly body: { readonly note: string } };
 
@@ -123,10 +125,20 @@ export const applyOrderStep = ({
         schema: orderAdminDetailSchema
     });
 
+/** Kinds of file, with the route that makes each one. */
+const EXPORT_ROUTES = { csv: 'export', pdf: 'export-pdf' } as const;
+export type ExportFormat = keyof typeof EXPORT_ROUTES;
+
 /** Downloads the orders that match the filters. */
-export const exportOrders = ({ filters }: { readonly filters: OrderFilters }) =>
+export const exportOrders = ({
+    filters,
+    format
+}: {
+    readonly filters: OrderFilters;
+    readonly format: ExportFormat;
+}) =>
     downloadFile({
-        path: `${PATH}/export`,
+        path: `${PATH}/${EXPORT_ROUTES[format]}`,
         query: toOrderQuery({ filters }),
-        fileName: `pedidos-${toDay({ date: new Date() })}.csv`
+        fileName: `pedidos-${toDay({ date: new Date() })}.${format}`
     });

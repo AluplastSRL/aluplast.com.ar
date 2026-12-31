@@ -48,9 +48,11 @@ La API permite cinco ingresos por minuto y por dirección. Las pruebas que ingre
 ## Pedidos e Inicio
 Código en `features/orders` y `features/home`.
 - **Quién puede qué:** `order-permissions.ts` decide los botones. Repite las reglas de la API, que es la que manda: ver `docs/backend/pedidos.md`.
-- **Dos personas a la vez:** si otra cambió el pedido, el panel lo avisa y muestra cómo quedó. No pisa el cambio.
+- **Dos personas a la vez:** si otra cambió el pedido, el panel lo avisa y muestra cómo quedó. No pisa el cambio, tampoco al asignar.
 - **Pedidos nuevos:** los listados se actualizan solos cada minuto mientras la pestaña está a la vista.
 - **Fechas del filtro:** son días de la Argentina y el último se incluye completo.
 - **Textos:** los estados y resultados están en `packages/schemas/src/orders/order-labels.ts`, compartidos con la exportación.
 - **Exportar:** `downloadFile` pide el archivo con la sesión y muestra el error si falla. Usa los mismos filtros que se ven.
+- **Sin guardar:** `UnsavedChanges` pregunta antes de salir de una página con algo escrito. Va dentro del formulario.
+- **Registros del servidor:** la búsqueda queda en la dirección y puede ser un nombre o un correo. Al desplegar, el proxy del panel no tiene que guardar la parte de la dirección que sigue a `?`.
 - **Inicio:** pedidos nuevos, propios en seguimiento y correos fallidos, según los permisos. Los borradores de contenido se suman en P5, cuando existan sus pantallas.

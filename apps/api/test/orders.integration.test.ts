@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { emailOutbox, orderItems, orders } from '@repo/db';
+import { auditEvents, emailOutbox, orderItems, orders } from '@repo/db';
 import {
     auditListResponseSchema,
     type EmailOutboxResponse,
@@ -339,7 +339,15 @@ describe('order follow-up', () => {
         await other('POST', `${path}/close`, { outcome: 'sale' }, 403);
         await other('POST', `${path}/notes`, { note: 'Conozco al cliente' });
         const closed = await seller('POST', `${path}/close`, { outcome: 'sale', note: 'Listo' });
-        await seller('POST', `${path}/assign`, { assigneeId: sellers[1]?.id }, 409);
+        await seller(
+            'POST',
+            `${path}/assign`,
+            {
+                assigneeId: sellers[1]?.id,
+                previousAssigneeId: sellers[0]?.id
+            },
+            409
+        );
         const reopened = await admin<OrderAdminDetail>('POST', `${path}/reopen`);
 
         expect(orderAdminDetailSchema.parse(closed)).toMatchObject({
@@ -375,17 +383,39 @@ describe('order follow-up', () => {
         const path = `/orders/${id}/assign`;
         const [first, second] = sellers;
 
-        await seller('POST', path, { assigneeId: first?.id }, 403);
-        const assigned = await admin<OrderAdminDetail>('POST', path, { assigneeId: first?.id });
-        await other('POST', path, { assigneeId: second?.id }, 403);
-        await seller('POST', path, { assigneeId: editor.id }, 400);
-        const moved = await seller<OrderAdminDetail>('POST', path, { assigneeId: second?.id });
+        await seller('POST', path, { assigneeId: first?.id, previousAssigneeId: null }, 403);
+        const assigned = await admin<OrderAdminDetail>('POST', path, {
+            assigneeId: first?.id,
+            previousAssigneeId: null
+        });
+        await other(
+            'POST',
+            path,
+            {
+                assigneeId: second?.id,
+                previousAssigneeId: first?.id
+            },
+            403
+        );
+        await seller('POST', path, { assigneeId: editor.id, previousAssigneeId: first?.id }, 400);
+        const moved = await seller<OrderAdminDetail>('POST', path, {
+            assigneeId: second?.id,
+            previousAssigneeId: first?.id
+        });
         const invited = await admin<{ user: { id: string } }>('POST', '/users', {
             name: 'Sin contraseña',
             email: 'invitado@example.com',
             role: 'comercial'
         });
-        await admin('POST', path, { assigneeId: invited.user.id }, 400);
+        await admin(
+            'POST',
+            path,
+            {
+                assigneeId: invited.user.id,
+                previousAssigneeId: second?.id
+            },
+            400
+        );
         const options = await seller<{ items: { id: string }[] }>('GET', '/orders/assignees');
 
         expect(assigned).toMatchObject({ status: 'in_progress', assigneeId: first?.id });
@@ -396,6 +426,22 @@ describe('order follow-up', () => {
             second?.id
         ]);
         expect(options.items.some((item) => item.id === editor.id)).toBe(false);
+    });
+
+    it('is not assigned over a change that the person did not see', async () => {
+        const { id } = await place();
+        const [first, second] = sellers;
+        await seller('POST', `/orders/${id}/take`);
+
+        await admin(
+            'POST',
+            `/orders/${id}/assign`,
+            { assigneeId: second?.id, previousAssigneeId: null },
+            409
+        );
+        const later = await admin<OrderAdminDetail>('GET', `/orders/${id}`);
+
+        expect(later.assigneeId).toBe(first?.id);
     });
 
     it('is found by its filters and closed to editors', async () => {
@@ -413,10 +459,30 @@ describe('order follow-up', () => {
         expect(old.total).toBe(0);
         await editor('GET', '/orders', undefined, 403);
         await editor('GET', '/orders/export', undefined, 403);
+        await editor('GET', '/orders/export-pdf', undefined, 403);
     });
 });
 
 describe('order export', () => {
+    it('downloads the filtered orders as PDF and records who took them', async () => {
+        const { reference } = await place();
+        const { cookie, id } = await api.createUser('comercial');
+
+        const response = await api.request(`/api/v1/admin/orders/export-pdf?q=${reference}`, {
+            cookie
+        });
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        const [event] = await api.db.select().from(auditEvents).where(eq(auditEvents.actorId, id));
+
+        expect(response.headers.get('content-type')).toBe('application/pdf');
+        expect(response.headers.get('content-disposition')).toMatch(/pedidos-[\d-]+\.pdf"$/);
+        expect(Buffer.from(bytes.subarray(0, 5)).toString()).toBe('%PDF-');
+        expect(event).toMatchObject({
+            action: 'export',
+            changes: { orders: { from: null, to: 1 }, format: { from: null, to: 'pdf' } }
+        });
+    });
+
     it('downloads the filtered orders and neutralizes formulas', async () => {
         const name = '=HYPERLINK("https://spam.example")';
         const { reference } = await place(undefined, {
@@ -440,7 +506,10 @@ describe('order export', () => {
         const audit = auditListResponseSchema.parse(
             await admin('GET', '/audit-events?action=export')
         );
-        expect(audit.items[0]?.changes).toEqual({ orders: { from: null, to: 1 } });
+        expect(audit.items[0]?.changes).toEqual({
+            orders: { from: null, to: 1 },
+            format: { from: null, to: 'csv' }
+        });
     });
 
     it.each([

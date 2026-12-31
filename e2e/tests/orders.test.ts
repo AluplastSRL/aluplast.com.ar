@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { type APIRequestContext, expect, test } from '@playwright/test';
-import { ADMIN, fillSignIn, PANEL_URL } from './support.ts';
+import { fillSignIn, PANEL_URL, SELLER } from './support.ts';
 
 const API_URL = 'http://127.0.0.1:4324/api/v1';
 
@@ -40,7 +40,7 @@ test('an order is taken, followed, closed and exported', async ({ page, request 
     const reference = await sendOrder({ request, name: 'Clienta Ficticia' });
     const other = await sendOrder({ request, name: 'Otro Ficticio' });
     await page.goto(`${PANEL_URL}/`);
-    await fillSignIn({ page, ...ADMIN });
+    await fillSignIn({ page, ...SELLER });
 
     // The home shows what is waiting and opens it.
     await expect(page.getByRole('heading', { name: 'Pedidos nuevos (2)' })).toBeVisible();
@@ -58,6 +58,7 @@ test('an order is taken, followed, closed and exported', async ({ page, request 
     await expect(late.getByRole('button', { name: 'Tomar el pedido' })).toBeVisible();
     await page.getByRole('button', { name: 'Tomar el pedido' }).click();
     await expect(page.getByText('El pedido quedó a su cargo.').first()).toBeVisible();
+    await expect(page.locator('#contenido')).toBeFocused();
     await late.getByRole('button', { name: 'Tomar el pedido' }).click();
     await expect(late.getByText('Otra persona cambió este pedido.').first()).toBeVisible();
     await expect(late.getByRole('button', { name: 'Cerrar el pedido' })).toBeVisible();
@@ -68,6 +69,11 @@ test('an order is taken, followed, closed and exported', async ({ page, request 
     const note = page.getByLabel('Agregar una nota');
     await expect(note).toHaveAccessibleDescription(/Complete este campo/);
     await note.fill('Llamar el lunes');
+    await page.getByRole('link', { name: 'Volver a los pedidos' }).click();
+    const leaving = page.getByRole('alertdialog');
+    await expect(leaving).toContainText('¿Salir sin guardar?');
+    await leaving.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(note).toHaveValue('Llamar el lunes');
     await page.getByRole('button', { name: 'Agregar la nota' }).click();
     await expect(page.getByRole('listitem').filter({ hasText: 'Llamar el lunes' })).toBeVisible();
     await expect(note).toHaveValue('');
@@ -80,7 +86,17 @@ test('an order is taken, followed, closed and exported', async ({ page, request 
     await expect(page.getByText('Cerrado: venta')).toBeVisible();
     await page.getByRole('button', { name: 'Reabrir' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Reabrir' }).click();
-    await expect(page.getByRole('button', { name: 'Reasignar' })).toBeVisible();
+    const reassign = page.getByRole('button', { name: 'Reasignar' });
+    await expect(reassign).toBeVisible();
+
+    // Whoever gives the order to another person can only read it and add notes.
+    await reassign.click();
+    await dialog.getByRole('button', { name: 'Asignar' }).click();
+    await expect(dialog.getByLabel('Vendedor')).toHaveAttribute('aria-invalid', 'true');
+    await dialog.getByLabel('Vendedor').selectOption({ label: 'Administración de prueba' });
+    await dialog.getByRole('button', { name: 'Asignar' }).click();
+    await expect(page.getByText('asignó el pedido a Administración de prueba')).toBeVisible();
+    await expect(reassign).toHaveCount(0);
 
     // The list keeps its filters in the address and exports only what it shows.
     await page.getByRole('link', { name: 'Volver a los pedidos' }).click();
@@ -90,13 +106,36 @@ test('an order is taken, followed, closed and exported', async ({ page, request 
     await expect(page).toHaveURL(/estado=in_progress/);
     await page.reload();
     await expect(page.getByLabel('Estado')).toHaveValue('in_progress');
-    const waiting = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Exportar en CSV' }).click();
-    const file = await waiting;
-    const text = await readFile(await file.path(), 'utf8');
-    expect(file.suggestedFilename()).toMatch(/^pedidos-\d{4}-\d{2}-\d{2}\.csv$/);
-    expect(text).toContain(reference);
-    expect(text).not.toContain(other);
+    const save = async (format: 'CSV' | 'PDF'): Promise<string> => {
+        const waiting = page.waitForEvent('download');
+        await page.getByRole('button', { name: `Exportar en ${format}` }).click();
+        const file = await waiting;
+        const name = new RegExp(`^pedidos-\\d{4}-\\d{2}-\\d{2}\\.${format.toLowerCase()}$`);
+        expect(file.suggestedFilename()).toMatch(name);
+        return readFile(await file.path(), 'utf8');
+    };
+    const csv = await save('CSV');
+    expect(csv).toContain(reference);
+    expect(csv).not.toContain(other);
+    expect(await save('PDF')).toMatch(/^%PDF-/);
+
+    // A date is typed digit by digit, and the last day is included.
+    await page.getByLabel('Estado').selectOption('');
+    const today = new Date().toLocaleDateString('en-CA', {
+        timeZone: 'America/Argentina/Buenos_Aires'
+    });
+    const [year = '', month = '', day = ''] = today.split('-');
+    await page.getByLabel('Hasta').focus();
+    await page.getByLabel('Hasta').pressSequentially(`${month}${day}${year}`, { delay: 60 });
+    await expect(page.getByLabel('Hasta')).toHaveValue(today);
+    await expect(page.getByRole('link', { name: other })).toBeVisible();
+
+    // A seller without access anymore is still visible as a filter that can be removed.
+    await page.goto(`${PANEL_URL}/pedidos/?vendedor=${randomUUID()}`);
+    const seller = page.getByLabel('Vendedor');
+    await expect(seller.locator('option:checked')).toHaveText('Persona sin acceso');
+    await seller.selectOption('');
+    await expect(page.getByRole('link', { name: other })).toBeVisible();
 
     // An address that does not exist explains itself.
     await page.goto(`${PANEL_URL}/pedidos/no-existe/`);

@@ -16,6 +16,7 @@ import { SelectField, TextAreaField } from '../../components/ui/fields.tsx';
 import { Actions, Row, Stack } from '../../components/ui/layout.tsx';
 import { ConfirmDialog, Modal } from '../../components/ui/Modal.tsx';
 import { ErrorMessage, useNotify } from '../../components/ui/messages.tsx';
+import { UnsavedChanges } from '../../components/ui/UnsavedChanges.tsx';
 import { describeError, type ErrorOverrides } from '../../lib/api-error.ts';
 import type { orderStepsFor } from './order-permissions.ts';
 import { applyOrderStep, assigneesQuery, ORDERS_KEY, orderQuery } from './orders.api.ts';
@@ -71,6 +72,8 @@ export function OrderActions({
                         take.mutate(
                             { id: order.id, step: { name: 'take' } },
                             {
+                                // The button disappears and would leave the focus nowhere.
+                                onSettled: () => document.getElementById('contenido')?.focus(),
                                 onError: (error) =>
                                     notify(describeError({ error, overrides: CHANGED }))
                             }
@@ -98,7 +101,8 @@ function AssignDialog({ order, onClose }: DialogProps) {
     const assign = useOrderStep({ text: 'El pedido quedó asignado.', onDone: onClose });
     const { register, handleSubmit, formState } = useForm({
         resolver: zodResolver(orderAssignSchema),
-        defaultValues: { assigneeId: '' }
+        // The seller that the person sees now, although the order changes meanwhile.
+        defaultValues: { assigneeId: '', previousAssigneeId: order.assigneeId }
     });
     return (
         <Modal title={`Asignar ${order.reference}`} isLocked={assign.isPending} onClose={onClose}>
@@ -237,9 +241,11 @@ export function NoteForm({ orderId }: { readonly orderId: string }) {
                 <TextAreaField
                     label="Agregar una nota"
                     hint="La ven todos los vendedores. No se puede editar ni borrar."
+                    readOnly={add.isPending}
                     error={formState.errors.note?.message}
                     {...register('note')}
                 />
+                <UnsavedChanges isDirty={formState.isDirty} />
                 <ErrorMessage error={add.error} />
                 <Actions>
                     <Button type="submit" variant="secondary" isBusy={add.isPending}>

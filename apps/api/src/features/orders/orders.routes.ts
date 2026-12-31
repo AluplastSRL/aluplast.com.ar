@@ -14,13 +14,14 @@ import {
 import type { AppServices } from '../../core/context.ts';
 import { rateLimit } from '../../core/rate-limit.ts';
 import {
-    adminCsvRoute,
+    adminFileRoute,
     adminRoute,
     createRouter,
     jsonBody,
     publicRoute
 } from '../../core/router.ts';
-import { exportOrders } from './export-orders.ts';
+import { readExport, toCsv } from './export-orders.ts';
+import { toPdf } from './export-orders-pdf.ts';
 import {
     addNote,
     assignOrder,
@@ -35,6 +36,8 @@ import { receiveOrder } from './receive-order.ts';
 
 const tag = 'Pedidos';
 const params = orderIdParamsSchema;
+const attachment = (extension: string): string =>
+    `attachment; filename="pedidos-${new Date().toISOString().slice(0, 10)}.${extension}"`;
 const TEN_MINUTES = 10 * 60 * 1000;
 
 /** Reception of orders from the sites and their follow-up in the panel. */
@@ -78,21 +81,40 @@ export function createOrderRoutes({ services }: { readonly services: AppServices
         }),
         async (c) => c.json({ items: await listAssignees({ db }) }, 200)
     );
+    const download = {
+        tag,
+        permission: 'orders:export',
+        query: orderExportQuerySchema
+    } as const;
     router.openapi(
-        adminCsvRoute({
+        adminFileRoute({
+            ...download,
             path: '/admin/orders/export',
-            tag,
-            permission: 'orders:export',
             summary: 'Exportar en CSV con los filtros del listado',
-            query: orderExportQuerySchema
+            type: 'text/csv'
         }),
         async (c) => {
-            const query = c.req.valid('query');
-            const csv = await exportOrders({ db, actorId: c.get('actor').id, query });
-            const day = new Date().toISOString().slice(0, 10);
-            return c.body(csv, 200, {
+            const [actorId, query] = [c.get('actor').id, c.req.valid('query')];
+            const found = await readExport({ db, actorId, query, format: 'csv' });
+            return c.body(toCsv({ orders: found }), 200, {
                 'Content-Type': 'text/csv; charset=utf-8',
-                'Content-Disposition': `attachment; filename="pedidos-${day}.csv"`
+                'Content-Disposition': attachment('csv')
+            });
+        }
+    );
+    router.openapi(
+        adminFileRoute({
+            ...download,
+            path: '/admin/orders/export-pdf',
+            summary: 'Exportar en PDF con los filtros del listado',
+            type: 'application/pdf'
+        }),
+        async (c) => {
+            const [actorId, query] = [c.get('actor').id, c.req.valid('query')];
+            const found = await readExport({ db, actorId, query, format: 'pdf' });
+            return c.body(await toPdf({ orders: found }), 200, {
+                'Content-Type': 'application/pdf',
+                'Content-Disposition': attachment('pdf')
             });
         }
     );
@@ -136,8 +158,8 @@ export function createOrderRoutes({ services }: { readonly services: AppServices
         }),
         async (c) => {
             const { id } = c.req.valid('param');
-            const { assigneeId } = c.req.valid('json');
-            return c.json(await assignOrder({ db, actor: c.get('actor'), id, assigneeId }), 200);
+            const input = c.req.valid('json');
+            return c.json(await assignOrder({ db, actor: c.get('actor'), id, input }), 200);
         }
     );
     router.openapi(
