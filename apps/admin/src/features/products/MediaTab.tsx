@@ -17,8 +17,8 @@ import { SortableList } from '../../components/ui/SortableList.tsx';
 import { ExternalLink, Hint } from '../../components/ui/text.tsx';
 import { MEDIA_ROLE_LABELS } from '../../lib/labels.ts';
 import { finishSection, lineSection } from '../catalog/sections.ts';
+import { DraftCard } from '../content/DraftActions.tsx';
 import { DescriptionDialog, UploadDialog, YoutubeDialog } from '../media/media-dialogs.tsx';
-import { DraftCard } from './DraftActions.tsx';
 import {
     lineName,
     type MediaChoice,

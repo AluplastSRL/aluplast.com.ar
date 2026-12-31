@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { LINE_TIER_LABELS } from '../../lib/labels.ts';
 import { ContentListPage } from '../content/ContentListPage.tsx';
 import { type ContentFilters, contentFilterFields } from '../content/content.api.ts';
+import { oneGroup } from '../content/section-fields.tsx';
 import { lineSection } from './sections.ts';
 
 export const lineFiltersSchema = z.object(contentFilterFields);
@@ -23,13 +24,7 @@ export function LinesPage({
             user={user}
             filters={filters}
             onFilter={onFilter}
-            toGroups={(rows) => [
-                {
-                    id: 'lines',
-                    label: 'Líneas',
-                    items: rows.map(({ id, name }) => ({ id, label: name }))
-                }
-            ]}
+            toGroups={oneGroup('Líneas')}
             columns={[
                 {
                     header: 'Prestación',

@@ -22,9 +22,9 @@ Código en `apps/admin`: TanStack Start, React, Tailwind y Radix. Plan y etapas 
 - **Filtros:** viven en la dirección, así se comparten y funciona el botón de volver.
 
 ## Agregar una sección
-1. Crear `features/<sección>/<sección>.api.ts` con sus pedidos, usando `apiRequest` y los schemas compartidos.
+1. Crear `features/<sección>/<sección>.api.ts` con sus pedidos, usando `apiRequest` y los schemas compartidos. Si es contenido con borrador y papelera, seguir los pasos de «Catálogo y base común».
 2. Crear la página en `features` y su ruta en `routes/_panel`, con `assertPermission` en `beforeLoad`.
-3. Sumarla a `components/layout/navigation.ts`.
+3. Sumarla a `components/layout/navigation.ts`, con su grupo del menú.
 4. Probar la lógica en `apps/admin/test` y el recorrido en `e2e/tests`.
 
 `routeTree.gen.ts` se genera al compilar o con `pnpm dev`. No editarlo.
@@ -41,13 +41,25 @@ Código en `apps/admin`: TanStack Start, React, Tailwind y Radix. Plan y etapas 
 
 La API permite cinco ingresos por minuto y por dirección. Las pruebas del administrador reutilizan la sesión que guarda `session.setup.ts`, con `test.use({ storageState: ADMIN_SESSION })`.
 
+## Contenido, textos fijos y redirecciones
+Código en `features/sections`, `features/sites` y `features/redirects`.
+- **Siete secciones:** obras, novedades, servicios, sucursales, empresas, preguntas y reseñas usan la base común. Lo que cambia está en `features/sections/sections.ts`.
+- **Nombre de cada fila:** la base identifica todo por `name`. Donde la API lo llama de otra manera, el schema de la fila lo agrega. Una empresa sin nombre se lista como «Empresa sin nombre», y ese texto nunca se guarda.
+- **Novedades:** un solo formulario para artículos y publicaciones de redes. `toNewsBody` envía solo los campos del tipo elegido. La fecha ordena el listado, pero una fecha futura no demora la publicación.
+- **Fotos y videos:** `GalleryCard` guarda la galería de obras y novedades aparte de los datos, después del primer guardado. El primer archivo es la portada.
+- **Textos de los sitios:** portada, trayectoria, contacto y otras partes fijas. No tienen borrador: guardar es publicar. La API reemplaza el bloque completo, así que el panel vuelve a leerlo y envía solo lo que cambió sobre lo último guardado. Dos personas que guarden en el mismo instante todavía pueden pisarse.
+- **Agregar un bloque fijo:** sumar su clave y su schema en `@repo/schemas`, y su título, valores vacíos y campos en `features/sites/blocks.tsx`. Si falta, no compila.
+- **Redirecciones:** las automáticas las crea la API. Editar una la convierte en manual y borrarla es definitivo. La API rechaza la que taparía una página publicada. Antes de redirigir una dirección duplicada hay que revisar Search Console.
+- **Direcciones:** `withFinalSlash` agrega la barra final a las páginas propias y `toSitePath` acepta la dirección completa pegada. Un error de la API sobre un campo se traduce con `translateMessage`.
+- **Vista previa:** todavía no hay botón. Se agrega con las pantallas públicas.
+
 ## Pendiente
 - El logo es el provisorio, reconstruido del sitio anterior.
 - El correo de recuperación no llega hasta conectar Brevo. Mientras tanto, un administrador genera el enlace desde Usuarios.
 
 ## Productos
 Código en `features/products`. Un producto se crea con sus datos comunes y después aparecen las demás pestañas. La pestaña abierta está en la dirección.
-- **Tres formas de guardar:** General y cada sitio son formularios con su botón. Líneas, modelos y variantes se guardan de a uno, al momento, con `PartsCard`. Colores, archivos, filtros y relacionados se guardan como lista completa, con `usePartDraft`.
+- **Tres formas de guardar:** General y cada sitio son formularios con su botón. Líneas, modelos y variantes se guardan de a uno, al momento, con `PartsCard`. Colores, archivos, filtros y relacionados se guardan como lista completa, con `usePartDraft`, que usa el `useListDraft` común.
 - **Dos personas a la vez:** antes de reemplazar una lista se mira si otra persona la cambió. Si es así, avisa una vez; guardar de nuevo deja la propia. La comparación la hace el panel justo antes de enviar: dos personas que guarden en el mismo instante todavía pueden pisarse.
 - **Sin guardar:** cada parte lo informa con `useReportUnsaved`. La pestaña lo marca y la página pregunta antes de salir.
 - **Pestañas ocultas:** Filtros, si no hay atributos creados. Quien solo mira tampoco ve las vacías.
@@ -62,7 +74,7 @@ Código en `features/products`. Un producto se crea con sus datos comunes y desp
 Código en `features/content` (lo común), `features/catalog` y `features/media`.
 - **Base común:** categorías, líneas y colores comparten listado, papelera, orden, ficha, estados y permisos. Lo que cambia entre ellas está en `features/catalog/sections.ts`.
 - **Agregar otra sección igual:** 1) definir su `ContentSection`; 2) crear su listado con `ContentListPage`, sumando columnas y filtros; 3) crear su ficha con `ContentEditor`, sumando los campos; 4) crear sus tres rutas y su lugar en el menú.
-- **Guardar:** `useSaveForm` envía solo los campos que cambiaron, para no pisar lo que otra persona haya guardado en los demás. Si llegan datos nuevos con la ficha abierta, se ven en los campos que nadie tocó. Si dos cambian el mismo campo, queda el último.
+- **Guardar:** `useSaveForm` envía solo los campos que cambiaron, para no pisar lo que otra persona haya guardado en los demás. Si llegan datos nuevos con la ficha abierta, se ven en los campos que nadie tocó. Si dos cambian el mismo campo, queda el último. Las comparaciones usan `isSame`: la base devuelve las claves de un objeto en otro orden y comparar su texto daría cambios falsos.
 - **Validación:** `formResolver` usa el schema compartido y traduce sus mensajes. Un mensaje nuevo escrito en `@repo/schemas` se agrega a `TRANSLATIONS`; si no, puede aparecer en inglés.
 - **Textos largos:** `MarkdownField` muestra un editor visual y guarda Markdown. Abrir un texto no lo modifica. Tablas, imágenes, HTML y títulos de primer nivel dentro del Markdown no se admiten y se pierden al editar. Un párrafo que empieza como una lista, por ejemplo `- ` o `2024. `, se abre después como lista.
 - **Imágenes:** `ImageField` pide la dirección de envío, manda el archivo y lo confirma. No hay biblioteca: al quitar o cambiar una imagen, la anterior queda guardada sin uso.
@@ -79,4 +91,4 @@ Código en `features/orders` y `features/home`.
 - **Exportar:** `downloadFile` pide el archivo con la sesión y muestra el error si falla. Usa los mismos filtros que se ven.
 - **Sin guardar:** `UnsavedChanges` pregunta antes de salir de una página con algo escrito. Va dentro del formulario. No pregunta con el botón «Salir» ni cuando la sesión termina sola.
 - **Registros del servidor:** la búsqueda queda en la dirección y puede ser un nombre o un correo. Al desplegar, el proxy del panel no tiene que guardar la parte de la dirección que sigue a `?`.
-- **Inicio:** pedidos nuevos, propios en seguimiento y correos fallidos, según los permisos. Los borradores de contenido se suman en P5, cuando existan sus pantallas.
+- **Inicio:** pedidos nuevos, propios en seguimiento y correos fallidos, según los permisos. También el contenido sin publicar de cada sección, con enlace a su listado.

@@ -29,11 +29,11 @@ import { Hint } from '../../components/ui/text.tsx';
 import { describeError } from '../../lib/api-error.ts';
 import { formResolver } from '../../lib/form-messages.ts';
 import { toSlug } from '../../lib/slug.ts';
-import { OPTIONAL_TEXT } from '../catalog/form-controls.tsx';
 import { categorySection } from '../catalog/sections.ts';
 import { ContentStatus } from '../content/ContentStatus.tsx';
+import { saveLabel } from '../content/DraftActions.tsx';
+import { OPTIONAL_TEXT } from '../content/form-controls.tsx';
 import { useSaveForm } from '../content/use-save-form.ts';
-import { saveLabel } from './DraftActions.tsx';
 import { categoryOptions } from './product-parts.ts';
 import {
     addPublication,

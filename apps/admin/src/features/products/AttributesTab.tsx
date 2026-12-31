@@ -3,7 +3,7 @@ import { CheckboxField, FieldGroup, SelectField } from '../../components/ui/fiel
 import { Card, ChoiceGrid, Form, SplitLayout, Stack } from '../../components/ui/layout.tsx';
 import { NumberField } from '../../components/ui/number-fields.tsx';
 import { Hint } from '../../components/ui/text.tsx';
-import { DraftCard } from './DraftActions.tsx';
+import { DraftCard } from '../content/DraftActions.tsx';
 import { type AttributeChoice, readAttributes, setAttribute } from './product-parts.ts';
 import { usePartDraft } from './use-part-draft.ts';
 

@@ -15,7 +15,7 @@ import { SortableList } from '../../components/ui/SortableList.tsx';
 import { Hint } from '../../components/ui/text.tsx';
 import { RELATION_KIND_LABELS } from '../../lib/labels.ts';
 import { toSlug } from '../../lib/slug.ts';
-import { DraftCard } from './DraftActions.tsx';
+import { DraftCard } from '../content/DraftActions.tsx';
 import { type RelationChoice, readRelations, sortGroup } from './product-parts.ts';
 import { allProductsQuery } from './products.api.ts';
 import { usePartDraft } from './use-part-draft.ts';

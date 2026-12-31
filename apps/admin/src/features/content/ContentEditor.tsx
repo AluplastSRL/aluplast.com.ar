@@ -110,6 +110,7 @@ function EditorForm<TRow extends ContentRow, TValues extends FieldValues>({
     hiddenReason
 }: EditorProps<TRow, TValues> & { readonly row: TRow | null }) {
     const { api, path, texts, permissions, resolver, toValues, fields } = section;
+    const toBody = (values: Partial<TValues>) => section.toBody?.({ values, row }) ?? values;
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     const notify = useNotify();
@@ -118,8 +119,8 @@ function EditorForm<TRow extends ContentRow, TValues extends FieldValues>({
         resolver,
         toValues,
         fields,
-        onCreate: (values) => api.create({ values }),
-        onUpdate: (values) => api.update({ id: row?.id ?? '', values }),
+        onCreate: (values) => api.create({ values: toBody(values) }),
+        onUpdate: (values) => api.update({ id: row?.id ?? '', values: toBody(values) }),
         onSaved: (saved) => {
             queryClient.setQueryData(api.detailQuery({ id: saved.id }).queryKey, saved);
             void queryClient.invalidateQueries({ queryKey: api.key });
@@ -165,6 +166,9 @@ function EditorForm<TRow extends ContentRow, TValues extends FieldValues>({
                                 >
                                     <Stack>
                                         <Hint>{reason ?? describe(row)}</Hint>
+                                        {row === null && texts.later !== undefined && (
+                                            <Hint>{texts.later}</Hint>
+                                        )}
                                         <ErrorMessage
                                             error={error}
                                             overrides={{ conflict: texts.conflict }}

@@ -1,12 +1,10 @@
 import { type CurrentUserResponse, LINE_TIERS } from '@repo/schemas';
-import { Controller } from 'react-hook-form';
 import { SelectField } from '../../components/ui/fields.tsx';
 import { Card, Stack } from '../../components/ui/layout.tsx';
-import { MarkdownField } from '../../components/ui/MarkdownField.tsx';
 import { LINE_TIER_LABELS } from '../../lib/labels.ts';
 import { ContentEditor } from '../content/ContentEditor.tsx';
-import { ImageField } from '../media/ImageField.tsx';
-import { NameFields, OPTIONAL_TEXT } from './form-controls.tsx';
+import { NameFields, OPTIONAL_TEXT } from '../content/form-controls.tsx';
+import { ImageControl, MarkdownControl } from '../content/section-fields.tsx';
 import { lineSection } from './sections.ts';
 
 /** Creates or edits a line. `id` is `null` for a new one. */
@@ -24,18 +22,11 @@ export function LinePage({
             user={user}
             side={({ form, isDisabled }) => (
                 <Card title="Foto">
-                    <Controller
+                    <ImageControl
                         control={form.control}
                         name="coverMediaId"
-                        render={({ field, fieldState }) => (
-                            <ImageField
-                                label="Portada"
-                                value={field.value ?? null}
-                                error={fieldState.error?.message}
-                                isDisabled={isDisabled}
-                                onChange={field.onChange}
-                            />
-                        )}
+                        label="Portada"
+                        isDisabled={isDisabled}
                     />
                 </Card>
             )}
@@ -64,18 +55,11 @@ export function LinePage({
                                 </option>
                             ))}
                         </SelectField>
-                        <Controller
+                        <MarkdownControl
                             control={form.control}
                             name="description"
-                            render={({ field, fieldState }) => (
-                                <MarkdownField
-                                    label="Descripción"
-                                    value={field.value ?? null}
-                                    error={fieldState.error?.message}
-                                    isDisabled={isDisabled}
-                                    onChange={field.onChange}
-                                />
-                            )}
+                            label="Descripción"
+                            isDisabled={isDisabled}
                         />
                     </Stack>
                 </Card>

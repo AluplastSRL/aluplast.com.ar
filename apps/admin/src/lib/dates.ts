@@ -5,9 +5,19 @@ const DATE_TIME = new Intl.DateTimeFormat('es-AR', {
     timeZone: 'America/Argentina/Buenos_Aires'
 });
 
+const DAY = new Intl.DateTimeFormat('es-AR', {
+    dateStyle: 'short',
+    timeZone: 'America/Argentina/Buenos_Aires'
+});
+
 /** Date and time of Argentina, for example `31/12/26, 14:30`. */
 export function formatDateTime({ value }: { readonly value: string }): string {
     return DATE_TIME.format(new Date(value));
+}
+
+/** Day of Argentina, for example `31/12/26`. */
+export function formatDay({ value }: { readonly value: string }): string {
+    return DAY.format(new Date(value));
 }
 
 /** Day of Argentina, as `2026-12-31`. */

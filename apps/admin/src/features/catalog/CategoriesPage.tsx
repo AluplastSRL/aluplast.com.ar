@@ -1,9 +1,9 @@
-import { type CurrentUserResponse, SITE_LABELS, SITES, siteSchema } from '@repo/schemas';
+import { type CurrentUserResponse, SITE_LABELS, siteSchema } from '@repo/schemas';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
-import { SelectField } from '../../components/ui/fields.tsx';
 import { ContentListPage } from '../content/ContentListPage.tsx';
 import { contentFilterFields } from '../content/content.api.ts';
+import { SiteFilter } from '../content/section-fields.tsx';
 import { categoryGroups } from './category-groups.ts';
 import { categorySection } from './sections.ts';
 
@@ -34,20 +34,7 @@ export function CategoriesPage({
             onFilter={onFilter}
             toGroups={categoryGroups}
             extraFilters={
-                <SelectField
-                    label="Sitio"
-                    value={filters.sitio ?? ''}
-                    onChange={({ target }) =>
-                        onFilter({ sitio: siteSchema.safeParse(target.value).data })
-                    }
-                >
-                    <option value="">Todos</option>
-                    {SITES.map((site) => (
-                        <option key={site} value={site}>
-                            {SITE_LABELS[site]}
-                        </option>
-                    ))}
-                </SelectField>
+                <SiteFilter value={filters.sitio} onChange={(sitio) => onFilter({ sitio })} />
             }
             columns={[
                 { header: 'Sitio', cell: ({ site }) => SITE_LABELS[site] },

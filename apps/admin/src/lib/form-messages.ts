@@ -42,8 +42,26 @@ const TRANSLATIONS: Readonly<Record<string, string>> = {
     'Must be a single line': 'Escríbalo en una sola línea.',
     'Must not have control characters': 'Tiene caracteres que no se pueden guardar.',
     'Must be a #rrggbb color': 'Escriba el color como #1a2b3c.',
-    'Must not be lower than min': 'No puede ser menor que el mínimo.'
+    'Must not be lower than min': 'No puede ser menor que el mínimo.',
+    'Must be a phone number': 'Escriba un teléfono, por ejemplo +54 3446 123456.',
+    'Must be an internal path':
+        'Escriba una página del sitio, por ejemplo /contacto/, o una dirección que empiece con https://.',
+    'Must be a path without query':
+        'Escriba solo lo que sigue al dominio, por ejemplo /contacto/, sin espacios ni signos ? o #.',
+    'Must end with a slash': 'Tiene que terminar con una barra, por ejemplo /contacto/.',
+    'Must not contain .html': 'Las direcciones nuevas no llevan .html.',
+    'Must be different from the old path': 'Tiene que ser distinta de la dirección anterior.',
+    'Is the address of a published page':
+        'Es la dirección de una página publicada, que dejaría de verse.',
+    'Is another redirect. Use its destination':
+        'Esa dirección también redirige. Use directamente su destino.',
+    'Must be an existing branch': 'Esa sucursal ya no existe. Elija otra.'
 };
+
+const UNKNOWN = 'Revise este dato.';
+
+/** Text for a message of the API about one field. */
+export const translateMessage = (message: string): string => TRANSLATIONS[message] ?? UNKNOWN;
 
 function translate(errors: unknown): unknown {
     if (Array.isArray(errors)) return errors.map(translate);
@@ -51,7 +69,7 @@ function translate(errors: unknown): unknown {
     if ('message' in errors && 'type' in errors) {
         const { message, type } = errors;
         const known = TRANSLATIONS[String(message)];
-        const text = known ?? (type === 'custom' ? 'Revise este dato.' : message);
+        const text = known ?? (type === 'custom' ? UNKNOWN : message);
         return { ...errors, message: text };
     }
     return Object.fromEntries(

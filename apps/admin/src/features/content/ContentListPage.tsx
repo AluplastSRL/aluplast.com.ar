@@ -47,8 +47,8 @@ export function ContentListPage<TRow extends ContentRow, TValues extends FieldVa
     readonly extra?: QueryFilters;
     readonly extraFilters?: ReactNode;
     readonly columns: readonly Column<TRow>[];
-    /** Lists that are sorted apart from each other. */
-    readonly toGroups: (rows: readonly TRow[]) => readonly OrderGroup[];
+    /** Lists that are sorted apart from each other. Without it, nobody chooses the order. */
+    readonly toGroups?: (rows: readonly TRow[]) => readonly OrderGroup[];
     /** Receives only what changed. The list goes back to its first page. */
     readonly onFilter: (changes: ContentFilters) => void;
 }) {
@@ -59,7 +59,7 @@ export function ContentListPage<TRow extends ContentRow, TValues extends FieldVa
     const { start, dialog } = useContentAction({ section });
     const canWrite = user.permissions.includes(permissions.write);
     const title: Column<TRow> = {
-        header: 'Nombre',
+        header: texts.nameHeader ?? 'Nombre',
         kind: 'title',
         cell: ({ id, name }) => (
             <TextLink to={`${path}$id/`} params={{ id }}>
@@ -94,9 +94,11 @@ export function ContentListPage<TRow extends ContentRow, TValues extends FieldVa
                 action={
                     canWrite && (
                         <Row>
-                            <Button variant="secondary" onClick={() => setIsSorting(true)}>
-                                Ordenar
-                            </Button>
+                            {toGroups !== undefined && (
+                                <Button variant="secondary" onClick={() => setIsSorting(true)}>
+                                    Ordenar
+                                </Button>
+                            )}
                             <Button onClick={() => void navigate({ to: `${path}nueva/` })}>
                                 {texts.create}
                             </Button>
@@ -141,7 +143,7 @@ export function ContentListPage<TRow extends ContentRow, TValues extends FieldVa
                 />
             </Stack>
             {dialog}
-            {isSorting && (
+            {isSorting && toGroups !== undefined && (
                 <OrderDialog
                     query={api.allQuery()}
                     invalidates={api.key}

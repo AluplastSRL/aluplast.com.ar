@@ -82,6 +82,15 @@ export function createContentApi<TRow extends ContentRow>({
                 queryFn: ({ signal }) => readPage({ query, signal })
             });
         },
+        /** How many rows outside the trash have one state. */
+        countQuery: ({ status }: { readonly status: PublicationStatus }) =>
+            queryOptions({
+                queryKey: [...key, 'count', status],
+                queryFn: async ({ signal }) => {
+                    const { total } = await readPage({ query: { status, pageSize: 1 }, signal });
+                    return total;
+                }
+            }),
         /** Every row outside the trash, for selectors and for sorting. */
         allQuery: ({ extra = {} }: { readonly extra?: QueryFilters } = {}) =>
             queryOptions({
@@ -120,6 +129,20 @@ export function createContentApi<TRow extends ContentRow>({
                 await apiRequest({ path: `${target}/${action}`, method: 'POST', schema });
             }
         },
+        /** Replaces the photos and videos. Only projects and news have them. */
+        replaceGallery: ({
+            id,
+            mediaIds
+        }: {
+            readonly id: string;
+            readonly mediaIds: readonly string[];
+        }) =>
+            apiRequest({
+                path: `${url}/${id}/media`,
+                method: 'PUT',
+                body: { mediaIds },
+                schema: item
+            }),
         reorder: async ({ ids }: { readonly ids: readonly string[] }): Promise<void> => {
             await apiRequest({
                 path: `${url}/reorder`,

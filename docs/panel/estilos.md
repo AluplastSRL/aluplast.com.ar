@@ -29,11 +29,11 @@ Al cambiar un color hay que mantener el contraste: 4,5:1 en textos y 3:1 en el b
 - **Estructura:** `Stack`, `Row`, `Actions`, `CardGrid`, `FilterBar`, `SplitLayout`, `FieldRow`, `ChoiceGrid`, `RemovableBox`, `Card` y `Form`, en `ui/layout.tsx`.
 - **Texto y enlaces:** `Hint`, `Unbroken`, `Quote`, `ExternalLink`, `TextLink`, `FormFooter` y `CardLink`, en `ui/text.tsx`.
 - **Acciones:** `Button`, `IconButton` y `ActionsMenu`.
-- **Formularios:** `TextField`, `TextAreaField`, `SelectField`, `CheckboxField`, `ColorField`, `TextListField`, `MarkdownField`, `NumberField`, `NumberListField`, `SearchField` y `DateFilter`. `FieldGroup` reúne varios controles bajo un título.
+- **Formularios:** `TextField`, `TextAreaField`, `SelectField`, `CheckboxField`, `ColorField`, `TextListField`, `MarkdownField`, `NumberField`, `NumberListField`, `SearchField`, `DateFilter`, `DateField` y `CoordinatesField`. `FieldGroup` reúne varios controles bajo un título.
 - **Imágenes:** `Picture`, `Thumbnail`, `FilePicture`, `ColorSample` y `ProgressBar`, en `ui/media.tsx`.
 - **Estados y avisos:** `Badge`, `Callout`, `ErrorMessage` y `useNotify`.
 - **Listados:** `ListPanel` reúne tabla, carga, vacío, error y páginas. `SortableList` se ordena arrastrando o con botones.
-- **Fichas:** `DetailList`, `Timeline` y `Total`, en `ui/details.tsx`. `ShortList` muestra las primeras filas de un listado.
+- **Fichas:** `DetailList`, `Timeline` y `Total`, en `ui/details.tsx`. `ShortList` muestra las primeras filas de un listado y `LineList` filas simples separadas por una línea.
 - **Pestañas:** `Tabs`. Cada una se carga al abrirla y conserva lo escrito al pasar a otra.
 - **Ventanas:** `Modal`, `ConfirmDialog` y `UnsavedChanges`.
 

@@ -16,9 +16,11 @@ import { Route as AccesoIngresarRouteImport } from './routes/_acceso/ingresar'
 import { Route as AccesoRecuperarRouteImport } from './routes/_acceso/recuperar'
 import { Route as PanelIndexRouteImport } from './routes/_panel/index'
 import { Route as PanelMiCuentaRouteImport } from './routes/_panel/mi-cuenta'
+import { Route as PanelRedireccionesRouteImport } from './routes/_panel/redirecciones'
 import { Route as PanelUsuariosRouteImport } from './routes/_panel/usuarios'
 import { Route as PanelPedidosIndexRouteImport } from './routes/_panel/pedidos/index'
 import { Route as PanelPedidosIdRouteImport } from './routes/_panel/pedidos/$id'
+import { Route as PanelSitiosIndexRouteImport } from './routes/_panel/sitios/index'
 import { Route as PanelCatalogoAtributosIndexRouteImport } from './routes/_panel/catalogo/atributos/index'
 import { Route as PanelCatalogoAtributosIdRouteImport } from './routes/_panel/catalogo/atributos/$id'
 import { Route as PanelCatalogoAtributosNuevaRouteImport } from './routes/_panel/catalogo/atributos/nueva'
@@ -34,6 +36,28 @@ import { Route as PanelCatalogoLineasNuevaRouteImport } from './routes/_panel/ca
 import { Route as PanelCatalogoProductosIndexRouteImport } from './routes/_panel/catalogo/productos/index'
 import { Route as PanelCatalogoProductosIdRouteImport } from './routes/_panel/catalogo/productos/$id'
 import { Route as PanelCatalogoProductosNuevoRouteImport } from './routes/_panel/catalogo/productos/nuevo'
+import { Route as PanelContenidoEmpresasIndexRouteImport } from './routes/_panel/contenido/empresas/index'
+import { Route as PanelContenidoEmpresasIdRouteImport } from './routes/_panel/contenido/empresas/$id'
+import { Route as PanelContenidoEmpresasNuevaRouteImport } from './routes/_panel/contenido/empresas/nueva'
+import { Route as PanelContenidoNovedadesIndexRouteImport } from './routes/_panel/contenido/novedades/index'
+import { Route as PanelContenidoNovedadesIdRouteImport } from './routes/_panel/contenido/novedades/$id'
+import { Route as PanelContenidoNovedadesNuevaRouteImport } from './routes/_panel/contenido/novedades/nueva'
+import { Route as PanelContenidoObrasIndexRouteImport } from './routes/_panel/contenido/obras/index'
+import { Route as PanelContenidoObrasIdRouteImport } from './routes/_panel/contenido/obras/$id'
+import { Route as PanelContenidoObrasNuevaRouteImport } from './routes/_panel/contenido/obras/nueva'
+import { Route as PanelContenidoPreguntasIndexRouteImport } from './routes/_panel/contenido/preguntas/index'
+import { Route as PanelContenidoPreguntasIdRouteImport } from './routes/_panel/contenido/preguntas/$id'
+import { Route as PanelContenidoPreguntasNuevaRouteImport } from './routes/_panel/contenido/preguntas/nueva'
+import { Route as PanelContenidoResenasIndexRouteImport } from './routes/_panel/contenido/resenas/index'
+import { Route as PanelContenidoResenasIdRouteImport } from './routes/_panel/contenido/resenas/$id'
+import { Route as PanelContenidoResenasNuevaRouteImport } from './routes/_panel/contenido/resenas/nueva'
+import { Route as PanelContenidoServiciosIndexRouteImport } from './routes/_panel/contenido/servicios/index'
+import { Route as PanelContenidoServiciosIdRouteImport } from './routes/_panel/contenido/servicios/$id'
+import { Route as PanelContenidoServiciosNuevaRouteImport } from './routes/_panel/contenido/servicios/nueva'
+import { Route as PanelContenidoSucursalesIndexRouteImport } from './routes/_panel/contenido/sucursales/index'
+import { Route as PanelContenidoSucursalesIdRouteImport } from './routes/_panel/contenido/sucursales/$id'
+import { Route as PanelContenidoSucursalesNuevaRouteImport } from './routes/_panel/contenido/sucursales/nueva'
+import { Route as PanelSitiosSitioBloqueRouteImport } from './routes/_panel/sitios/$sitio/$bloque'
 
 const AccesoRoute = AccesoRouteImport.update({
   id: '/_acceso',
@@ -68,6 +92,11 @@ const PanelMiCuentaRoute = PanelMiCuentaRouteImport.update({
   path: '/mi-cuenta',
   getParentRoute: () => PanelRoute,
 } as any)
+const PanelRedireccionesRoute = PanelRedireccionesRouteImport.update({
+  id: '/redirecciones',
+  path: '/redirecciones',
+  getParentRoute: () => PanelRoute,
+} as any)
 const PanelUsuariosRoute = PanelUsuariosRouteImport.update({
   id: '/usuarios',
   path: '/usuarios',
@@ -81,6 +110,11 @@ const PanelPedidosIndexRoute = PanelPedidosIndexRouteImport.update({
 const PanelPedidosIdRoute = PanelPedidosIdRouteImport.update({
   id: '/pedidos/$id',
   path: '/pedidos/$id',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelSitiosIndexRoute = PanelSitiosIndexRouteImport.update({
+  id: '/sitios/',
+  path: '/sitios/',
   getParentRoute: () => PanelRoute,
 } as any)
 const PanelCatalogoAtributosIndexRoute =
@@ -171,6 +205,135 @@ const PanelCatalogoProductosNuevoRoute =
     path: '/catalogo/productos/nuevo',
     getParentRoute: () => PanelRoute,
   } as any)
+const PanelContenidoEmpresasIndexRoute =
+  PanelContenidoEmpresasIndexRouteImport.update({
+    id: '/contenido/empresas/',
+    path: '/contenido/empresas/',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoEmpresasIdRoute =
+  PanelContenidoEmpresasIdRouteImport.update({
+    id: '/contenido/empresas/$id',
+    path: '/contenido/empresas/$id',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoEmpresasNuevaRoute =
+  PanelContenidoEmpresasNuevaRouteImport.update({
+    id: '/contenido/empresas/nueva',
+    path: '/contenido/empresas/nueva',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoNovedadesIndexRoute =
+  PanelContenidoNovedadesIndexRouteImport.update({
+    id: '/contenido/novedades/',
+    path: '/contenido/novedades/',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoNovedadesIdRoute =
+  PanelContenidoNovedadesIdRouteImport.update({
+    id: '/contenido/novedades/$id',
+    path: '/contenido/novedades/$id',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoNovedadesNuevaRoute =
+  PanelContenidoNovedadesNuevaRouteImport.update({
+    id: '/contenido/novedades/nueva',
+    path: '/contenido/novedades/nueva',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoObrasIndexRoute =
+  PanelContenidoObrasIndexRouteImport.update({
+    id: '/contenido/obras/',
+    path: '/contenido/obras/',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoObrasIdRoute = PanelContenidoObrasIdRouteImport.update({
+  id: '/contenido/obras/$id',
+  path: '/contenido/obras/$id',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelContenidoObrasNuevaRoute =
+  PanelContenidoObrasNuevaRouteImport.update({
+    id: '/contenido/obras/nueva',
+    path: '/contenido/obras/nueva',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoPreguntasIndexRoute =
+  PanelContenidoPreguntasIndexRouteImport.update({
+    id: '/contenido/preguntas/',
+    path: '/contenido/preguntas/',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoPreguntasIdRoute =
+  PanelContenidoPreguntasIdRouteImport.update({
+    id: '/contenido/preguntas/$id',
+    path: '/contenido/preguntas/$id',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoPreguntasNuevaRoute =
+  PanelContenidoPreguntasNuevaRouteImport.update({
+    id: '/contenido/preguntas/nueva',
+    path: '/contenido/preguntas/nueva',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoResenasIndexRoute =
+  PanelContenidoResenasIndexRouteImport.update({
+    id: '/contenido/resenas/',
+    path: '/contenido/resenas/',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoResenasIdRoute = PanelContenidoResenasIdRouteImport.update({
+  id: '/contenido/resenas/$id',
+  path: '/contenido/resenas/$id',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelContenidoResenasNuevaRoute =
+  PanelContenidoResenasNuevaRouteImport.update({
+    id: '/contenido/resenas/nueva',
+    path: '/contenido/resenas/nueva',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoServiciosIndexRoute =
+  PanelContenidoServiciosIndexRouteImport.update({
+    id: '/contenido/servicios/',
+    path: '/contenido/servicios/',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoServiciosIdRoute =
+  PanelContenidoServiciosIdRouteImport.update({
+    id: '/contenido/servicios/$id',
+    path: '/contenido/servicios/$id',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoServiciosNuevaRoute =
+  PanelContenidoServiciosNuevaRouteImport.update({
+    id: '/contenido/servicios/nueva',
+    path: '/contenido/servicios/nueva',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoSucursalesIndexRoute =
+  PanelContenidoSucursalesIndexRouteImport.update({
+    id: '/contenido/sucursales/',
+    path: '/contenido/sucursales/',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoSucursalesIdRoute =
+  PanelContenidoSucursalesIdRouteImport.update({
+    id: '/contenido/sucursales/$id',
+    path: '/contenido/sucursales/$id',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelContenidoSucursalesNuevaRoute =
+  PanelContenidoSucursalesNuevaRouteImport.update({
+    id: '/contenido/sucursales/nueva',
+    path: '/contenido/sucursales/nueva',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelSitiosSitioBloqueRoute = PanelSitiosSitioBloqueRouteImport.update({
+  id: '/sitios/$sitio/$bloque',
+  path: '/sitios/$sitio/$bloque',
+  getParentRoute: () => PanelRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PanelIndexRoute
@@ -178,9 +341,11 @@ export interface FileRoutesByFullPath {
   '/ingresar': typeof AccesoIngresarRoute
   '/recuperar': typeof AccesoRecuperarRoute
   '/mi-cuenta': typeof PanelMiCuentaRoute
+  '/redirecciones': typeof PanelRedireccionesRoute
   '/usuarios': typeof PanelUsuariosRoute
   '/pedidos/$id': typeof PanelPedidosIdRoute
   '/pedidos/': typeof PanelPedidosIndexRoute
+  '/sitios/': typeof PanelSitiosIndexRoute
   '/catalogo/atributos/$id': typeof PanelCatalogoAtributosIdRoute
   '/catalogo/atributos/nueva': typeof PanelCatalogoAtributosNuevaRoute
   '/catalogo/categorias/$id': typeof PanelCatalogoCategoriasIdRoute
@@ -191,11 +356,33 @@ export interface FileRoutesByFullPath {
   '/catalogo/lineas/nueva': typeof PanelCatalogoLineasNuevaRoute
   '/catalogo/productos/$id': typeof PanelCatalogoProductosIdRoute
   '/catalogo/productos/nuevo': typeof PanelCatalogoProductosNuevoRoute
+  '/contenido/empresas/$id': typeof PanelContenidoEmpresasIdRoute
+  '/contenido/empresas/nueva': typeof PanelContenidoEmpresasNuevaRoute
+  '/contenido/novedades/$id': typeof PanelContenidoNovedadesIdRoute
+  '/contenido/novedades/nueva': typeof PanelContenidoNovedadesNuevaRoute
+  '/contenido/obras/$id': typeof PanelContenidoObrasIdRoute
+  '/contenido/obras/nueva': typeof PanelContenidoObrasNuevaRoute
+  '/contenido/preguntas/$id': typeof PanelContenidoPreguntasIdRoute
+  '/contenido/preguntas/nueva': typeof PanelContenidoPreguntasNuevaRoute
+  '/contenido/resenas/$id': typeof PanelContenidoResenasIdRoute
+  '/contenido/resenas/nueva': typeof PanelContenidoResenasNuevaRoute
+  '/contenido/servicios/$id': typeof PanelContenidoServiciosIdRoute
+  '/contenido/servicios/nueva': typeof PanelContenidoServiciosNuevaRoute
+  '/contenido/sucursales/$id': typeof PanelContenidoSucursalesIdRoute
+  '/contenido/sucursales/nueva': typeof PanelContenidoSucursalesNuevaRoute
+  '/sitios/$sitio/$bloque': typeof PanelSitiosSitioBloqueRoute
   '/catalogo/atributos/': typeof PanelCatalogoAtributosIndexRoute
   '/catalogo/categorias/': typeof PanelCatalogoCategoriasIndexRoute
   '/catalogo/colores/': typeof PanelCatalogoColoresIndexRoute
   '/catalogo/lineas/': typeof PanelCatalogoLineasIndexRoute
   '/catalogo/productos/': typeof PanelCatalogoProductosIndexRoute
+  '/contenido/empresas/': typeof PanelContenidoEmpresasIndexRoute
+  '/contenido/novedades/': typeof PanelContenidoNovedadesIndexRoute
+  '/contenido/obras/': typeof PanelContenidoObrasIndexRoute
+  '/contenido/preguntas/': typeof PanelContenidoPreguntasIndexRoute
+  '/contenido/resenas/': typeof PanelContenidoResenasIndexRoute
+  '/contenido/servicios/': typeof PanelContenidoServiciosIndexRoute
+  '/contenido/sucursales/': typeof PanelContenidoSucursalesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PanelIndexRoute
@@ -203,9 +390,11 @@ export interface FileRoutesByTo {
   '/ingresar': typeof AccesoIngresarRoute
   '/recuperar': typeof AccesoRecuperarRoute
   '/mi-cuenta': typeof PanelMiCuentaRoute
+  '/redirecciones': typeof PanelRedireccionesRoute
   '/usuarios': typeof PanelUsuariosRoute
   '/pedidos/$id': typeof PanelPedidosIdRoute
   '/pedidos': typeof PanelPedidosIndexRoute
+  '/sitios': typeof PanelSitiosIndexRoute
   '/catalogo/atributos/$id': typeof PanelCatalogoAtributosIdRoute
   '/catalogo/atributos/nueva': typeof PanelCatalogoAtributosNuevaRoute
   '/catalogo/categorias/$id': typeof PanelCatalogoCategoriasIdRoute
@@ -216,11 +405,33 @@ export interface FileRoutesByTo {
   '/catalogo/lineas/nueva': typeof PanelCatalogoLineasNuevaRoute
   '/catalogo/productos/$id': typeof PanelCatalogoProductosIdRoute
   '/catalogo/productos/nuevo': typeof PanelCatalogoProductosNuevoRoute
+  '/contenido/empresas/$id': typeof PanelContenidoEmpresasIdRoute
+  '/contenido/empresas/nueva': typeof PanelContenidoEmpresasNuevaRoute
+  '/contenido/novedades/$id': typeof PanelContenidoNovedadesIdRoute
+  '/contenido/novedades/nueva': typeof PanelContenidoNovedadesNuevaRoute
+  '/contenido/obras/$id': typeof PanelContenidoObrasIdRoute
+  '/contenido/obras/nueva': typeof PanelContenidoObrasNuevaRoute
+  '/contenido/preguntas/$id': typeof PanelContenidoPreguntasIdRoute
+  '/contenido/preguntas/nueva': typeof PanelContenidoPreguntasNuevaRoute
+  '/contenido/resenas/$id': typeof PanelContenidoResenasIdRoute
+  '/contenido/resenas/nueva': typeof PanelContenidoResenasNuevaRoute
+  '/contenido/servicios/$id': typeof PanelContenidoServiciosIdRoute
+  '/contenido/servicios/nueva': typeof PanelContenidoServiciosNuevaRoute
+  '/contenido/sucursales/$id': typeof PanelContenidoSucursalesIdRoute
+  '/contenido/sucursales/nueva': typeof PanelContenidoSucursalesNuevaRoute
+  '/sitios/$sitio/$bloque': typeof PanelSitiosSitioBloqueRoute
   '/catalogo/atributos': typeof PanelCatalogoAtributosIndexRoute
   '/catalogo/categorias': typeof PanelCatalogoCategoriasIndexRoute
   '/catalogo/colores': typeof PanelCatalogoColoresIndexRoute
   '/catalogo/lineas': typeof PanelCatalogoLineasIndexRoute
   '/catalogo/productos': typeof PanelCatalogoProductosIndexRoute
+  '/contenido/empresas': typeof PanelContenidoEmpresasIndexRoute
+  '/contenido/novedades': typeof PanelContenidoNovedadesIndexRoute
+  '/contenido/obras': typeof PanelContenidoObrasIndexRoute
+  '/contenido/preguntas': typeof PanelContenidoPreguntasIndexRoute
+  '/contenido/resenas': typeof PanelContenidoResenasIndexRoute
+  '/contenido/servicios': typeof PanelContenidoServiciosIndexRoute
+  '/contenido/sucursales': typeof PanelContenidoSucursalesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -230,10 +441,12 @@ export interface FileRoutesById {
   '/_acceso/ingresar': typeof AccesoIngresarRoute
   '/_acceso/recuperar': typeof AccesoRecuperarRoute
   '/_panel/mi-cuenta': typeof PanelMiCuentaRoute
+  '/_panel/redirecciones': typeof PanelRedireccionesRoute
   '/_panel/usuarios': typeof PanelUsuariosRoute
   '/_panel/': typeof PanelIndexRoute
   '/_panel/pedidos/$id': typeof PanelPedidosIdRoute
   '/_panel/pedidos/': typeof PanelPedidosIndexRoute
+  '/_panel/sitios/': typeof PanelSitiosIndexRoute
   '/_panel/catalogo/atributos/$id': typeof PanelCatalogoAtributosIdRoute
   '/_panel/catalogo/atributos/nueva': typeof PanelCatalogoAtributosNuevaRoute
   '/_panel/catalogo/categorias/$id': typeof PanelCatalogoCategoriasIdRoute
@@ -244,11 +457,33 @@ export interface FileRoutesById {
   '/_panel/catalogo/lineas/nueva': typeof PanelCatalogoLineasNuevaRoute
   '/_panel/catalogo/productos/$id': typeof PanelCatalogoProductosIdRoute
   '/_panel/catalogo/productos/nuevo': typeof PanelCatalogoProductosNuevoRoute
+  '/_panel/contenido/empresas/$id': typeof PanelContenidoEmpresasIdRoute
+  '/_panel/contenido/empresas/nueva': typeof PanelContenidoEmpresasNuevaRoute
+  '/_panel/contenido/novedades/$id': typeof PanelContenidoNovedadesIdRoute
+  '/_panel/contenido/novedades/nueva': typeof PanelContenidoNovedadesNuevaRoute
+  '/_panel/contenido/obras/$id': typeof PanelContenidoObrasIdRoute
+  '/_panel/contenido/obras/nueva': typeof PanelContenidoObrasNuevaRoute
+  '/_panel/contenido/preguntas/$id': typeof PanelContenidoPreguntasIdRoute
+  '/_panel/contenido/preguntas/nueva': typeof PanelContenidoPreguntasNuevaRoute
+  '/_panel/contenido/resenas/$id': typeof PanelContenidoResenasIdRoute
+  '/_panel/contenido/resenas/nueva': typeof PanelContenidoResenasNuevaRoute
+  '/_panel/contenido/servicios/$id': typeof PanelContenidoServiciosIdRoute
+  '/_panel/contenido/servicios/nueva': typeof PanelContenidoServiciosNuevaRoute
+  '/_panel/contenido/sucursales/$id': typeof PanelContenidoSucursalesIdRoute
+  '/_panel/contenido/sucursales/nueva': typeof PanelContenidoSucursalesNuevaRoute
+  '/_panel/sitios/$sitio/$bloque': typeof PanelSitiosSitioBloqueRoute
   '/_panel/catalogo/atributos/': typeof PanelCatalogoAtributosIndexRoute
   '/_panel/catalogo/categorias/': typeof PanelCatalogoCategoriasIndexRoute
   '/_panel/catalogo/colores/': typeof PanelCatalogoColoresIndexRoute
   '/_panel/catalogo/lineas/': typeof PanelCatalogoLineasIndexRoute
   '/_panel/catalogo/productos/': typeof PanelCatalogoProductosIndexRoute
+  '/_panel/contenido/empresas/': typeof PanelContenidoEmpresasIndexRoute
+  '/_panel/contenido/novedades/': typeof PanelContenidoNovedadesIndexRoute
+  '/_panel/contenido/obras/': typeof PanelContenidoObrasIndexRoute
+  '/_panel/contenido/preguntas/': typeof PanelContenidoPreguntasIndexRoute
+  '/_panel/contenido/resenas/': typeof PanelContenidoResenasIndexRoute
+  '/_panel/contenido/servicios/': typeof PanelContenidoServiciosIndexRoute
+  '/_panel/contenido/sucursales/': typeof PanelContenidoSucursalesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -258,9 +493,11 @@ export interface FileRouteTypes {
     | '/ingresar'
     | '/recuperar'
     | '/mi-cuenta'
+    | '/redirecciones'
     | '/usuarios'
     | '/pedidos/$id'
     | '/pedidos/'
+    | '/sitios/'
     | '/catalogo/atributos/$id'
     | '/catalogo/atributos/nueva'
     | '/catalogo/categorias/$id'
@@ -271,11 +508,33 @@ export interface FileRouteTypes {
     | '/catalogo/lineas/nueva'
     | '/catalogo/productos/$id'
     | '/catalogo/productos/nuevo'
+    | '/contenido/empresas/$id'
+    | '/contenido/empresas/nueva'
+    | '/contenido/novedades/$id'
+    | '/contenido/novedades/nueva'
+    | '/contenido/obras/$id'
+    | '/contenido/obras/nueva'
+    | '/contenido/preguntas/$id'
+    | '/contenido/preguntas/nueva'
+    | '/contenido/resenas/$id'
+    | '/contenido/resenas/nueva'
+    | '/contenido/servicios/$id'
+    | '/contenido/servicios/nueva'
+    | '/contenido/sucursales/$id'
+    | '/contenido/sucursales/nueva'
+    | '/sitios/$sitio/$bloque'
     | '/catalogo/atributos/'
     | '/catalogo/categorias/'
     | '/catalogo/colores/'
     | '/catalogo/lineas/'
     | '/catalogo/productos/'
+    | '/contenido/empresas/'
+    | '/contenido/novedades/'
+    | '/contenido/obras/'
+    | '/contenido/preguntas/'
+    | '/contenido/resenas/'
+    | '/contenido/servicios/'
+    | '/contenido/sucursales/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -283,9 +542,11 @@ export interface FileRouteTypes {
     | '/ingresar'
     | '/recuperar'
     | '/mi-cuenta'
+    | '/redirecciones'
     | '/usuarios'
     | '/pedidos/$id'
     | '/pedidos'
+    | '/sitios'
     | '/catalogo/atributos/$id'
     | '/catalogo/atributos/nueva'
     | '/catalogo/categorias/$id'
@@ -296,11 +557,33 @@ export interface FileRouteTypes {
     | '/catalogo/lineas/nueva'
     | '/catalogo/productos/$id'
     | '/catalogo/productos/nuevo'
+    | '/contenido/empresas/$id'
+    | '/contenido/empresas/nueva'
+    | '/contenido/novedades/$id'
+    | '/contenido/novedades/nueva'
+    | '/contenido/obras/$id'
+    | '/contenido/obras/nueva'
+    | '/contenido/preguntas/$id'
+    | '/contenido/preguntas/nueva'
+    | '/contenido/resenas/$id'
+    | '/contenido/resenas/nueva'
+    | '/contenido/servicios/$id'
+    | '/contenido/servicios/nueva'
+    | '/contenido/sucursales/$id'
+    | '/contenido/sucursales/nueva'
+    | '/sitios/$sitio/$bloque'
     | '/catalogo/atributos'
     | '/catalogo/categorias'
     | '/catalogo/colores'
     | '/catalogo/lineas'
     | '/catalogo/productos'
+    | '/contenido/empresas'
+    | '/contenido/novedades'
+    | '/contenido/obras'
+    | '/contenido/preguntas'
+    | '/contenido/resenas'
+    | '/contenido/servicios'
+    | '/contenido/sucursales'
   id:
     | '__root__'
     | '/_acceso'
@@ -309,10 +592,12 @@ export interface FileRouteTypes {
     | '/_acceso/ingresar'
     | '/_acceso/recuperar'
     | '/_panel/mi-cuenta'
+    | '/_panel/redirecciones'
     | '/_panel/usuarios'
     | '/_panel/'
     | '/_panel/pedidos/$id'
     | '/_panel/pedidos/'
+    | '/_panel/sitios/'
     | '/_panel/catalogo/atributos/$id'
     | '/_panel/catalogo/atributos/nueva'
     | '/_panel/catalogo/categorias/$id'
@@ -323,11 +608,33 @@ export interface FileRouteTypes {
     | '/_panel/catalogo/lineas/nueva'
     | '/_panel/catalogo/productos/$id'
     | '/_panel/catalogo/productos/nuevo'
+    | '/_panel/contenido/empresas/$id'
+    | '/_panel/contenido/empresas/nueva'
+    | '/_panel/contenido/novedades/$id'
+    | '/_panel/contenido/novedades/nueva'
+    | '/_panel/contenido/obras/$id'
+    | '/_panel/contenido/obras/nueva'
+    | '/_panel/contenido/preguntas/$id'
+    | '/_panel/contenido/preguntas/nueva'
+    | '/_panel/contenido/resenas/$id'
+    | '/_panel/contenido/resenas/nueva'
+    | '/_panel/contenido/servicios/$id'
+    | '/_panel/contenido/servicios/nueva'
+    | '/_panel/contenido/sucursales/$id'
+    | '/_panel/contenido/sucursales/nueva'
+    | '/_panel/sitios/$sitio/$bloque'
     | '/_panel/catalogo/atributos/'
     | '/_panel/catalogo/categorias/'
     | '/_panel/catalogo/colores/'
     | '/_panel/catalogo/lineas/'
     | '/_panel/catalogo/productos/'
+    | '/_panel/contenido/empresas/'
+    | '/_panel/contenido/novedades/'
+    | '/_panel/contenido/obras/'
+    | '/_panel/contenido/preguntas/'
+    | '/_panel/contenido/resenas/'
+    | '/_panel/contenido/servicios/'
+    | '/_panel/contenido/sucursales/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -386,6 +693,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelMiCuentaRouteImport
       parentRoute: typeof PanelRoute
     }
+    '/_panel/redirecciones': {
+      id: '/_panel/redirecciones'
+      path: '/redirecciones'
+      fullPath: '/redirecciones'
+      preLoaderRoute: typeof PanelRedireccionesRouteImport
+      parentRoute: typeof PanelRoute
+    }
     '/_panel/usuarios': {
       id: '/_panel/usuarios'
       path: '/usuarios'
@@ -405,6 +719,13 @@ declare module '@tanstack/react-router' {
       path: '/pedidos/$id'
       fullPath: '/pedidos/$id'
       preLoaderRoute: typeof PanelPedidosIdRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/sitios/': {
+      id: '/_panel/sitios/'
+      path: '/sitios'
+      fullPath: '/sitios/'
+      preLoaderRoute: typeof PanelSitiosIndexRouteImport
       parentRoute: typeof PanelRoute
     }
     '/_panel/catalogo/atributos/': {
@@ -512,6 +833,160 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelCatalogoProductosNuevoRouteImport
       parentRoute: typeof PanelRoute
     }
+    '/_panel/contenido/empresas/': {
+      id: '/_panel/contenido/empresas/'
+      path: '/contenido/empresas'
+      fullPath: '/contenido/empresas/'
+      preLoaderRoute: typeof PanelContenidoEmpresasIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/empresas/$id': {
+      id: '/_panel/contenido/empresas/$id'
+      path: '/contenido/empresas/$id'
+      fullPath: '/contenido/empresas/$id'
+      preLoaderRoute: typeof PanelContenidoEmpresasIdRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/empresas/nueva': {
+      id: '/_panel/contenido/empresas/nueva'
+      path: '/contenido/empresas/nueva'
+      fullPath: '/contenido/empresas/nueva'
+      preLoaderRoute: typeof PanelContenidoEmpresasNuevaRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/novedades/': {
+      id: '/_panel/contenido/novedades/'
+      path: '/contenido/novedades'
+      fullPath: '/contenido/novedades/'
+      preLoaderRoute: typeof PanelContenidoNovedadesIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/novedades/$id': {
+      id: '/_panel/contenido/novedades/$id'
+      path: '/contenido/novedades/$id'
+      fullPath: '/contenido/novedades/$id'
+      preLoaderRoute: typeof PanelContenidoNovedadesIdRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/novedades/nueva': {
+      id: '/_panel/contenido/novedades/nueva'
+      path: '/contenido/novedades/nueva'
+      fullPath: '/contenido/novedades/nueva'
+      preLoaderRoute: typeof PanelContenidoNovedadesNuevaRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/obras/': {
+      id: '/_panel/contenido/obras/'
+      path: '/contenido/obras'
+      fullPath: '/contenido/obras/'
+      preLoaderRoute: typeof PanelContenidoObrasIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/obras/$id': {
+      id: '/_panel/contenido/obras/$id'
+      path: '/contenido/obras/$id'
+      fullPath: '/contenido/obras/$id'
+      preLoaderRoute: typeof PanelContenidoObrasIdRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/obras/nueva': {
+      id: '/_panel/contenido/obras/nueva'
+      path: '/contenido/obras/nueva'
+      fullPath: '/contenido/obras/nueva'
+      preLoaderRoute: typeof PanelContenidoObrasNuevaRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/preguntas/': {
+      id: '/_panel/contenido/preguntas/'
+      path: '/contenido/preguntas'
+      fullPath: '/contenido/preguntas/'
+      preLoaderRoute: typeof PanelContenidoPreguntasIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/preguntas/$id': {
+      id: '/_panel/contenido/preguntas/$id'
+      path: '/contenido/preguntas/$id'
+      fullPath: '/contenido/preguntas/$id'
+      preLoaderRoute: typeof PanelContenidoPreguntasIdRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/preguntas/nueva': {
+      id: '/_panel/contenido/preguntas/nueva'
+      path: '/contenido/preguntas/nueva'
+      fullPath: '/contenido/preguntas/nueva'
+      preLoaderRoute: typeof PanelContenidoPreguntasNuevaRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/resenas/': {
+      id: '/_panel/contenido/resenas/'
+      path: '/contenido/resenas'
+      fullPath: '/contenido/resenas/'
+      preLoaderRoute: typeof PanelContenidoResenasIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/resenas/$id': {
+      id: '/_panel/contenido/resenas/$id'
+      path: '/contenido/resenas/$id'
+      fullPath: '/contenido/resenas/$id'
+      preLoaderRoute: typeof PanelContenidoResenasIdRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/resenas/nueva': {
+      id: '/_panel/contenido/resenas/nueva'
+      path: '/contenido/resenas/nueva'
+      fullPath: '/contenido/resenas/nueva'
+      preLoaderRoute: typeof PanelContenidoResenasNuevaRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/servicios/': {
+      id: '/_panel/contenido/servicios/'
+      path: '/contenido/servicios'
+      fullPath: '/contenido/servicios/'
+      preLoaderRoute: typeof PanelContenidoServiciosIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/servicios/$id': {
+      id: '/_panel/contenido/servicios/$id'
+      path: '/contenido/servicios/$id'
+      fullPath: '/contenido/servicios/$id'
+      preLoaderRoute: typeof PanelContenidoServiciosIdRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/servicios/nueva': {
+      id: '/_panel/contenido/servicios/nueva'
+      path: '/contenido/servicios/nueva'
+      fullPath: '/contenido/servicios/nueva'
+      preLoaderRoute: typeof PanelContenidoServiciosNuevaRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/sucursales/': {
+      id: '/_panel/contenido/sucursales/'
+      path: '/contenido/sucursales'
+      fullPath: '/contenido/sucursales/'
+      preLoaderRoute: typeof PanelContenidoSucursalesIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/sucursales/$id': {
+      id: '/_panel/contenido/sucursales/$id'
+      path: '/contenido/sucursales/$id'
+      fullPath: '/contenido/sucursales/$id'
+      preLoaderRoute: typeof PanelContenidoSucursalesIdRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/contenido/sucursales/nueva': {
+      id: '/_panel/contenido/sucursales/nueva'
+      path: '/contenido/sucursales/nueva'
+      fullPath: '/contenido/sucursales/nueva'
+      preLoaderRoute: typeof PanelContenidoSucursalesNuevaRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/sitios/$sitio/$bloque': {
+      id: '/_panel/sitios/$sitio/$bloque'
+      path: '/sitios/$sitio/$bloque'
+      fullPath: '/sitios/$sitio/$bloque'
+      preLoaderRoute: typeof PanelSitiosSitioBloqueRouteImport
+      parentRoute: typeof PanelRoute
+    }
   }
 }
 
@@ -532,10 +1007,12 @@ const AccesoRouteWithChildren =
 
 interface PanelRouteChildren {
   PanelMiCuentaRoute: typeof PanelMiCuentaRoute
+  PanelRedireccionesRoute: typeof PanelRedireccionesRoute
   PanelUsuariosRoute: typeof PanelUsuariosRoute
   PanelIndexRoute: typeof PanelIndexRoute
   PanelPedidosIdRoute: typeof PanelPedidosIdRoute
   PanelPedidosIndexRoute: typeof PanelPedidosIndexRoute
+  PanelSitiosIndexRoute: typeof PanelSitiosIndexRoute
   PanelCatalogoAtributosIdRoute: typeof PanelCatalogoAtributosIdRoute
   PanelCatalogoAtributosNuevaRoute: typeof PanelCatalogoAtributosNuevaRoute
   PanelCatalogoCategoriasIdRoute: typeof PanelCatalogoCategoriasIdRoute
@@ -546,19 +1023,43 @@ interface PanelRouteChildren {
   PanelCatalogoLineasNuevaRoute: typeof PanelCatalogoLineasNuevaRoute
   PanelCatalogoProductosIdRoute: typeof PanelCatalogoProductosIdRoute
   PanelCatalogoProductosNuevoRoute: typeof PanelCatalogoProductosNuevoRoute
+  PanelContenidoEmpresasIdRoute: typeof PanelContenidoEmpresasIdRoute
+  PanelContenidoEmpresasNuevaRoute: typeof PanelContenidoEmpresasNuevaRoute
+  PanelContenidoNovedadesIdRoute: typeof PanelContenidoNovedadesIdRoute
+  PanelContenidoNovedadesNuevaRoute: typeof PanelContenidoNovedadesNuevaRoute
+  PanelContenidoObrasIdRoute: typeof PanelContenidoObrasIdRoute
+  PanelContenidoObrasNuevaRoute: typeof PanelContenidoObrasNuevaRoute
+  PanelContenidoPreguntasIdRoute: typeof PanelContenidoPreguntasIdRoute
+  PanelContenidoPreguntasNuevaRoute: typeof PanelContenidoPreguntasNuevaRoute
+  PanelContenidoResenasIdRoute: typeof PanelContenidoResenasIdRoute
+  PanelContenidoResenasNuevaRoute: typeof PanelContenidoResenasNuevaRoute
+  PanelContenidoServiciosIdRoute: typeof PanelContenidoServiciosIdRoute
+  PanelContenidoServiciosNuevaRoute: typeof PanelContenidoServiciosNuevaRoute
+  PanelContenidoSucursalesIdRoute: typeof PanelContenidoSucursalesIdRoute
+  PanelContenidoSucursalesNuevaRoute: typeof PanelContenidoSucursalesNuevaRoute
+  PanelSitiosSitioBloqueRoute: typeof PanelSitiosSitioBloqueRoute
   PanelCatalogoAtributosIndexRoute: typeof PanelCatalogoAtributosIndexRoute
   PanelCatalogoCategoriasIndexRoute: typeof PanelCatalogoCategoriasIndexRoute
   PanelCatalogoColoresIndexRoute: typeof PanelCatalogoColoresIndexRoute
   PanelCatalogoLineasIndexRoute: typeof PanelCatalogoLineasIndexRoute
   PanelCatalogoProductosIndexRoute: typeof PanelCatalogoProductosIndexRoute
+  PanelContenidoEmpresasIndexRoute: typeof PanelContenidoEmpresasIndexRoute
+  PanelContenidoNovedadesIndexRoute: typeof PanelContenidoNovedadesIndexRoute
+  PanelContenidoObrasIndexRoute: typeof PanelContenidoObrasIndexRoute
+  PanelContenidoPreguntasIndexRoute: typeof PanelContenidoPreguntasIndexRoute
+  PanelContenidoResenasIndexRoute: typeof PanelContenidoResenasIndexRoute
+  PanelContenidoServiciosIndexRoute: typeof PanelContenidoServiciosIndexRoute
+  PanelContenidoSucursalesIndexRoute: typeof PanelContenidoSucursalesIndexRoute
 }
 
 const PanelRouteChildren: PanelRouteChildren = {
   PanelMiCuentaRoute: PanelMiCuentaRoute,
+  PanelRedireccionesRoute: PanelRedireccionesRoute,
   PanelUsuariosRoute: PanelUsuariosRoute,
   PanelIndexRoute: PanelIndexRoute,
   PanelPedidosIdRoute: PanelPedidosIdRoute,
   PanelPedidosIndexRoute: PanelPedidosIndexRoute,
+  PanelSitiosIndexRoute: PanelSitiosIndexRoute,
   PanelCatalogoAtributosIdRoute: PanelCatalogoAtributosIdRoute,
   PanelCatalogoAtributosNuevaRoute: PanelCatalogoAtributosNuevaRoute,
   PanelCatalogoCategoriasIdRoute: PanelCatalogoCategoriasIdRoute,
@@ -569,11 +1070,33 @@ const PanelRouteChildren: PanelRouteChildren = {
   PanelCatalogoLineasNuevaRoute: PanelCatalogoLineasNuevaRoute,
   PanelCatalogoProductosIdRoute: PanelCatalogoProductosIdRoute,
   PanelCatalogoProductosNuevoRoute: PanelCatalogoProductosNuevoRoute,
+  PanelContenidoEmpresasIdRoute: PanelContenidoEmpresasIdRoute,
+  PanelContenidoEmpresasNuevaRoute: PanelContenidoEmpresasNuevaRoute,
+  PanelContenidoNovedadesIdRoute: PanelContenidoNovedadesIdRoute,
+  PanelContenidoNovedadesNuevaRoute: PanelContenidoNovedadesNuevaRoute,
+  PanelContenidoObrasIdRoute: PanelContenidoObrasIdRoute,
+  PanelContenidoObrasNuevaRoute: PanelContenidoObrasNuevaRoute,
+  PanelContenidoPreguntasIdRoute: PanelContenidoPreguntasIdRoute,
+  PanelContenidoPreguntasNuevaRoute: PanelContenidoPreguntasNuevaRoute,
+  PanelContenidoResenasIdRoute: PanelContenidoResenasIdRoute,
+  PanelContenidoResenasNuevaRoute: PanelContenidoResenasNuevaRoute,
+  PanelContenidoServiciosIdRoute: PanelContenidoServiciosIdRoute,
+  PanelContenidoServiciosNuevaRoute: PanelContenidoServiciosNuevaRoute,
+  PanelContenidoSucursalesIdRoute: PanelContenidoSucursalesIdRoute,
+  PanelContenidoSucursalesNuevaRoute: PanelContenidoSucursalesNuevaRoute,
+  PanelSitiosSitioBloqueRoute: PanelSitiosSitioBloqueRoute,
   PanelCatalogoAtributosIndexRoute: PanelCatalogoAtributosIndexRoute,
   PanelCatalogoCategoriasIndexRoute: PanelCatalogoCategoriasIndexRoute,
   PanelCatalogoColoresIndexRoute: PanelCatalogoColoresIndexRoute,
   PanelCatalogoLineasIndexRoute: PanelCatalogoLineasIndexRoute,
   PanelCatalogoProductosIndexRoute: PanelCatalogoProductosIndexRoute,
+  PanelContenidoEmpresasIndexRoute: PanelContenidoEmpresasIndexRoute,
+  PanelContenidoNovedadesIndexRoute: PanelContenidoNovedadesIndexRoute,
+  PanelContenidoObrasIndexRoute: PanelContenidoObrasIndexRoute,
+  PanelContenidoPreguntasIndexRoute: PanelContenidoPreguntasIndexRoute,
+  PanelContenidoResenasIndexRoute: PanelContenidoResenasIndexRoute,
+  PanelContenidoServiciosIndexRoute: PanelContenidoServiciosIndexRoute,
+  PanelContenidoSucursalesIndexRoute: PanelContenidoSucursalesIndexRoute,
 }
 
 const PanelRouteWithChildren = PanelRoute._addFileChildren(PanelRouteChildren)
