@@ -1,5 +1,16 @@
 # Progreso
 
+## 31/12/2026: carga de prueba con los datos del sitio anterior
+
+- **Comando nuevo:** `pnpm legacy:load` carga por la API los datos de `data/legacy` y un usuario de prueba de cada rol, en local o en staging. Rechaza cualquier otra dirección. Uso y límites en `scripts/legacy-catalog/README.md`.
+- **Qué carga:** 116 productos (dos en borrador, como estaban), 25 categorías, 22 líneas, 20 colores y telas, 62 obras, 12 novedades, 5 servicios, 7 sucursales, 36 empresas y los textos fijos. Sin precios, redirecciones ni combinaciones deducidas.
+- **No reemplaza G1:** los datos siguen sin validar por el cliente y no van a producción.
+- **Error encontrado con la corrida real:** la API rechazaba el ingreso desde Node, porque exige el origen. Corregido en el comando, con prueba.
+- **Revisión independiente:** ocho hallazgos corregidos, casi todos sobre retomar una carga interrumpida: productos trabados o duplicados, fotos que no se reintentaban, contenido de la papelera que volvía y un bloqueo del sitio anterior que no detenía la carga.
+- **Prueba de navegador inestable:** la de obras y redirecciones a veces seguía antes de terminar de guardar. Corregida.
+- **Sin probar:** la descarga real de las fotos (unos 350 MB) y una API de staging, que todavía no existe. El comando se corrió contra una API local con base temporal, solo con los textos.
+- Evidencia: lint, controles, tipos, unitarias, build, integración (165 pruebas) y 27 pruebas de navegador aprobadas.
+
 ## 31/12/2026: refuerzos de seguridad y colores en uso
 
 - **Panel:** política de contenido (CSP) y tiempo máximo de cada pedido, exportación y subida. Si el servidor tarda demasiado, el panel lo explica.

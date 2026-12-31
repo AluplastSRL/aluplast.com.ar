@@ -31,7 +31,7 @@ El resto de `docs/` (v0.5) es referencia preliminar. Una propuesta no es una apr
 | `packages/testing` | Bloqueo de red externa en pruebas | |
 | `packages/schemas` | Enums, schemas Zod, tipos y permisos compartidos | |
 | `scripts/guards` | Controles de aislamiento de proveedores | |
-| `scripts/legacy-catalog` | Extracción manual del sitio anterior | |
+| `scripts/legacy-catalog` | Extracción manual del sitio anterior y carga de prueba | |
 | `e2e` | Pruebas Playwright | |
 
 Stack aprobado y todavía sin incorporar: Cloudinary (multimedia pública), R2 (backups), Brevo (correo transaccional) y Sentry. Se despliega con Docker en Coolify.
@@ -45,6 +45,7 @@ pnpm db:start            # PostgreSQL local
 pnpm db:migrate          # migraciones pendientes
 pnpm db:seed             # datos ficticios, solo local
 pnpm admin:create        # primer administrador del panel
+pnpm legacy:load         # datos del sitio anterior y usuarios de prueba, solo local o staging
 pnpm dev                 # las cuatro apps
 pnpm lint
 pnpm typecheck
