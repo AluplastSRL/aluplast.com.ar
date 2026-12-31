@@ -8,6 +8,7 @@ Monorepo de los nuevos sitios de Aluplast: institucional y Design, con administr
 - `docs/auditoria-arranque.md`: contradicciones, riesgos y decisiones D01 a D07.
 - `docs/20-decisiones-pendientes.md` y `docs/25-tareas-claude.md`: pendientes y backlog.
 - `docs/bootstrap.md`: comandos, variables de entorno y arquitectura técnica.
+- `docs/backend/README.md`: cómo funciona el backend y dónde se cambia cada cosa. Leerlo antes de tocar schemas, base o API.
 - `data/legacy/report.md`: inventario del sitio anterior.
 
 El resto de `docs/` (v0.5) es referencia preliminar. Una propuesta no es una aprobación.
@@ -24,6 +25,7 @@ El resto de `docs/` (v0.5) es referencia preliminar. Una propuesta no es una apr
 | `packages/logger` | Logs JSON con ocultamiento de datos sensibles | |
 | `packages/media` | Único punto de entrada de imágenes | |
 | `packages/testing` | Bloqueo de red externa en pruebas | |
+| `packages/schemas` | Enums, schemas Zod, tipos y permisos compartidos | |
 | `scripts/guards` | Controles de aislamiento de proveedores | |
 | `scripts/legacy-catalog` | Extracción manual del sitio anterior | |
 | `e2e` | Pruebas Playwright | |

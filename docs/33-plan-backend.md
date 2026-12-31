@@ -50,7 +50,7 @@ Comunes: paginación, error, dinero, medidas, SEO, slug, ordenamiento y auditor�
 
 Reglas:
 - UUID, fechas en UTC, `created_at`, `updated_at` y `deleted_at` en lo que admite papelera.
-- **Categorías** por sitio, con dos niveles. Un producto puede estar en varias.
+- **Categorías** por sitio, con dos niveles y marca de destacada para el inicio. Un producto puede estar en varias.
 - **Líneas:** Gamma, Mónaco, Mediterránea, NET y SOFT. `product_lines` permite una foto por línea en cada abertura.
 - **Terminaciones:** colores de estructura y telas en una sola tabla, con tipo. Su disponibilidad se define por producto y, si corresponde, por línea.
 - **Modelos y variantes son distintos.** Un modelo es un código técnico con medidas (mampara 4000-A). Una variante es una combinación ofrecida, con precio (sillón, estructura negra y tela gris). No se generan combinaciones automáticamente.
@@ -93,6 +93,7 @@ Prefijo `/api/v1`. Documento OpenAPI en `/api/v1/openapi.json`, público solo fu
 - `orders`: listado, detalle, `take`, `assign`, `close`, `reopen`, `notes` y `export` en CSV.
 - `users`: listado, invitación, rol, activar y desactivar.
 - `audit-events` y `email-outbox`: consulta y reintento de correos.
+- `previews`: genera un enlace firmado y de corta duración para ver un borrador. El sitio lo lee en `GET /previews/{entity}/{token}`, sin caché ni indexación.
 
 **Errores:** `{ error: { code, message, fields? } }`, con los códigos HTTP de `docs/22`. Los nombres `orders` reemplazan a `requests`.
 

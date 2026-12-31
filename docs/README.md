@@ -40,6 +40,7 @@ Borrador inicial consolidado. Los requisitos explícitos del usuario prevalecen;
 - [Guía del repositorio](../AGENTS.md)
 - [Pedido del cliente del 30/12/2026, con cambios aprobados](32-pedido-cliente-2026-12-30.md)
 - [Plan del backend: schemas, base, acceso y API](33-plan-backend.md)
+- [Documentación del backend para personas y agentes](backend/README.md)
 
 ## Resultados de la fase inicial
 - [Auditoría de arranque](auditoria-arranque.md)

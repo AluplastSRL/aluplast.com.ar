@@ -1,5 +1,12 @@
 # Progreso
 
+## 31/12/2026: schemas compartidos (B1)
+
+- `packages/schemas`: enums, schemas de fila, alta, cambio, reemplazo, consulta y respuesta de todas las entidades del plan, tipos inferidos y permisos por rol. Funcionamiento en `docs/backend/schemas.md`.
+- 180 pruebas: reglas comunes a todos los schemas y casos propios de cada entidad.
+- Revisión independiente contra el plan y los datos del sitio anterior: diez hallazgos, todos corregidos. Los principales: filtros por atributo que se descartaban, categorías destacadas y vista previa sin contrato, textos de redes de más de 600 caracteres y saltos de línea en nombres.
+- La vista previa se agregó al plan: enlace firmado de corta duración.
+
 ## 31/12/2026: plan del backend (B0), aprobado
 
 - PR 3 y PR 4 mergeados en `main` con autorización y CI aprobado. El repositorio sigue público.

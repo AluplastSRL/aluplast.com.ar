@@ -135,7 +135,6 @@ No se adopta el objetivo de 90 % de cobertura.
 
 | Elemento | Motivo |
 |---|---|
-| `packages/schemas` | No hay contratos de API (G3) |
 | `packages/email` | No hay envíos todavía |
 | `packages/storage` | No hay backups todavía |
 | `packages/ui`, `packages/design-tokens` | No hay diseño aprobado |
