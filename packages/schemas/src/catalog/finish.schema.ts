@@ -18,7 +18,7 @@ import {
     searchQuerySchema,
     trashQueryFields
 } from '../common/http.ts';
-import { finishKindSchema, publicationStatusSchema } from '../enums.ts';
+import { finishKindSchema, publicationStatusSchema, siteSchema, sitesSchema } from '../enums.ts';
 import { mediaPublicSchema } from '../media/media.schema.ts';
 
 /** Structure color or upholstery fabric, shared by the whole catalog. */
@@ -33,6 +33,8 @@ export const finishSchema = z.object({
     /** Approximate on-screen color, only when the client provides it. */
     colorHex: hexColorSchema.nullable(),
     swatchMediaId: idSchema.nullable(),
+    /** Where it is offered in the panel. The public lists depend on the products that use it. */
+    sites: sitesSchema,
     position: positionSchema,
     status: publicationStatusSchema,
     ...trashFields
@@ -48,7 +50,14 @@ const editable = finishSchema.omit({
 });
 
 export const finishInsertSchema = editable
-    .partial({ series: true, details: true, colorHex: true, swatchMediaId: true, position: true })
+    .partial({
+        sites: true,
+        series: true,
+        details: true,
+        colorHex: true,
+        swatchMediaId: true,
+        position: true
+    })
     .strict();
 export type FinishInsert = z.infer<typeof finishInsertSchema>;
 
@@ -64,6 +73,7 @@ export const finishListQuerySchema = z.object({
     ...paginationFields,
     ...trashQueryFields,
     q: searchQuerySchema,
+    site: siteSchema.optional(),
     kind: finishKindSchema.optional(),
     status: publicationStatusSchema.optional()
 });

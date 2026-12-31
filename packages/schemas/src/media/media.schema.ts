@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { idSchema, positionSchema, singleLine, trashFields } from '../common/fields.ts';
 import {
-    asUpdate,
     idParamsSchema,
     pageOf,
     paginationFields,
@@ -39,7 +38,7 @@ export const mediaAssetSchema = z.object({
 });
 export type MediaAsset = z.infer<typeof mediaAssetSchema>;
 
-/** Requests an upload. The server decides the key and never trusts the file name. */
+/** Requests an upload. A picture needs its description. The server decides the key and never trusts the file name. */
 export const mediaUploadRequestSchema = z
     .strictObject({
         kind: mediaKindSchema,
@@ -49,6 +48,13 @@ export const mediaUploadRequestSchema = z
         altText: altTextSchema.nullable().optional()
     })
     .superRefine((value, context) => {
+        if (value.kind === 'image' && !value.altText) {
+            context.addIssue({
+                code: 'custom',
+                path: ['altText'],
+                message: 'Images need a description'
+            });
+        }
         const limits = MEDIA_LIMITS[value.kind];
         if (!limits.mimeTypes.some((type) => type === value.mimeType)) {
             context.addIssue({
@@ -71,9 +77,8 @@ export const youtubeMediaInsertSchema = z.strictObject({
 });
 export type YoutubeMediaInsert = z.infer<typeof youtubeMediaInsertSchema>;
 
-export const mediaUpdateSchema = asUpdate({
-    object: z.strictObject({ altText: altTextSchema.nullable() }).partial()
-});
+/** The description can be corrected but never taken away. */
+export const mediaUpdateSchema = z.strictObject({ altText: altTextSchema });
 export type MediaUpdate = z.infer<typeof mediaUpdateSchema>;
 
 export const mediaIdParamsSchema = idParamsSchema;

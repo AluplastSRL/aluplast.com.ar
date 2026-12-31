@@ -165,9 +165,10 @@ describe('deleting for good', () => {
             branchId: branch.id
         });
 
-        await expectProtected(`/branches/${branch.id}`, () =>
-            panel('PATCH', `/reviews/${review.id}`, { branchId: null })
-        );
+        await expectProtected(`/branches/${branch.id}`, async () => {
+            await panel('DELETE', `/reviews/${review.id}`);
+            await panel('POST', `/reviews/${review.id}/purge`);
+        });
     });
 });
 
@@ -255,7 +256,8 @@ describe('media library', () => {
             kind: 'image',
             originalName,
             mimeType: 'image/png',
-            byteSize: PNG.length
+            byteSize: PNG.length,
+            altText: 'Foto de prueba'
         });
         await api.app.request(ticket.upload.url, { method: 'PUT', body: new Uint8Array(PNG) });
         await panel('POST', `/media/${ticket.media.id}/confirm`);

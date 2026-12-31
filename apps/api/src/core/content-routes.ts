@@ -55,7 +55,8 @@ export function registerContentRoutes<TRow extends ContentRow, TQuery extends Co
     readonly service: ReturnType<typeof createContentService<TRow, TQuery>>;
     readonly schemas: {
         readonly insert: z.ZodType;
-        readonly update: z.ZodType;
+        /** Without it, the content is shown as it arrived and nobody edits it. */
+        readonly update?: z.ZodType;
         readonly query: z.ZodObject;
         readonly item: z.ZodType;
         readonly list: z.ZodType;
@@ -133,26 +134,28 @@ export function registerContentRoutes<TRow extends ContentRow, TQuery extends Co
             return c.json(await show(row), 200);
         }
     );
-    router.openapi(
-        adminRoute({
-            method: 'patch',
-            path: `${collection}/{id}`,
-            tag,
-            permission: write,
-            summary: 'Editar. Si está publicado, el cambio es inmediato',
-            request: { params, body: jsonBody({ schema: schemas.update }) },
-            response: detail
-        }),
-        async (c) => {
-            const row = await service.update({
-                db,
-                actorId: c.get('actor').id,
-                id: c.req.valid('param').id,
-                values: c.req.valid('json') as Values
-            });
-            return c.json(await show(row), 200);
-        }
-    );
+    const { update } = schemas;
+    if (update !== undefined)
+        router.openapi(
+            adminRoute({
+                method: 'patch',
+                path: `${collection}/{id}`,
+                tag,
+                permission: write,
+                summary: 'Editar. Si está publicado, el cambio es inmediato',
+                request: { params, body: jsonBody({ schema: update }) },
+                response: detail
+            }),
+            async (c) => {
+                const row = await service.update({
+                    db,
+                    actorId: c.get('actor').id,
+                    id: c.req.valid('param').id,
+                    values: c.req.valid('json') as Values
+                });
+                return c.json(await show(row), 200);
+            }
+        );
 
     const actions = [
         {

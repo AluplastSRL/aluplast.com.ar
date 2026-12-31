@@ -359,7 +359,7 @@ export async function updateMedia({
     altText
 }: Change & {
     readonly id: string;
-    readonly altText: string | null | undefined;
+    readonly altText: string;
 }): Promise<MediaRow> {
     return db.transaction(async (tx) => {
         const before = firstOr404(

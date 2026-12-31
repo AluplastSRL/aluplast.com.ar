@@ -2,8 +2,8 @@ import type { CustomerType, FinishKind, OrderOutcome, OrderStatus, Site } from '
 
 /** Texts in Spanish shared by the panel and the exported files. */
 export const SITE_LABELS: Readonly<Record<Site, string>> = {
-    institutional: 'Institucional',
-    design: 'Design'
+    institutional: 'Aluplast Aberturas',
+    design: 'Aluplast Design'
 };
 
 export const ORDER_STATUS_LABELS: Readonly<Record<OrderStatus, string>> = {
