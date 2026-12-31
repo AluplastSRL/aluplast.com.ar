@@ -1,5 +1,20 @@
 # Progreso
 
+## 31/12/2026: primera ronda de correcciones del panel
+
+- **Aspecto:** menú lateral azul, tarjetas claras, íconos en las acciones, foto junto al nombre en los listados, estado y acciones arriba de cada ficha, y un Inicio con cifras y accesos rápidos. Sigue con el sistema de variables y componentes de `docs/panel/estilos.md`.
+- **Contraseñas:** se pueden mostrar mientras se escriben, en el ingreso, el alta y Mi cuenta.
+- **Sitios:** líneas y colores indican si se usan en Aluplast Aberturas, en Aluplast Design o en los dos. Los listados se filtran por sitio con botones siempre a la vista. Migración `0001_catalog_sites`: lo existente queda en los dos.
+- **Buscadores:** un título o resumen vacío muestra el texto que se va a usar y cómo queda. Los sitios públicos tienen que usar la misma función, `defaultSeo`.
+- **Fotos:** la descripción es obligatoria, una por foto. Lo exige también la API.
+- **Ordenar arrastrando:** la fila solo se mueve hacia arriba y abajo, dentro de su lista.
+- **Redes y reseñas:** se muestran, se publican o se archivan, pero no se editan ni se crean en el panel. La API rechaza la edición.
+- **Menú de cada fila:** editar, publicar, archivar, destacar en la portada, duplicar, ver el historial y eliminar. Un producto se publica o archiva por sitio y no se duplica.
+- **Datos locales:** 632 fotos de la carga de prueba recibieron como descripción el nombre de lo que muestran. Conviene mejorarlas con el cliente.
+- **Revisión independiente:** nueve hallazgos. Ocho corregidos, entre ellos colores de Design asignados solo a Aberturas, descripciones que se perdían al cerrar la ventana de subida y nombres recortados al duplicar. El noveno queda como está: repetir la carga no cambia los sitios de lo ya cargado; en la base local se corrigieron aparte.
+- **Límite conocido:** si se suelta una fila con el puntero fuera de la lista mientras la página se desplaza sola, puede quedar un lugar antes del que se veía.
+- Evidencia: lint, controles, tipos, unitarias, build, integración (167 pruebas) y 27 pruebas de navegador aprobadas.
+
 ## 31/12/2026: carga de prueba con los datos del sitio anterior
 
 - **Comando nuevo:** `pnpm legacy:load` carga por la API los datos de `data/legacy` y un usuario de prueba de cada rol, en local o en staging. Rechaza cualquier otra dirección. Uso y límites en `scripts/legacy-catalog/README.md`.
@@ -8,7 +23,8 @@
 - **Error encontrado con la corrida real:** la API rechazaba el ingreso desde Node, porque exige el origen. Corregido en el comando, con prueba.
 - **Revisión independiente:** ocho hallazgos corregidos, casi todos sobre retomar una carga interrumpida: productos trabados o duplicados, fotos que no se reintentaban, contenido de la papelera que volvía y un bloqueo del sitio anterior que no detenía la carga.
 - **Prueba de navegador inestable:** la de obras y redirecciones a veces seguía antes de terminar de guardar. Corregida.
-- **Sin probar:** la descarga real de las fotos (unos 350 MB) y una API de staging, que todavía no existe. El comando se corrió contra una API local con base temporal, solo con los textos.
+- **Descarga real de las fotos:** hecha en local el 31/12/2026, 681 archivos sin fallas.
+- **Sin probar:** una API de staging, que todavía no existe.
 - Evidencia: lint, controles, tipos, unitarias, build, integración (165 pruebas) y 27 pruebas de navegador aprobadas.
 
 ## 31/12/2026: refuerzos de seguridad y colores en uso
