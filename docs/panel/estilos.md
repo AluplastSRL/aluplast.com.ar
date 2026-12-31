@@ -1,0 +1,41 @@
+# Estilos del panel
+
+Para cambiar el aspecto sin recorrer las pantallas. Hay tres capas, de la más general a la más particular:
+
+| Capa | Dónde | Qué se cambia ahí |
+|---|---|---|
+| Variables | `apps/admin/src/theme.css` | Colores, tamaños de texto, bordes redondeados, sombras, separaciones y anchos |
+| Componentes | `apps/admin/src/components` | La forma de un botón, una tarjeta, una tabla o el menú |
+| Páginas | `apps/admin/src/routes` y `features` | Nada: solo combinan componentes |
+
+Las variables se nombran por su función y no por su valor: `primary`, `danger`, `card`. Por eso cambiar una alcanza a todo lo que cumple esa función.
+
+## Cambios frecuentes
+| Quiero cambiar | Variable o archivo |
+|---|---|
+| Color de los botones y de lo seleccionado | `--color-primary` y sus variantes `hover` y `soft` |
+| Fondo general, o de tarjetas y ventanas | `--color-canvas`, `--color-surface` |
+| Bordes más o menos redondeados | `--radius-control`, `--radius-card`, `--radius-window` |
+| Tipografía y tamaños | `--font-sans`, `--text-*` |
+| Más o menos aire en todo el panel | `--spacing` |
+| Aire dentro de las tarjetas | `--spacing-card` |
+| Ancho del menú o del contenido | `--spacing-sidebar`, `--container-page` |
+| Logo | `components/layout/Logo.tsx` |
+| Colores de los estados | `--color-success`, `--color-warning`, `--color-neutral` |
+
+Al cambiar un color hay que mantener el contraste: 4,5:1 en textos y 3:1 en el borde de los controles.
+
+## Componentes
+- **Estructura:** `Stack`, `Row`, `Actions`, `CardGrid`, `FilterBar` y `Card`, en `ui/layout.tsx`.
+- **Texto y enlaces:** `Hint`, `Unbroken`, `TextLink`, `FormFooter` y `CardLink`, en `ui/text.tsx`.
+- **Acciones:** `Button`, `IconButton` y `ActionsMenu`.
+- **Formularios:** `TextField`, `SelectField` y `SearchField`.
+- **Estados y avisos:** `Badge`, `Callout`, `ErrorMessage` y `useNotify`.
+- **Listados:** `ListPanel` reúne tabla, carga, vacío, error y páginas.
+- **Ventanas:** `Modal` y `ConfirmDialog`.
+
+## Reglas
+- Las páginas no llevan `className` ni `style`. Si falta algo, se agrega o amplía un componente.
+- `Button` y los demás no aceptan clases desde afuera. Una variante nueva se suma en el componente.
+- Las escalas de Tailwind están anuladas: `bg-white`, `text-sm` o `rounded-lg` no existen. Solo valen los nombres de `theme.css`.
+- `apps/admin/test/styles.test.ts` falla si alguna de estas reglas no se cumple.

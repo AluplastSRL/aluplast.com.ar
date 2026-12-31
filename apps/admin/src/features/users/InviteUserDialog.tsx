@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '../../components/ui/Button.tsx';
 import { SelectField, TextField } from '../../components/ui/fields.tsx';
+import { Actions, Stack } from '../../components/ui/layout.tsx';
 import { Modal } from '../../components/ui/Modal.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { applyFieldErrors } from '../../lib/form-errors.ts';
@@ -36,48 +37,50 @@ export function InviteUserDialog({ onClose }: { readonly onClose: () => void }) 
             {invite.data !== undefined ? (
                 <SharedLink link={invite.data} onClose={onClose} />
             ) : (
-                <form
-                    noValidate
-                    onSubmit={handleSubmit((values) => invite.mutate(values))}
-                    className="flex flex-col gap-4"
-                >
-                    <TextField
-                        label="Nombre"
-                        autoComplete="off"
-                        error={errors.name?.message}
-                        {...register('name')}
-                    />
-                    <TextField
-                        label="Correo"
-                        type="email"
-                        autoComplete="off"
-                        error={errors.email?.message}
-                        {...register('email')}
-                    />
-                    <SelectField
-                        label="Rol"
-                        hint={ROLE_DESCRIPTIONS[role]}
-                        error={errors.role?.message}
-                        {...register('role')}
-                    >
-                        {USER_ROLES.map((value) => (
-                            <option key={value} value={value}>
-                                {ROLE_LABELS[value]}
-                            </option>
-                        ))}
-                    </SelectField>
-                    <ErrorMessage
-                        error={invite.error}
-                        overrides={{ conflict: 'Ya hay un usuario con ese correo.' }}
-                    />
-                    <div className="flex flex-wrap justify-end gap-3">
-                        <Button variant="secondary" disabled={invite.isPending} onClick={onClose}>
-                            Cancelar
-                        </Button>
-                        <Button type="submit" isBusy={invite.isPending}>
-                            Crear la invitación
-                        </Button>
-                    </div>
+                <form noValidate onSubmit={handleSubmit((values) => invite.mutate(values))}>
+                    <Stack>
+                        <TextField
+                            label="Nombre"
+                            autoComplete="off"
+                            error={errors.name?.message}
+                            {...register('name')}
+                        />
+                        <TextField
+                            label="Correo"
+                            type="email"
+                            autoComplete="off"
+                            error={errors.email?.message}
+                            {...register('email')}
+                        />
+                        <SelectField
+                            label="Rol"
+                            hint={ROLE_DESCRIPTIONS[role]}
+                            error={errors.role?.message}
+                            {...register('role')}
+                        >
+                            {USER_ROLES.map((value) => (
+                                <option key={value} value={value}>
+                                    {ROLE_LABELS[value]}
+                                </option>
+                            ))}
+                        </SelectField>
+                        <ErrorMessage
+                            error={invite.error}
+                            overrides={{ conflict: 'Ya hay un usuario con ese correo.' }}
+                        />
+                        <Actions>
+                            <Button
+                                variant="secondary"
+                                disabled={invite.isPending}
+                                onClick={onClose}
+                            >
+                                Cancelar
+                            </Button>
+                            <Button type="submit" isBusy={invite.isPending}>
+                                Crear la invitación
+                            </Button>
+                        </Actions>
+                    </Stack>
                 </form>
             )}
         </Modal>

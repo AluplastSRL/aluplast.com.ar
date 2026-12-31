@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode, useId } from 'react';
 
 const CONTROL =
-    'w-full min-h-10 rounded-lg border bg-white px-3 py-2 text-base sm:text-sm disabled:bg-canvas';
+    'w-full min-h-control rounded-control border bg-surface px-3 py-2 text-body sm:text-label disabled:bg-canvas';
 
 interface FieldOptions {
     readonly label: string;
@@ -27,7 +27,7 @@ function Field({
     const description = error ?? hint;
     return (
         <div className="flex flex-col gap-1.5">
-            <label htmlFor={id} className="font-medium text-sm">
+            <label htmlFor={id} className="font-emphasis text-label">
                 {label}
             </label>
             {children({
@@ -39,7 +39,7 @@ function Field({
             {description !== undefined && (
                 <p
                     id={`${id}-text`}
-                    className={`text-sm ${error === undefined ? 'text-muted' : 'text-danger'}`}
+                    className={`text-label ${error === undefined ? 'text-muted' : 'text-danger'}`}
                 >
                     {description}
                 </p>

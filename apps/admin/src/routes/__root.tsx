@@ -1,13 +1,9 @@
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-    createRootRouteWithContext,
-    HeadContent,
-    Link,
-    Outlet,
-    Scripts
-} from '@tanstack/react-router';
+import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { AccessCard } from '../components/layout/AccessCard.tsx';
 import { NotificationsProvider } from '../components/ui/messages.tsx';
+import { TextLink } from '../components/ui/text.tsx';
 import { API_URL_META, getApiUrl } from '../lib/api-url.ts';
 import stylesUrl from '../styles.css?url';
 
@@ -55,11 +51,8 @@ function Pages() {
 
 function NotFoundPage() {
     return (
-        <main className="flex flex-col items-center gap-4 px-6 py-24 text-center">
-            <h1 className="font-semibold text-2xl">Página no encontrada</h1>
-            <Link to="/" className="text-brand underline">
-                Ir al inicio
-            </Link>
-        </main>
+        <AccessCard title="Página no encontrada">
+            <TextLink to="/">Ir al inicio</TextLink>
+        </AccessCard>
     );
 }

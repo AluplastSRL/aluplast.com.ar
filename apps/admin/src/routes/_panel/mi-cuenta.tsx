@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { Button } from '../../components/ui/Button.tsx';
 import { TextField } from '../../components/ui/fields.tsx';
+import { Actions, Card, Stack } from '../../components/ui/layout.tsx';
 import { ErrorMessage, useNotify } from '../../components/ui/messages.tsx';
 import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { changePasswordFormSchema, PASSWORD_HINT } from '../../features/session/password-form.ts';
@@ -37,46 +38,50 @@ function AccountPage() {
                 title="Mi cuenta"
                 description={`${user.email}. ${ROLE_LABELS[user.role]}`}
             />
-            <section className="max-w-lg rounded-xl border border-line bg-white p-6">
-                <h2 className="mb-4 font-semibold text-lg">Cambiar la contraseña</h2>
+            <Card title="Cambiar la contraseña" isNarrow>
                 <form
                     noValidate
                     onSubmit={handleSubmit(({ currentPassword, newPassword }) =>
                         save.mutate({ currentPassword, newPassword })
                     )}
-                    className="flex flex-col gap-4"
                 >
-                    <TextField
-                        label="Contraseña actual"
-                        type="password"
-                        autoComplete="current-password"
-                        error={errors.currentPassword?.message}
-                        {...register('currentPassword')}
-                    />
-                    <TextField
-                        label="Contraseña nueva"
-                        type="password"
-                        autoComplete="new-password"
-                        hint={PASSWORD_HINT}
-                        error={errors.newPassword?.message}
-                        {...register('newPassword')}
-                    />
-                    <TextField
-                        label="Repetir la contraseña nueva"
-                        type="password"
-                        autoComplete="new-password"
-                        error={errors.confirmation?.message}
-                        {...register('confirmation')}
-                    />
-                    <ErrorMessage
-                        error={save.error}
-                        overrides={{ validation_failed: 'La contraseña actual no es correcta.' }}
-                    />
-                    <Button type="submit" isBusy={save.isPending} className="self-start">
-                        Cambiar la contraseña
-                    </Button>
+                    <Stack>
+                        <TextField
+                            label="Contraseña actual"
+                            type="password"
+                            autoComplete="current-password"
+                            error={errors.currentPassword?.message}
+                            {...register('currentPassword')}
+                        />
+                        <TextField
+                            label="Contraseña nueva"
+                            type="password"
+                            autoComplete="new-password"
+                            hint={PASSWORD_HINT}
+                            error={errors.newPassword?.message}
+                            {...register('newPassword')}
+                        />
+                        <TextField
+                            label="Repetir la contraseña nueva"
+                            type="password"
+                            autoComplete="new-password"
+                            error={errors.confirmation?.message}
+                            {...register('confirmation')}
+                        />
+                        <ErrorMessage
+                            error={save.error}
+                            overrides={{
+                                validation_failed: 'La contraseña actual no es correcta.'
+                            }}
+                        />
+                        <Actions>
+                            <Button type="submit" isBusy={save.isPending}>
+                                Cambiar la contraseña
+                            </Button>
+                        </Actions>
+                    </Stack>
                 </form>
-            </section>
+            </Card>
         </>
     );
 }

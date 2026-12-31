@@ -2,10 +2,13 @@ import { USER_ROLES, type User, userRoleSchema } from '@repo/schemas';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
+import { Callout } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { SelectField } from '../../components/ui/fields.tsx';
+import { Actions, Stack } from '../../components/ui/layout.tsx';
 import { ConfirmDialog, Modal } from '../../components/ui/Modal.tsx';
 import { ErrorMessage, useNotify } from '../../components/ui/messages.tsx';
+import { Hint } from '../../components/ui/text.tsx';
 import type { ErrorOverrides } from '../../lib/api-error.ts';
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from '../../lib/labels.ts';
 import { currentUserQuery } from '../session/session.ts';
@@ -85,35 +88,40 @@ function RoleDialog({ user, isSelf, onClose }: DialogProps) {
                     event.preventDefault();
                     change.mutate({ id: user.id, role });
                 }}
-                className="flex flex-col gap-4"
             >
-                <SelectField
-                    label="Rol"
-                    hint={ROLE_DESCRIPTIONS[role]}
-                    value={role}
-                    onChange={(event) => setRole(userRoleSchema.parse(event.target.value))}
-                >
-                    {USER_ROLES.map((value) => (
-                        <option key={value} value={value}>
-                            {ROLE_LABELS[value]}
-                        </option>
-                    ))}
-                </SelectField>
-                {isSelf && role !== user.role && (
-                    <p className="text-sm">
-                        Está cambiando su propio rol. Al guardar puede perder el acceso a esta
-                        sección.
-                    </p>
-                )}
-                <ErrorMessage error={change.error} overrides={LAST_ADMIN} />
-                <div className="flex flex-wrap justify-end gap-3">
-                    <Button variant="secondary" disabled={change.isPending} onClick={onClose}>
-                        Cancelar
-                    </Button>
-                    <Button type="submit" disabled={role === user.role} isBusy={change.isPending}>
-                        Guardar
-                    </Button>
-                </div>
+                <Stack>
+                    <SelectField
+                        label="Rol"
+                        hint={ROLE_DESCRIPTIONS[role]}
+                        value={role}
+                        onChange={(event) => setRole(userRoleSchema.parse(event.target.value))}
+                    >
+                        {USER_ROLES.map((value) => (
+                            <option key={value} value={value}>
+                                {ROLE_LABELS[value]}
+                            </option>
+                        ))}
+                    </SelectField>
+                    {isSelf && role !== user.role && (
+                        <Callout tone="warning">
+                            Está cambiando su propio rol. Al guardar puede perder el acceso a esta
+                            sección.
+                        </Callout>
+                    )}
+                    <ErrorMessage error={change.error} overrides={LAST_ADMIN} />
+                    <Actions>
+                        <Button variant="secondary" disabled={change.isPending} onClick={onClose}>
+                            Cancelar
+                        </Button>
+                        <Button
+                            type="submit"
+                            disabled={role === user.role}
+                            isBusy={change.isPending}
+                        >
+                            Guardar
+                        </Button>
+                    </Actions>
+                </Stack>
             </form>
         </Modal>
     );
@@ -174,14 +182,14 @@ function LinkDialog({
             {create.data !== undefined ? (
                 <SharedLink link={create.data} onClose={onClose} />
             ) : (
-                <div className="flex flex-col gap-4">
-                    <p className="text-muted text-sm">
+                <Stack>
+                    <Hint>
                         {isInvitation
                             ? `Los enlaces anteriores de ${user.name} dejarán de servir.`
                             : `${user.name} podrá elegir una contraseña nueva. La actual sirve hasta que lo haga, y los enlaces anteriores dejarán de servir.`}
-                    </p>
+                    </Hint>
                     <ErrorMessage error={create.error} overrides={CHANGED} />
-                    <div className="flex flex-wrap justify-end gap-3">
+                    <Actions>
                         <Button variant="secondary" disabled={create.isPending} onClick={onClose}>
                             Cancelar
                         </Button>
@@ -191,8 +199,8 @@ function LinkDialog({
                         >
                             Generar el enlace
                         </Button>
-                    </div>
-                </div>
+                    </Actions>
+                </Stack>
             )}
         </Modal>
     );

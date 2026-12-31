@@ -1,6 +1,8 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { navigationFor } from '../../components/layout/navigation.ts';
+import { Card, CardGrid } from '../../components/ui/layout.tsx';
 import { PageHeader } from '../../components/ui/PageHeader.tsx';
+import { CardLink } from '../../components/ui/text.tsx';
 import { pageTitle } from '../../lib/page-title.ts';
 
 export const Route = createFileRoute('/_panel/')({
@@ -16,23 +18,17 @@ function HomePage() {
         <>
             <PageHeader title={`Hola, ${user.name}`} description="Administración de Aluplast" />
             {sections.length === 0 && (
-                <p className="rounded-xl border border-line bg-white p-6 text-muted">
-                    Todavía no hay secciones disponibles para su rol.
-                </p>
+                <Card>Todavía no hay secciones disponibles para su rol.</Card>
             )}
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {sections.map(({ label, to, icon: Icon }) => (
+            <CardGrid>
+                {sections.map(({ label, to, icon }) => (
                     <li key={to}>
-                        <Link
-                            to={to}
-                            className="flex items-center gap-3 rounded-xl border border-line bg-white p-5 font-medium hover:border-brand"
-                        >
-                            <Icon aria-hidden size={20} className="text-brand" />
+                        <CardLink to={to} icon={icon}>
                             {label}
-                        </Link>
+                        </CardLink>
                     </li>
                 ))}
-            </ul>
+            </CardGrid>
         </>
     );
 }

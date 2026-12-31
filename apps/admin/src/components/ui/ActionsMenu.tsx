@@ -1,7 +1,7 @@
 import { EllipsisVertical } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { useRef } from 'react';
-import { Button } from './Button.tsx';
+import { IconButton } from './Button.tsx';
 
 export interface MenuAction {
     readonly label: string;
@@ -22,9 +22,7 @@ export function ActionsMenu({
     return (
         <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
-                <Button variant="ghost" aria-label={label} className="px-2">
-                    <EllipsisVertical aria-hidden size={20} />
-                </Button>
+                <IconButton label={label} icon={EllipsisVertical} />
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
                 <DropdownMenu.Content
@@ -34,7 +32,7 @@ export function ActionsMenu({
                         chosen.current = undefined;
                         if (action !== undefined) setTimeout(action);
                     }}
-                    className="z-30 min-w-52 rounded-lg border border-line bg-white p-1 shadow-lg"
+                    className="z-30 min-w-52 rounded-control border border-line bg-surface p-1 shadow-floating"
                 >
                     {actions.map(({ label: text, onSelect, isDangerous = false }) => (
                         <DropdownMenu.Item
@@ -42,7 +40,7 @@ export function ActionsMenu({
                             onSelect={() => {
                                 chosen.current = onSelect;
                             }}
-                            className={`cursor-pointer rounded-md px-3 py-2.5 text-sm outline-none data-[highlighted]:bg-canvas ${isDangerous ? 'text-danger' : ''}`}
+                            className={`cursor-pointer rounded-control px-3 py-2.5 text-label outline-none data-[highlighted]:bg-hover ${isDangerous ? 'text-danger' : ''}`}
                         >
                             {text}
                         </DropdownMenu.Item>

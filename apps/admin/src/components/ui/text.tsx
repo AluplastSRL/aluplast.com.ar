@@ -1,0 +1,44 @@
+import { createLink } from '@tanstack/react-router';
+import type { LucideIcon } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
+
+/** Explanation in a secondary tone. */
+export function Hint({ children }: { readonly children: ReactNode }) {
+    return <p className="text-label text-muted">{children}</p>;
+}
+
+/** Value that can be long and has no spaces, such as an email. */
+export function Unbroken({ children }: { readonly children: ReactNode }) {
+    return <span className="break-all">{children}</span>;
+}
+
+function TextAnchor(props: Omit<ComponentProps<'a'>, 'className'>) {
+    return <a {...props} className="text-primary underline" />;
+}
+
+/** Link under the form of an access page. */
+export function FormFooter({ children }: { readonly children: ReactNode }) {
+    return <p className="text-center text-label">{children}</p>;
+}
+
+/** Link inside the panel. */
+export const TextLink = createLink(TextAnchor);
+
+function CardAnchor({
+    icon: Icon,
+    children,
+    ...props
+}: Omit<ComponentProps<'a'>, 'className'> & { readonly icon: LucideIcon }) {
+    return (
+        <a
+            {...props}
+            className="flex items-center gap-3 rounded-card border border-line bg-surface p-card font-emphasis hover:border-primary"
+        >
+            <Icon aria-hidden size={20} className="text-primary" />
+            {children}
+        </a>
+    );
+}
+
+/** Entrance to a section, as a box with its icon. */
+export const CardLink = createLink(CardAnchor);

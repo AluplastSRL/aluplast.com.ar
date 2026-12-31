@@ -1,5 +1,7 @@
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ListPanel } from '../src/components/ui/ListPanel.tsx';
 import { ConfirmDialog } from '../src/components/ui/Modal.tsx';
 import { Pagination } from '../src/components/ui/Pagination.tsx';
 import { SearchField } from '../src/components/ui/SearchField.tsx';
@@ -98,5 +100,77 @@ describe('Pagination', () => {
         expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Siguiente' }).disabled).toBe(
             true
         );
+    });
+});
+
+interface Page {
+    readonly items: readonly { readonly id: string }[];
+    readonly total: number;
+    readonly page: number;
+    readonly pageSize: number;
+}
+const pageWith = (ids: readonly string[]): Page => ({
+    items: ids.map((id) => ({ id })),
+    total: ids.length,
+    page: 1,
+    pageSize: 20
+});
+
+function Example({ load }: { readonly load: () => Promise<Page> }) {
+    const query = useQuery({ queryKey: ['example'], queryFn: load });
+    return (
+        <>
+            <button type="button" onClick={() => void query.refetch()}>
+                Actualizar
+            </button>
+            <ListPanel
+                caption="Ejemplo"
+                query={query}
+                emptyText="No hay nada."
+                onPage={() => undefined}
+                columns={[{ header: 'Nombre', cell: ({ id }) => id }]}
+            />
+        </>
+    );
+}
+
+const show = (load: () => Promise<Page>) =>
+    render(
+        <QueryClientProvider
+            client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
+            <Example load={load} />
+        </QueryClientProvider>
+    );
+
+describe('ListPanel', () => {
+    it('goes from loading to an explained empty list', async () => {
+        show(async () => pageWith([]));
+
+        expect(screen.getByRole('status').textContent).toBe('Cargando…');
+        expect(await screen.findByText('No hay nada.')).toBeDefined();
+    });
+
+    it('offers another attempt when the first load fails', async () => {
+        const load = vi.fn<() => Promise<Page>>().mockRejectedValueOnce(new Error('x'));
+        load.mockResolvedValue(pageWith(['uno']));
+        show(load);
+
+        fireEvent.click(await screen.findByRole('button', { name: 'Intentar de nuevo' }));
+
+        expect(await screen.findByText('uno')).toBeDefined();
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('keeps the rows when a later update fails', async () => {
+        const load = vi.fn<() => Promise<Page>>().mockResolvedValueOnce(pageWith(['uno']));
+        load.mockRejectedValue(new Error('x'));
+        show(load);
+        await screen.findByText('uno');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Actualizar' }));
+
+        expect(await screen.findByRole('alert')).toBeDefined();
+        expect(screen.getByText('uno')).toBeDefined();
     });
 });
