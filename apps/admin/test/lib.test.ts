@@ -8,6 +8,7 @@ import {
 import { claimData } from '../src/features/session/session.ts';
 import { apiRequest } from '../src/lib/api-client.ts';
 import { ApiRequestError, describeError } from '../src/lib/api-error.ts';
+import { contentPolicy } from '../src/lib/content-policy.ts';
 import { formatDateTime } from '../src/lib/dates.ts';
 import { applyFieldErrors } from '../src/lib/form-errors.ts';
 import { configureFormMessages } from '../src/lib/form-messages.ts';
@@ -59,12 +60,63 @@ describe('apiRequest', () => {
         await expect(apiRequest({ path: '/things', schema })).rejects.toMatchObject({ code });
     });
 
+    it.each([
+        ['does not answer', () => new Promise<Response>(() => undefined)],
+        ['cuts its answer', () => Promise.resolve(new Response('{'))]
+    ])('stops waiting when the API %s', async (_name, answer) => {
+        fetchMock.mockImplementation((_url, options) => {
+            // The browser ends the request and the reading of its answer with the signal.
+            const ended = new Promise<never>((_, reject) => {
+                options?.signal?.addEventListener('abort', () => reject(options.signal?.reason));
+            });
+            return Promise.race([answer(), ended]).then((response) =>
+                Object.assign(response, { text: () => ended })
+            );
+        });
+
+        const request = apiRequest({ path: '/things', schema, timeoutMs: 10 });
+
+        await expect(request).rejects.toMatchObject({ code: 'timeout' });
+    });
+
+    it('does not explain as a failure what was cancelled here', async () => {
+        const controller = new AbortController();
+        fetchMock.mockImplementation(
+            (_url, options) =>
+                new Promise((_, reject) => {
+                    options?.signal?.addEventListener('abort', () =>
+                        reject(options.signal?.reason)
+                    );
+                })
+        );
+
+        const request = apiRequest({ path: '/things', schema, signal: controller.signal });
+        controller.abort();
+
+        await expect(request).rejects.toMatchObject({ name: 'AbortError' });
+    });
+
     it('does not show developer messages to people', () => {
         const error = new ApiRequestError({ code: 'conflict', message: 'For developers' });
 
         expect(describeError({ error })).not.toContain('developers');
         expect(describeError({ error, overrides: { conflict: 'Repetido' } })).toBe('Repetido');
         expect(describeError({ error: new Error('boom') })).not.toContain('boom');
+    });
+});
+
+describe('contentPolicy', () => {
+    it('only lets the panel run its own code and talk to the API', () => {
+        const policy = contentPolicy({ nonce: 'abc', apiUrl: 'https://api.example.com/v1' });
+
+        expect(policy.split('; ')).toEqual(
+            expect.arrayContaining([
+                "script-src 'self' 'nonce-abc'",
+                "connect-src 'self' https://api.example.com",
+                "img-src 'self' data: https://api.example.com",
+                "frame-ancestors 'none'"
+            ])
+        );
     });
 });
 

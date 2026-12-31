@@ -12,14 +12,15 @@ import {
 import { type ReactNode, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NumberField, NumberListField } from '../src/components/ui/number-fields.tsx';
+import { finishSection, lineSection } from '../src/features/catalog/sections.ts';
 import { GeneralTab } from '../src/features/products/GeneralTab.tsx';
+import { LinesTab } from '../src/features/products/LinesTab.tsx';
 import { ModelsTab } from '../src/features/products/ModelsTab.tsx';
 import {
     readAttributes,
     setAttribute,
     sortGroup,
     toggleFinish,
-    variantsOutsideOffer,
     withExistingOwner
 } from '../src/features/products/product-parts.ts';
 import * as api from '../src/features/products/products.api.ts';
@@ -160,21 +161,6 @@ describe('parts of a product', () => {
         expect(removed).toEqual([other]);
     });
 
-    it('find the variants with a color that is not offered in their line', () => {
-        const variants = [
-            { productLineId: 'a', finishIds: ['negro'] },
-            { productLineId: null, finishIds: ['negro'] },
-            { productLineId: null, finishIds: [] }
-        ];
-
-        const found = variantsOutsideOffer({
-            variants,
-            finishes: [{ finishId: 'negro', productLineId: 'a' }]
-        });
-
-        expect(found).toEqual([variants[1]]);
-    });
-
     it('join the options of an attribute and drop an empty value', () => {
         const base = { productId: 'p', booleanValue: null, numberValue: null, optionId: null };
         const values = readAttributes({
@@ -288,6 +274,64 @@ describe('usePartDraft', () => {
             part: 'relations',
             body: { relations: ['own', 'mine'] }
         });
+    });
+
+    it('accepts what an earlier attempt saved without an answer', async () => {
+        const client = new QueryClient();
+        vi.spyOn(client, 'fetchQuery').mockResolvedValue(productWith(['own', 'mine']));
+        const replacePart = vi.mocked(api.replacePart).mockClear();
+        const { result } = renderHook(
+            () =>
+                usePartDraft({
+                    product: productWith(['own']),
+                    part: 'relations',
+                    unsavedName: 'relacionados',
+                    isReadOnly: false,
+                    read: ({ relations }) => relations.map((row) => row.relatedProductId),
+                    saved: 'Listo.'
+                }),
+            {
+                wrapper: ({ children }: { readonly children: ReactNode }) => (
+                    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+                )
+            }
+        );
+
+        act(() => result.current.change((items) => [...items, 'mine']));
+        act(() => result.current.save());
+
+        await waitFor(() => expect(result.current.isDirty).toBe(false));
+        expect(result.current.error).toBeNull();
+        expect(replacePart).not.toHaveBeenCalled();
+    });
+});
+
+describe('LinesTab', () => {
+    it('lets a deleted color that a variant uses be ticked again', () => {
+        const client = new QueryClient();
+        client.setQueryData(finishSection.api.allQuery().queryKey, []);
+        client.setQueryData(lineSection.api.allQuery().queryKey, []);
+        const product = {
+            ...productWith([]),
+            finishes: [{ id: 'pf', productId: 'p', finishId: 'gone', productLineId: null }],
+            variants: [{ id: 'v', productLineId: null, finishIds: ['gone'] }]
+        } as unknown as ProductAdminResponse;
+        render(
+            <QueryClientProvider client={client}>
+                <UnsavedPartsProvider>
+                    <LinesTab product={product} isReadOnly={false} isPublic={false} />
+                </UnsavedPartsProvider>
+            </QueryClientProvider>
+        );
+        const color = () => screen.getByRole('checkbox', { name: /Terminación eliminada 1/ });
+        const save = () => screen.getByRole('button', { name: 'Guardar' });
+
+        fireEvent.click(color());
+        expect(screen.getByRole('status').textContent).toContain('cambie antes estas variantes');
+        expect(save()).toHaveProperty('disabled', true);
+        fireEvent.click(color());
+
+        expect(screen.queryByRole('status')).toBeNull();
     });
 });
 

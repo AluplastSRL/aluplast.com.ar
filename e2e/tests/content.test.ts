@@ -1,5 +1,5 @@
-import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
-import { ADMIN_SESSION, API_URL, PANEL_URL, PICTURE } from './support.ts';
+import { type APIRequestContext, expect, type Page } from '@playwright/test';
+import { ADMIN_SESSION, API_URL, PANEL_URL, PICTURE, test } from './support.ts';
 
 test.use({ storageState: ADMIN_SESSION });
 

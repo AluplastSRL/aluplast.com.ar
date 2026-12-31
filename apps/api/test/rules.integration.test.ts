@@ -171,6 +171,47 @@ describe('deleting for good', () => {
     });
 });
 
+describe('colors of a product', () => {
+    it('cannot stop being offered while a variant uses them', async () => {
+        const [used, free, line] = [
+            await add('/finishes', { kind: 'structure' }),
+            await add('/finishes', { kind: 'fabric' }),
+            await add('/lines')
+        ];
+        const { id } = await addProduct();
+        const base = `/products/${id}`;
+        const { lines } = await panel<ProductAdminResponse>('POST', `${base}/lines`, {
+            lineId: line.id
+        });
+        const productLineId = lines[0]?.id ?? '';
+        const offer = (
+            finishes: { finishId: string; productLineId: string | null }[],
+            status = 200
+        ) => panel<ProductAdminResponse>('PUT', `${base}/finishes`, { finishes }, status);
+        const inAll = { finishId: used.id, productLineId: null };
+        const inLine = { finishId: used.id, productLineId };
+        await offer([inAll, { finishId: free.id, productLineId: null }]);
+        const { variants } = await panel<ProductAdminResponse>('POST', `${base}/variants`, {
+            availability: 'available',
+            finishIds: [used.id]
+        });
+        const variant = `${base}/variants/${variants[0]?.id}`;
+
+        await offer([], 400);
+        // The variant has no line, so offering it only in one is not enough.
+        await offer([inLine], 400);
+        const withoutFree = await offer([inAll]);
+        await panel('PATCH', variant, { productLineId });
+        await offer([inLine]);
+        await offer([], 400);
+        await panel('PATCH', variant, { finishIds: [] });
+        const empty = await offer([]);
+
+        expect(withoutFree.finishes).toHaveLength(1);
+        expect(empty.finishes).toEqual([]);
+    });
+});
+
 describe('states', () => {
     it('do not let a draft be archived', async () => {
         const line = await add('/lines');

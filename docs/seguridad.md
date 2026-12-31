@@ -18,6 +18,10 @@ Resumen de lo implementado y de lo que falta. El detalle de acceso está en [bac
 | Registros | Sin datos personales, tokens ni mensajes de la base | `packages/logger`, `core/errors.ts` |
 | Auditoría | Quién cambió qué, con el valor anterior y el nuevo | `core/audit.ts` |
 | Páginas del panel | No se muestran dentro de otro sitio, no se guardan en caché y no se indexan | `apps/admin/src/start.ts` |
+| Política de contenido (CSP) del panel | Solo corre el código del panel y solo se conecta con la API. Permite estilos escritos en la página, que usan el editor y las ventanas. No se aplica en desarrollo. Con Cloudinary hay que agregar su dirección | `apps/admin/src/lib/content-policy.ts` |
+| Tiempo máximo en el panel | 30 segundos por pedido, 2 minutos por exportación y 1 minuto sin avance en una subida | `lib/api-client.ts`, `media.api.ts` |
+| Limpieza | Cada hora, la API borra las sesiones y los enlaces de contraseña vencidos | `auth/cleanup.ts` |
+| Dependencias | `pnpm audit` sin avisos al 31/12/2026. Tres versiones corregidas se fijan en `overrides`; se quitan cuando el paquete que las trae las pida solo | `pnpm-workspace.yaml` |
 | Repositorio | Controles de credenciales al commitear y en el CI | `scripts/guards` |
 
 ## Falta
@@ -25,10 +29,6 @@ Resumen de lo implementado y de lo que falta. El detalle de acceso está en [bac
 | Tema | Detalle |
 |---|---|
 | Segundo factor | Se aprobó empezar sin él. Conviene decidirlo de nuevo, al menos para administradores, antes de producción |
-| Política de contenido (CSP) del panel | Sin definir. Limitaría el daño de un código inyectado |
-| Tiempo máximo de los pedidos del panel | Un pedido sin respuesta queda esperando hasta que el navegador lo corta |
-| Limpieza de sesiones y enlaces vencidos | No sirven para ingresar, pero quedan en la base |
-| Dependencias | Al 31/12/2026, `pnpm audit --prod` informa diez avisos, dos altos. Vienen de `svgo`, en los sitios, y de `drizzle-kit`, a través de Better Auth. Falta evaluarlos y actualizar |
 | Retención de datos personales | Falta la decisión del cliente sobre cuánto se guardan los pedidos |
 | Sitios públicos | El que muestre un texto en Markdown tiene que rechazar enlaces que ejecutan código |
 | Límites en memoria | Suponen un solo proceso de la API |

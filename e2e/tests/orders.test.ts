@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { type APIRequestContext, expect, test } from '@playwright/test';
-import { fillSignIn, PANEL_URL, SELLER } from './support.ts';
+import { type APIRequestContext, expect } from '@playwright/test';
+import { fillSignIn, PANEL_URL, SELLER, test } from './support.ts';
 
 const API_URL = 'http://127.0.0.1:4324/api/v1';
 

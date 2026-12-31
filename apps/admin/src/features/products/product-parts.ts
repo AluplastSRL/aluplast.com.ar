@@ -51,38 +51,6 @@ export function toggleFinish({
     return sortFinishes(isOffered ? [...others, choice] : others);
 }
 
-/** Colors that can be chosen for a variant of one line. */
-export const offeredFinishIds = ({
-    product: { finishes },
-    productLineId
-}: {
-    readonly product: { readonly finishes: readonly FinishChoice[] };
-    readonly productLineId: string | null;
-}): ReadonlySet<string> =>
-    new Set(
-        finishes
-            .filter((item) => item.productLineId === null || item.productLineId === productLineId)
-            .map(({ finishId }) => finishId)
-    );
-
-/** Variants with some color that the product does not offer in their line. */
-export const variantsOutsideOffer = <
-    TVariant extends {
-        readonly productLineId: string | null;
-        readonly finishIds: readonly string[];
-    }
->({
-    variants,
-    finishes
-}: {
-    readonly variants: readonly TVariant[];
-    readonly finishes: readonly FinishChoice[];
-}): readonly TVariant[] =>
-    variants.filter(({ productLineId, finishIds }) => {
-        const offered = offeredFinishIds({ product: { finishes }, productLineId });
-        return finishIds.some((id) => !offered.has(id));
-    });
-
 /** Stored rows as one value per attribute: a list of options is a single value. */
 export function readAttributes({
     attributes

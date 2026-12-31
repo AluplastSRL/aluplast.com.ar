@@ -53,6 +53,7 @@ Las pruebas de navegador usan las compilaciones: si se cambia el panel o la API,
 
 - Lógica y componentes en `apps/admin/test`, con Testing Library.
 - Recorridos en `e2e/tests`. `support.ts` tiene la sesión de cada rol: `ADMIN_SESSION`, `EDITOR_SESSION` y `SELLER_SESSION`. Preferirlas a ingresar de nuevo: la API permite cinco ingresos por minuto.
+- En las pruebas del panel, importar `test` de `support.ts`: además falla si la política de contenido bloquea algo que usa la página.
 - `failures.test.ts` prueba lo que se ve cuando algo falla: sin conexión, sesión terminada, subida cortada, dato rechazado. Las fallas se simulan con `page.route`.
 - `roles.test.ts` recorre las páginas de cada rol. `quality.test.ts` controla tamaño, contraste y nombres de los controles: **una página nueva se agrega a su lista**.
 

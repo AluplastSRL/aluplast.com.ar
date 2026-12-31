@@ -4,6 +4,7 @@ import {
     FINISH_KIND_LABELS,
     FINISH_KINDS,
     type Money,
+    offeredFinishIds,
     type ProductAdminResponse,
     type ProductVariantAdminResponse,
     VARIANT_AVAILABILITIES
@@ -25,7 +26,7 @@ import { finishSection, lineSection } from '../catalog/sections.ts';
 import { OPTIONAL_TEXT } from '../content/form-controls.tsx';
 import { useSaveForm } from '../content/use-save-form.ts';
 import { PartsCard } from './PartsCard.tsx';
-import { finishName, lineName, offeredFinishIds, variantName } from './product-parts.ts';
+import { finishName, lineName, variantName } from './product-parts.ts';
 import { addPart, updatePart, useStoreProduct } from './products.api.ts';
 import { useReportUnsaved } from './unsaved-parts.tsx';
 import {
@@ -268,7 +269,7 @@ function FinishFields({
         );
     }
     const known = finishes.data;
-    const offered = offeredFinishIds({ product, productLineId });
+    const offered = offeredFinishIds({ finishes: product.finishes, productLineId });
     // A deleted one has no kind here: it stays until somebody takes it out.
     const lost = values.filter((id) => !known.some((row) => row.id === id));
     const chosen = (kind: (typeof FINISH_KINDS)[number]) =>

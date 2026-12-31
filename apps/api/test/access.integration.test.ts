@@ -3,6 +3,7 @@ import type { UserInviteResponse, UserPasswordLinkResponse } from '@repo/schemas
 
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { deleteExpiredAccess } from '../src/auth/cleanup.ts';
 import { createFirstAdmin } from '../src/auth/first-admin.ts';
 import { createPasswordLink } from '../src/auth/password-link.ts';
 import { createTestApi, PASSWORD, readCookies, type TestApi } from './support.ts';
@@ -216,6 +217,31 @@ describe('session', () => {
         expect(used.status).toBe(200);
         expect(extended).toBeCloseTo(7, 1);
         expect(late.status).toBe(401);
+    });
+
+    it('and links are deleted only once they expire', async () => {
+        const [old, current] = [await api.createUser('user'), await api.createUser('user')];
+        const past = new Date(Date.now() - 1000);
+        for (const { id: userId } of [old, current]) {
+            const { auth, config, db } = api;
+            await createPasswordLink({ db, auth, config, userId, hours: 1 });
+        }
+        await api.db.update(sessions).set({ expiresAt: past }).where(eq(sessions.userId, old.id));
+        await api.db
+            .update(verifications)
+            .set({ expiresAt: past })
+            .where(eq(verifications.value, old.id));
+
+        const deleted = await deleteExpiredAccess({ db: api.db });
+        const again = await deleteExpiredAccess({ db: api.db });
+
+        const links = await api.db.select().from(verifications);
+        expect(deleted.sessions).toBeGreaterThanOrEqual(1);
+        expect(deleted.links).toBeGreaterThanOrEqual(1);
+        expect(again).toEqual({ sessions: 0, links: 0 });
+        expect(links.some(({ value }) => value === old.id)).toBe(false);
+        expect(links.some(({ value }) => value === current.id)).toBe(true);
+        expect((await me(current.cookie)).status).toBe(200);
     });
 
     it('ends with sign out', async () => {

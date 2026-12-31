@@ -14,3 +14,9 @@ minimumReleaseAgeExclude:
 # Lifecycle scripts approved explicitly. esbuild verifies its platform binary on install.
 allowBuilds:
   esbuild: true
+# Versions with security fixes for packages that others bring. Each one can go away when its
+# parent asks for a fixed version by itself: `pnpm why <package>` tells which one it is.
+overrides:
+  '@esbuild-kit/core-utils>esbuild': 0.25.12
+  svgo>css-select: 7.0.0
+  svgo>css-what: 8.1.0

@@ -2,6 +2,7 @@ import { type Database, emailOutbox } from '@repo/db';
 import type { Logger } from '@repo/logger';
 import type { EmailKind } from '@repo/schemas';
 import { and, asc, eq, inArray, lte } from 'drizzle-orm';
+import { type PeriodicTask, startPeriodicTask } from '../../core/periodic-task.ts';
 
 const BATCH = 20;
 const MAX_ATTEMPTS = 6;
@@ -86,8 +87,8 @@ export async function processOutbox({
     return { sent, failed: reserved.length - sent };
 }
 
-/** Processes the pending emails periodically until it is stopped. Stopping waits for the current batch. */
-export function startEmailWorker({
+/** Processes the pending emails periodically until it is stopped. */
+export const startEmailWorker = ({
     db,
     sender,
     logger,
@@ -97,26 +98,10 @@ export function startEmailWorker({
     readonly sender: EmailSender;
     readonly logger: Logger;
     readonly everyMs?: number;
-}): { readonly stop: () => Promise<void> } {
-    let current: Promise<void> | null = null;
-    const run = async (): Promise<void> => {
-        try {
-            await processOutbox({ db, sender });
-        } catch (error) {
-            const name = error instanceof Error ? error.name : 'unknown';
-            logger.error({ message: 'Email worker failed', context: { error: name } });
-        } finally {
-            current = null;
-        }
-    };
-    const timer = setInterval(() => {
-        current ??= run();
-    }, everyMs);
-    timer.unref();
-    return {
-        stop: async () => {
-            clearInterval(timer);
-            await current;
-        }
-    };
-}
+}): PeriodicTask =>
+    startPeriodicTask({
+        name: 'Email worker',
+        run: () => processOutbox({ db, sender }),
+        logger,
+        everyMs
+    });
