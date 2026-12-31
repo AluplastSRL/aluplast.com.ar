@@ -1,5 +1,12 @@
 # Progreso
 
+## 31/12/2026: base de datos (B2)
+
+- 39 tablas en `packages/db`, primera migración, comandos `db:generate`, `db:migrate` y `db:seed`, y bases temporales para pruebas. Funcionamiento en `docs/backend/base-de-datos.md`.
+- Evidencia: 33 pruebas unitarias, incluida la comparación de 31 tablas con su schema, y las de integración contra PostgreSQL 17.
+- Revisión independiente: nueve hallazgos. Se corrigieron los de la base; los que dependen de la API quedaron listados en su documentación.
+- Sin datos del sitio anterior ni del cliente: los datos ficticios lo indican en su nombre.
+
 ## 31/12/2026: schemas compartidos (B1)
 
 - `packages/schemas`: enums, schemas de fila, alta, cambio, reemplazo, consulta y respuesta de todas las entidades del plan, tipos inferidos y permisos por rol. Funcionamiento en `docs/backend/schemas.md`.

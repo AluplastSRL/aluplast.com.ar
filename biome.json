@@ -9,6 +9,7 @@
       "!prompts",
       "!.remember",
       "!**/routeTree.gen.ts",
+      "!packages/db/migrations",
       "!**/*.astro",
       "!**/*.svg",
       "!**/test/fixtures",
