@@ -1,5 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
-import { ADMIN_SESSION, API_URL, PANEL_URL, PICTURE } from './support.ts';
+import { expect, type Page } from '@playwright/test';
+import { ADMIN_SESSION, API_URL, PANEL_URL, PICTURE, test } from './support.ts';
 
 test.use({ storageState: ADMIN_SESSION });
 
@@ -228,6 +228,18 @@ test('a product is loaded completely and published in each site', async ({ page,
         categories: [{ name: 'Sillones de ejemplo' }],
         related: [{ kind: 'recommended' }]
     });
+
+    // A color that a variant uses cannot stop being offered.
+    await tab(page, 'Líneas y colores').click();
+    await page.getByLabel('Dónde se ofrecen').selectOption({ label: 'Solo en Línea de ejemplo' });
+    const colors = region(page, 'Colores y telas');
+    await colors.getByRole('checkbox', { name: 'Negro de ejemplo' }).uncheck();
+    await expect(colors.getByRole('status')).toContainText(
+        'cambie antes estas variantes: Línea de ejemplo, Negro de ejemplo'
+    );
+    await expect(colors.getByRole('button', { name: /^Guardar/ })).toBeDisabled();
+    await colors.getByRole('button', { name: 'Descartar los cambios' }).click();
+    await expect(colors.getByRole('status')).toHaveCount(0);
 
     // Removing the line needs moving its variants first, and takes its photo with it.
     await tab(page, 'Líneas y colores').click();

@@ -9,19 +9,20 @@ import {
     products,
     productVariants
 } from '@repo/db';
-import type {
-    MediaKind,
-    ProductAttributesReplace,
-    ProductFinishesReplace,
-    ProductMediaReplace,
-    ProductMediaRole,
-    ProductRelationsReplace
+import {
+    type MediaKind,
+    type ProductAttributesReplace,
+    type ProductFinishesReplace,
+    type ProductMediaReplace,
+    type ProductMediaRole,
+    type ProductRelationsReplace,
+    variantsLosingFinishes
 } from '@repo/schemas';
 import { and, eq, inArray, isNull, or } from 'drizzle-orm';
 import { invalidField } from '../../core/errors.ts';
 import { assertUsableMedia } from '../media/media.service.ts';
 import { assertLineOfProduct, changePart } from './product-parts.service.ts';
-import type { ProductChange } from './products.service.ts';
+import { loadParts, type ProductChange } from './products.service.ts';
 
 /*
  * Parts of a product that are saved as a whole list.
@@ -57,6 +58,14 @@ export const replaceFinishes = ({
             }
             const productLineIds = input.finishes.map((item) => item.productLineId);
             await assertLineOfProduct({ db: tx, id, productLineIds });
+            // The product is locked, so its variants cannot change meanwhile.
+            const { variants, finishes: before } = await loadParts({ db: tx, id });
+            if (variantsLosingFinishes({ variants, before, after: input.finishes }).length > 0) {
+                throw invalidField({
+                    path: 'finishes',
+                    message: 'A variant uses a finish that would not be offered'
+                });
+            }
             await tx.delete(productFinishes).where(eq(productFinishes.productId, id));
             if (input.finishes.length > 0) {
                 await tx

@@ -4,7 +4,8 @@ import {
     type ProductAdminResponse,
     type ProductLine,
     type ProductLineInsert,
-    productLineInsertSchema
+    productLineInsertSchema,
+    variantsLosingFinishes
 } from '@repo/schemas';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -29,7 +30,6 @@ import {
     readFinishes,
     toggleFinish,
     variantName,
-    variantsOutsideOffer,
     withExistingOwner
 } from './product-parts.ts';
 import { addPart, updatePart, useStoreProduct } from './products.api.ts';
@@ -202,10 +202,16 @@ function FinishesCard({ product, isReadOnly, isPublic }: TabProps) {
             (item) => item.finishId === finishId && item.productLineId === productLineId
         );
     const known = all.data ?? [];
-    const lost = [...new Set(draft.items.map(({ finishId }) => finishId))].filter(
+    const saved = readFinishes(product);
+    // With the saved ones, so what was just unticked can be ticked again.
+    const lost = [...new Set([...saved, ...draft.items].map(({ finishId }) => finishId))].filter(
         (finishId) => all.data !== undefined && !known.some(({ id }) => id === finishId)
     );
-    const orphans = variantsOutsideOffer({ variants: product.variants, finishes: draft.items });
+    const affected = variantsLosingFinishes({
+        variants: product.variants,
+        before: saved,
+        after: draft.items
+    });
     const isDisabled = isReadOnly || draft.isSaving;
     const toChoice = ({
         id,
@@ -284,7 +290,7 @@ function FinishesCard({ product, isReadOnly, isPublic }: TabProps) {
                 {lost.length > 0 && (
                     <FieldGroup
                         label="En la papelera"
-                        hint="Si los desmarca, no se pueden volver a marcar."
+                        hint="Si los desmarca y guarda, no se pueden volver a marcar."
                     >
                         <ChoiceGrid>
                             {lost.map((id, index) =>
@@ -293,9 +299,9 @@ function FinishesCard({ product, isReadOnly, isPublic }: TabProps) {
                         </ChoiceGrid>
                     </FieldGroup>
                 )}
-                {orphans.length > 0 && (
-                    <Callout tone="warning">
-                        {`Estas variantes usan colores que no están marcados y los conservan hasta que las cambie: ${orphans
+                {affected.length > 0 && (
+                    <Callout tone="warning" role="status">
+                        {`Hay variantes que usan colores que desmarcó. Vuelva a marcarlos, o cambie antes estas variantes: ${affected
                             .map((variant) =>
                                 variantName({
                                     variant,
@@ -307,7 +313,13 @@ function FinishesCard({ product, isReadOnly, isPublic }: TabProps) {
                             .join('; ')}.`}
                     </Callout>
                 )}
-                {!isReadOnly && <DraftActions draft={draft} isPublic={isPublic} />}
+                {!isReadOnly && (
+                    <DraftActions
+                        draft={draft}
+                        isPublic={isPublic}
+                        isBlocked={affected.length > 0}
+                    />
+                )}
             </Stack>
         </Card>
     );

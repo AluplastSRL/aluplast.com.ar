@@ -4,6 +4,7 @@ export * from './catalog/attribute.schema.ts';
 export * from './catalog/category.schema.ts';
 export * from './catalog/finish.schema.ts';
 export * from './catalog/line.schema.ts';
+export * from './catalog/offered-finishes.ts';
 export * from './catalog/product.schema.ts';
 export * from './catalog/product-parts.schema.ts';
 export * from './catalog/publication.schema.ts';

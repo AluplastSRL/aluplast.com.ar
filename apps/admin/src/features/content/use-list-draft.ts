@@ -53,12 +53,15 @@ export function useListDraft<TOwner, TItem>({
             const latest = await fetchLatest();
             const base = prune({ items: draft?.base ?? saved, owner: latest });
             const theirs = read(latest);
+            const mine = prune({ items, owner: latest });
+            // An earlier attempt was saved, but its answer never arrived.
+            if (isSame(mine, theirs)) return latest;
             if (!isSame(base, theirs)) {
                 // The person was told, so saving again keeps this version.
                 setDraft((current) => current && { ...current, base: theirs });
                 throw new ApiRequestError({ code: 'conflict', message: 'The list changed' });
             }
-            return replace(prune({ items, owner: latest }));
+            return replace(mine);
         },
         onSuccess: (next) => {
             onSaved(next);
