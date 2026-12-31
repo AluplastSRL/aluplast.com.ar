@@ -26,6 +26,9 @@
     "guard:build": "node scripts/guards/src/cli.ts build",
     "db:start": "docker compose up -d --wait db",
     "db:stop": "docker compose stop db",
+    "db:generate": "pnpm --filter @repo/db run generate",
+    "db:migrate": "pnpm --filter @repo/db run migrate",
+    "db:seed": "pnpm --filter @repo/db run seed",
     "legacy:extract": "pnpm --filter @repo/legacy-catalog extract"
   },
   "devDependencies": {

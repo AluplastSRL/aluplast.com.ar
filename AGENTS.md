@@ -21,7 +21,7 @@ El resto de `docs/` (v0.5) es referencia preliminar. Una propuesta no es una apr
 | `apps/admin` | Panel, TanStack Start | 4323 |
 | `apps/api` | API REST, Hono | 4324 |
 | `packages/config` | Validación de variables de entorno con Zod | |
-| `packages/db` | Cliente PostgreSQL con Drizzle, sin esquema todavía | 5440 |
+| `packages/db` | Tablas Drizzle, migraciones y conexión a PostgreSQL | 5440 |
 | `packages/logger` | Logs JSON con ocultamiento de datos sensibles | |
 | `packages/media` | Único punto de entrada de imágenes | |
 | `packages/testing` | Bloqueo de red externa en pruebas | |
@@ -38,6 +38,8 @@ Requiere Node 22 y Docker. La versión de pnpm está fijada en `package.json`.
 ```sh
 pnpm install --frozen-lockfile
 pnpm db:start            # PostgreSQL local
+pnpm db:migrate          # migraciones pendientes
+pnpm db:seed             # datos ficticios, solo local
 pnpm dev                 # las cuatro apps
 pnpm lint
 pnpm typecheck

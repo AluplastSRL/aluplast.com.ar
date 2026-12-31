@@ -39,6 +39,8 @@ pnpm dev
 | `pnpm test:integration` | Pruebas contra PostgreSQL (requiere `pnpm db:start`) |
 | `pnpm test:e2e` | Compila y comprueba el arranque de las cuatro apps (requiere la base) |
 | `pnpm db:start` / `pnpm db:stop` | PostgreSQL local |
+| `pnpm db:migrate` / `pnpm db:seed` | Migraciones pendientes / datos ficticios locales |
+| `pnpm db:generate --name <cambio>` | Crea una migración |
 | `pnpm guards` | Aislamiento del SDK de Cloudinary, URLs de proveedores, booleanos mal convertidos y credenciales en el código |
 | `pnpm guard:build` | URLs de proveedores en la salida compilada (falla si no hay salida) |
 
@@ -54,6 +56,8 @@ graph TD
     api --> db[packages/db]
     api --> logger[packages/logger]
     db --> pg[(PostgreSQL)]
+    db --> schemas[packages/schemas]
+    schemas -.-> testing
     admin[apps/admin] --> config
     e2e[e2e] -.-> testing[packages/testing]
     api -.-> testing
@@ -139,7 +143,6 @@ No se adopta el objetivo de 90 % de cobertura.
 | `packages/storage` | No hay backups todavía |
 | `packages/ui`, `packages/design-tokens` | No hay diseño aprobado |
 | Better Auth | Necesita tablas y modelo de permisos; sin consumidor sería código muerto. Versión prevista: 1.7.32 |
-| `drizzle-kit` y migraciones | No hay esquema de negocio. Versión prevista: 0.31.11 |
 | React Hook Form | No hay formularios |
 | SDK de Cloudinary y Sentry | Sin consumidor |
 | Guards de migraciones aditivas y orden (Hospeda) | Se incorporan con la primera migración (F02-01) |

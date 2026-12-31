@@ -4,21 +4,29 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "test:integration": "vitest run --config vitest.integration.config.ts"
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "generate": "drizzle-kit generate",
+    "check": "drizzle-kit check",
+    "migrate": "node scripts/migrate.ts",
+    "seed": "node scripts/seed.ts"
   },
   "dependencies": {
+    "@repo/schemas": "workspace:*",
     "drizzle-orm": "0.45.4",
     "postgres": "4.4.0"
   },
   "devDependencies": {
     "@repo/testing": "workspace:*",
     "@types/node": "22.20.8",
+    "drizzle-kit": "0.31.11",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
   }
 }
