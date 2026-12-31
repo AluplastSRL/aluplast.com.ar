@@ -1,0 +1,74 @@
+# API
+
+Código en `apps/api/src`. Prefijo `/api/v1`. Fuera de producción, el listado completo de rutas, permisos y formatos está en `/api/v1/openapi.json`.
+
+## Estructura
+| Carpeta | Qué contiene |
+|---|---|
+| `app.ts` | Orden de los controles y registro de las rutas |
+| `core/` | Piezas comunes: errores, rutas, auditoría, búsqueda, límites y ciclo de publicación |
+| `auth/` | Ingreso y permisos. Ver [acceso-y-permisos.md](acceso-y-permisos.md) |
+| `features/<tema>/*.routes.ts` | Rutas: validan, llaman al servicio y responden |
+| `features/<tema>/*.service.ts` | Reglas y consultas. No conocen HTTP |
+
+## Dos grupos de rutas
+- **Públicas**, `/sites/{site}/…`: solo contenido publicado, con los schemas públicos. `site` es `institutional` o `design`.
+- **Panel**, `/admin/…`: exigen sesión y permiso.
+
+## Ciclo del contenido
+`core/content-service.ts` y `core/content-routes.ts` dan las mismas rutas a categorías, líneas, terminaciones y las secciones de contenido.
+
+| Acción | Ruta | Efecto |
+|---|---|---|
+| Crear | `POST /admin/x` | Borrador |
+| Editar | `PATCH /admin/x/{id}` | Si está publicado, se ve de inmediato |
+| Publicar / archivar | `POST /admin/x/{id}/publish` o `/archive` | Se muestra / se oculta |
+| Eliminar | `DELETE /admin/x/{id}` | Va a la papelera |
+| Restaurar | `POST /admin/x/{id}/restore` | Vuelve oculto: como borrador si nunca se publicó, como archivado si fue público. Solo `admin` |
+| Borrar | `POST /admin/x/{id}/purge` | Definitivo, desde la papelera. Solo `admin`. 409 si está en uso |
+| Ordenar | `POST /admin/x/reorder` | Guarda el orden de los `ids` enviados |
+
+La papelera se lista con `?deleted=true`. Lo que está en ella no se puede editar: responde 404. Donde ya estaba usado puede quedar, pero no se puede agregar.
+
+## Productos
+- `POST /admin/products` crea el producto. Se agrega a cada sitio con `/publications` y se publica por separado.
+- Líneas, modelos y variantes se agregan de a uno. Terminaciones, atributos, archivos y relacionados se reemplazan completos con `PUT`, y el orden enviado es el que se muestra.
+- Todo cambio devuelve el producto completo.
+- Un producto se ve si su publicación está publicada y no está en la papelera.
+- Ocultar una línea o una terminación oculta también las variantes que la usan, y sus fotos y colores en la ficha, los listados y los filtros. Ocultar una categoría oculta a sus hijas.
+- Los precios solo salen si el producto tiene `showsPrice`. `priceFrom` es `null` si hay variantes en monedas distintas.
+
+## Búsqueda pública
+`GET /sites/{site}/products` acepta `q`, `category`, `line`, `finish`, `featured`, `sort`, `page`, `pageSize` y `attr.<clave>=<valor>`, repetible.
+- Valores del mismo atributo se suman; filtros distintos se combinan.
+- Una categoría incluye a sus hijas.
+- `facets` trae las opciones con su cantidad. Cada una se calcula sin su propio filtro, para poder cambiar la elección.
+- Los filtros son los de la categoría; si no tiene, los de su madre; si tampoco, todos los atributos filtrables. Uno desconocido responde 400.
+
+## URLs y redirecciones
+`packages/schemas/src/content/paths.ts` define el primer tramo de cada URL. Es **provisorio** hasta revisar Search Console.
+- Cambiar la URL de algo publicado crea su 301 y corrige las que apuntaban a la anterior.
+- Publicar una página elimina la redirección que salía de esa misma URL, porque la taparía.
+- Quitar un producto de un sitio o borrarlo no toca las redirecciones que llegaban a él: quedan apuntando a un 404 y hay que corregirlas a mano.
+
+## Archivos
+1. `POST /admin/media/uploads` devuelve dónde enviar el archivo.
+2. El navegador lo envía a esa dirección.
+3. `POST /admin/media/{id}/confirm` comprueba el contenido real. Antes de eso no se puede usar, y después la dirección de envío ya no sirve.
+
+En desarrollo se guardan en `MEDIA_DIRECTORY`. En producción la subida responde 503 hasta conectar Cloudinary: se agrega otra implementación de `MediaStorage` en `features/media/storage.ts`. Los videos de YouTube se cargan con `POST /admin/media/youtube`.
+
+Un archivo en uso no se puede eliminar. Una tabla nueva que use archivos se agrega a `REFERENCES` en `media.service.ts`.
+
+## Vista previa
+`POST /admin/previews` devuelve un enlace firmado que vence a los 30 minutos y muestra un solo borrador en `GET /previews/{entity}/{token}`.
+
+## Errores
+`{ "error": { "code", "message", "fields" } }`. Códigos en `ERROR_CODES` de `packages/schemas`. Un error inesperado responde `internal` y registra tipo, código de PostgreSQL y ubicación, nunca su mensaje. `X-Request-Id` permite encontrarlo en los registros.
+
+## Agregar una ruta
+1. Definir la entrada y la respuesta en `packages/schemas`.
+2. Escribir la regla en el servicio. Los cambios van en una transacción junto con `recordAudit`.
+3. Registrar la ruta con `adminRoute` o `publicRoute`. `registerContentRoutes` cubre el ciclo completo.
+4. Agregar el router en `app.ts`.
+5. Probarla con `createTestApi` y `createPanel`, de `apps/api/test/support.ts`.

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+    freeText,
     hexColorSchema,
     idSchema,
     nameSchema,
@@ -28,7 +29,7 @@ export const finishSchema = z.object({
     slug: slugSchema,
     /** Commercial series as published, for example `Serie T`. */
     series: singleLine({ max: 100 }).nullable(),
-    details: z.array(z.string().trim().min(1).max(1000)).max(20),
+    details: z.array(freeText({ max: 1000 })).max(20),
     /** Approximate on-screen color, only when the client provides it. */
     colorHex: hexColorSchema.nullable(),
     swatchMediaId: idSchema.nullable(),

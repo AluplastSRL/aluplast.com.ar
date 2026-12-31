@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { siteSchema } from '../enums.ts';
-import { idSchema, slugSchema } from './fields.ts';
+import { idSchema, singleLine, slugSchema } from './fields.ts';
 
 /** Path parameters of every route that targets one entity: detail, update, delete. */
 export const idParamsSchema = z.object({ id: idSchema });
@@ -22,7 +22,7 @@ export const paginationFields = {
 };
 
 /** Free text search over the fields that each list documents. */
-export const searchQuerySchema = z.string().trim().min(1).max(100).optional();
+export const searchQuerySchema = singleLine({ max: 100 }).optional();
 
 /** Panel lists show live rows by default; `deleted=true` lists the trash instead. */
 export const trashQueryFields = { deleted: booleanQuerySchema.optional() };

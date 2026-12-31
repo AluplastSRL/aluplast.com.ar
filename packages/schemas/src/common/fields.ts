@@ -24,11 +24,21 @@ export function singleLine({ max }: { readonly max: number }) {
 
 export const nameSchema = singleLine({ max: 200 });
 
+/** Text with line breaks. Other control characters are rejected: PostgreSQL has no NUL. */
+export function freeText({ max }: { readonly max: number }) {
+    return z
+        .string()
+        .trim()
+        .min(1)
+        .max(max)
+        .regex(/^[\P{Cc}\t\n\r]*$/u, 'Must not have control characters');
+}
+
 /** Paragraph-sized plain text. */
-export const summarySchema = z.string().trim().min(1).max(600);
+export const summarySchema = freeText({ max: 600 });
 
 /** Long text in Markdown. Consumers must render it without raw HTML. */
-export const markdownSchema = z.string().trim().min(1).max(20_000);
+export const markdownSchema = freeText({ max: 20_000 });
 
 /** Zero-based manual order. Ties are resolved by name or creation date. */
 export const positionSchema = z.int().min(0).max(100_000);
@@ -51,8 +61,8 @@ export const hexColorSchema = z.string().regex(/^#[0-9a-f]{6}$/i, 'Must be a #rr
 
 /** Search metadata. `null` means that the site derives it from the content. */
 export const seoFields = {
-    seoTitle: z.string().trim().min(1).max(120).nullable(),
-    seoDescription: z.string().trim().min(1).max(320).nullable()
+    seoTitle: freeText({ max: 120 }).nullable(),
+    seoDescription: freeText({ max: 320 }).nullable()
 };
 
 /** Columns written by the server in every editable entity. */

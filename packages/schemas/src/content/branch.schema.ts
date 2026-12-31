@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
     emailSchema,
+    freeText,
     idSchema,
     markdownSchema,
     nameSchema,
@@ -37,7 +38,7 @@ export const branchSchema = z.object({
     phone: phoneSchema.nullable(),
     whatsapp: phoneSchema.nullable(),
     email: emailSchema.nullable(),
-    openingHours: z.string().trim().min(1).max(500).nullable(),
+    openingHours: freeText({ max: 500 }).nullable(),
     latitude: z.number().min(-90).max(90).nullable(),
     longitude: z.number().min(-180).max(180).nullable(),
     mapsUrl: webUrlSchema.nullable(),

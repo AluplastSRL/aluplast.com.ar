@@ -90,13 +90,36 @@ const DATABASE_ERRORS: Readonly<Record<string, { code: ErrorCode; message: strin
         code: 'conflict',
         message: 'The record is in use or refers to one that does not exist'
     },
-    '23514': { code: 'conflict', message: 'The change breaks a data rule' }
+    '23514': { code: 'conflict', message: 'The change breaks a data rule' },
+    '40P01': { code: 'conflict', message: 'Another change was in progress. Try again' },
+    '22021': { code: 'validation_failed', message: 'A text has characters that are not valid' },
+    '22P05': { code: 'validation_failed', message: 'A text has characters that are not valid' }
 };
+
+/** Error reported by the database, also when the query builder wraps it. */
+function databaseCode({ error }: { readonly error: unknown }): string | null {
+    const cause = error instanceof Error ? (error.cause ?? error) : null;
+    return typeof cause === 'object' && cause !== null && 'code' in cause
+        ? String(cause.code)
+        : null;
+}
+
+/**
+ * What can be logged of an unexpected error. Messages are left out because the ones of
+ * the database include the values of the query, which can be personal data.
+ */
+export function describeError({ error }: { readonly error: unknown }) {
+    const stack = error instanceof Error ? (error.stack ?? '') : '';
+    const frames = stack.split('\n').filter((line) => /^\s+at /.test(line));
+    return {
+        error: error instanceof Error ? error.name : 'unknown',
+        code: databaseCode({ error }),
+        at: frames.slice(0, 8).map((line) => line.trim())
+    };
+}
 
 /** Translates constraint violations, which are also the protection against races. */
 export function fromDatabaseError({ error }: { readonly error: unknown }): ApiError | null {
-    const cause = error instanceof Error ? (error.cause ?? error) : null;
-    if (typeof cause !== 'object' || cause === null || !('code' in cause)) return null;
-    const known = DATABASE_ERRORS[String(cause.code)];
+    const known = DATABASE_ERRORS[databaseCode({ error }) ?? ''];
     return known === undefined ? null : new ApiError(known);
 }
