@@ -1,5 +1,7 @@
 # Contratos comerciales v0.2 (propuesta)
 
+> Propuesta anterior al backend: esas rutas no existen con esos nombres. Valen [backend/api.md](backend/api.md) y [backend/pedidos.md](backend/pedidos.md).
+
 ## API pública
 Todos los endpoints bajo /api/v1. Validar con Zod y publicar OpenAPI. IDs opacos; dinero en centavos ARS (moneda pendiente de confirmación). Nunca aceptar el precio del cliente como autoridad.
 

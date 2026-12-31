@@ -1,5 +1,14 @@
 # Progreso
 
+## 31/12/2026: pruebas de errores y documentación al día
+
+- **API:** pruebas de lo que se rechaza porque rompería otros datos (borrar algo en uso, archivar un borrador, categorías del otro sitio, exportar de más), de los enlaces firmados, de la duración de la sesión, de los límites de intentos y de los reintentos de correos. También de la biblioteca de archivos.
+- **Panel:** pruebas de navegador de lo que se ve cuando algo falla: sin conexión, dirección inexistente, dato rechazado al guardar, sesión terminada con cambios sin guardar, subida cortada y borrado de algo en uso.
+- Ninguna encontró un error en el código: solo se agregaron pruebas.
+- **Documentación:** guías nuevas de pruebas, seguridad y primer despliegue, y una sola lista de pendientes. `docs/31` contradecía los permisos aprobados y ahora coincide con ellos. Los documentos iniciales reemplazados lo dicen al comienzo.
+- **Revisión independiente:** un hallazgo medio y seis menores, corregidos. El medio: una prueba salía de la página antes de que terminara el borrado.
+- Evidencia: lint, controles, tipos, unitarias, build, integración (161 pruebas) y 26 pruebas de navegador aprobadas.
+
 ## 31/12/2026: límites y compresión de la API, y peso del panel
 
 - **Límites:** uno general por dirección y otro para las exportaciones por usuario, además de los que ya tenían el ingreso y los pedidos. Lista completa en `docs/backend/api.md`.
