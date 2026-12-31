@@ -37,6 +37,8 @@ export interface HttpClientOptions {
 /** Read-only client for the legacy site. */
 export interface HttpClient {
     readonly get: (input: { readonly url: string }) => Promise<HttpResult>;
+    /** Content of a file, or `null` when the site does not have it. */
+    readonly download: (input: { readonly url: string }) => Promise<Uint8Array | null>;
 }
 
 const USER_AGENT = 'legacy-catalog-inventory/1.0 (read-only)';
@@ -86,7 +88,10 @@ export const createHttpClient = (options: HttpClientOptions): HttpClient => {
         }
     };
 
-    const get = async ({ url }: { readonly url: string }): Promise<HttpResult> => {
+    const request = async <T>(
+        url: string,
+        read: (response: Response) => Promise<T>
+    ): Promise<T> => {
         if (new URL(url).origin !== origin) {
             throw new Error(`Refusing to request outside ${origin}: ${url}`);
         }
@@ -107,11 +112,7 @@ export const createHttpClient = (options: HttpClientOptions): HttpClient => {
                     throw new BlockedError(`Access refused (${response.status}) at ${url}`);
                 }
                 if (response.status !== 429 && response.status < 500) {
-                    return {
-                        status: response.status,
-                        body: await response.text(),
-                        location: response.headers.get('location')
-                    };
+                    return await read(response);
                 }
                 lastStatus = response.status;
                 lastMessage = `HTTP ${response.status}`;
@@ -130,5 +131,16 @@ export const createHttpClient = (options: HttpClientOptions): HttpClient => {
         throw new FetchFailedError(lastMessage, maxAttempts, lastStatus);
     };
 
-    return { get };
+    return {
+        get: ({ url }) =>
+            request(url, async (response) => ({
+                status: response.status,
+                body: await response.text(),
+                location: response.headers.get('location')
+            })),
+        download: ({ url }) =>
+            request(url, async (response) =>
+                response.ok ? new Uint8Array(await response.arrayBuffer()) : null
+            )
+    };
 };

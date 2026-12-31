@@ -30,7 +30,8 @@
     "db:migrate": "pnpm --filter @repo/db run migrate",
     "db:seed": "pnpm --filter @repo/db run seed",
     "admin:create": "pnpm --filter api run create-admin",
-    "legacy:extract": "pnpm --filter @repo/legacy-catalog extract"
+    "legacy:extract": "pnpm --filter @repo/legacy-catalog extract",
+    "legacy:load": "pnpm --filter @repo/legacy-catalog load"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

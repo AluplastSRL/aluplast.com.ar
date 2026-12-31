@@ -3,12 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./load": "./src/load/index.ts"
+  },
   "scripts": {
     "extract": "tsx src/cli.ts",
+    "load": "tsx src/load/cli.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
+    "@repo/schemas": "workspace:*",
     "node-html-parser": "9.1.0",
     "zod": "4.6.7"
   },
