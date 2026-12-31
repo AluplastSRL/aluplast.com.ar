@@ -1,5 +1,17 @@
 # Progreso
 
+## 31/12/2026: pedidos y recorrido completo (B6 y B7)
+
+- Recepción de pedidos con precio del servidor, copia inmutable y protección contra doble envío. Seguimiento, exportación en CSV, correos pendientes y consulta de auditoría. Funcionamiento en `docs/backend/pedidos.md`.
+- Recorrido completo probado desde una base vacía: primer administrador, invitaciones, producto con foto y precio, publicación, pedido y cierre. Usa la aplicación HTTP con PostgreSQL, sin navegador porque las pantallas no existen.
+- Las cuatro pruebas e2e de arranque pasan con las compilaciones de producción.
+- Revisión independiente: ningún hallazgo alto, dos medios y siete bajos. Corregido lo que afecta hoy; lo que depende de conectar el correo quedó anotado en `pedidos.md`.
+- Criterio adoptado, a confirmar con el cliente: si el color elegido define otra variante, el ítem queda sin precio y para consultar.
+- La exportación máxima, 5000 pedidos con 50 productos cada uno, se probó una vez y termina bien. No se midió su consumo.
+- Evidencia: 109 pruebas de integración y 17 unitarias de la API. Lint, tipos, build y controles aprobados.
+- Sin verificar: comando del primer administrador en una terminal real.
+- Falta para usarlo en producción: conectar Cloudinary y Brevo, ejecutar migraciones y crear el administrador desde la imagen, definir `CLIENT_IP_HEADER` y limpiar enlaces vencidos.
+
 ## 31/12/2026: contenido y redirecciones en la API (B5)
 
 - Rutas del panel y públicas de obras, novedades, servicios, sucursales, empresas, preguntas, reseñas y bloques fijos, con galerías. Redirecciones manuales, mapa del sitio y vista previa de todo lo que tiene página. Funcionamiento en `docs/backend/api.md`.

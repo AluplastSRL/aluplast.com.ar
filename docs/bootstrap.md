@@ -1,6 +1,6 @@
 # Arranque técnico (F00-04, F01-01, F01-02)
 
-Fecha: 30/12/2026. Todo lo que hay es provisorio: no existe esquema de negocio, permisos, diseño aprobado ni despliegue.
+Fecha: 30/12/2026. Actualizado: 31/12/2026. El backend está descripto en `docs/backend/README.md`. No existe diseño aprobado ni despliegue.
 
 ## Inicio rápido
 
@@ -153,7 +153,7 @@ No se adopta el objetivo de 90 % de cobertura.
 | React Hook Form | No hay formularios |
 | SDK de Cloudinary y Sentry | Sin consumidor |
 | Guards de migraciones aditivas y orden (Hospeda) | Se incorporan con la primera migración (F02-01) |
-| Guards de permisos por ruta y contratos admin/API (Hospeda) | Se incorporan con el acceso y la API (F03) |
+| Guards de permisos por ruta (Hospeda) | Incorporado: `adminRoute` exige declararlo y una prueba recorre las rutas |
 | Límite de pagos detrás de un adaptador (Hospeda) | Se incorpora con los pagos (F10) |
 | Lighthouse y accesibilidad en CI (Hospeda) | Necesitan páginas reales (F07 y F12) |
 | CodeQL y actualización automática de dependencias | Evaluar cuando el CI funcione; CodeQL puede tener costo en un repositorio privado |
