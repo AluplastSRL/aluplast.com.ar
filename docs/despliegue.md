@@ -39,7 +39,7 @@ La lista completa está en [bootstrap.md](bootstrap.md). Sin `NODE_ENV`, la API 
    pnpm admin:create
    ```
 
-4. Desplegar el panel y los sitios. **No** ejecutar `pnpm db:seed`: son datos ficticios.
+4. Desplegar el panel y los sitios. **No** ejecutar `pnpm db:seed` ni `pnpm legacy:load`: son datos ficticios o sin validar.
 5. Comprobar: ingreso, alta de un usuario, un pedido de prueba, su aviso y una exportación.
 6. Revisar que el proxy del panel no guarde la parte de la dirección que sigue a `?`: puede tener el nombre o el correo de un cliente.
 

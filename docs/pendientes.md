@@ -32,7 +32,7 @@ La lista de preguntas está en [32-pedido-cliente-2026-12-30.md](32-pedido-clien
 | Diseño aprobado de los dos sitios (G3) | Aprobación. En pausa |
 | Pantallas públicas, con vista previa y sin compartir un solo límite de la API | Diseño |
 | Botón de vista previa en el panel | Pantallas públicas |
-| Importación del catálogo anterior | G1 |
+| Importación definitiva del catálogo anterior. Para probar ya está `pnpm legacy:load` | G1 |
 | Cloudinary, Brevo, Sentry y backups en R2 | Cuentas |
 | Reseñas de Google y publicaciones de Meta automáticas | Permisos de las cuentas |
 | Migraciones y primer administrador desde una imagen | Nada. Hoy se ejecutan desde una copia del repositorio |

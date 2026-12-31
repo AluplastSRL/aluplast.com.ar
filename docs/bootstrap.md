@@ -42,6 +42,7 @@ pnpm dev
 | `pnpm db:migrate` / `pnpm db:seed` | Migraciones pendientes / datos ficticios locales |
 | `pnpm db:generate --name <cambio>` | Crea una migración |
 | `pnpm admin:create` | Crea el primer administrador del panel |
+| `pnpm legacy:load` | Carga los datos del sitio anterior y un usuario de prueba por rol, solo en local o staging. Guía en `scripts/legacy-catalog/README.md` |
 | `pnpm guards` | Aislamiento del SDK de Cloudinary, URLs de proveedores, booleanos mal convertidos y credenciales en el código |
 | `pnpm guard:build` | URLs de proveedores en la salida compilada (falla si no hay salida) |
 
@@ -71,7 +72,7 @@ graph TD
     guards[scripts/guards] -.-> testing
 ```
 
-Las líneas punteadas son dependencias solo de pruebas. `admin` incluye `packages/config` y `packages/schemas` en su compilación. `e2e` usa `packages/db` y el código de acceso de `apps/api` para preparar su base. `scripts/legacy-catalog` solo usa `packages/testing` en sus pruebas.
+Las líneas punteadas son dependencias solo de pruebas. `admin` incluye `packages/config` y `packages/schemas` en su compilación. `e2e` usa `packages/db` y el código de acceso de `apps/api` para preparar su base. `scripts/legacy-catalog` usa `packages/schemas`, y `apps/api` lo usa en una prueba de integración.
 
 ## Variables de entorno por app
 

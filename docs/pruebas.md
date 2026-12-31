@@ -47,6 +47,7 @@ Las pruebas de navegador usan las compilaciones: si se cambia el panel o la API,
 | `rules` | Lo que se rechaza porque rompería otros datos: borrar algo en uso, archivar un borrador, exportar de más |
 | `orders`, `email-worker` | Pedidos, exportación, envíos y reintentos |
 | `audit` | Registro de cambios |
+| `legacy-load` | Carga completa del sitio anterior, repetida, y usuarios de prueba |
 | `journey` | Recorrido completo, del primer administrador al pedido cerrado |
 
 ## Panel: qué usar
