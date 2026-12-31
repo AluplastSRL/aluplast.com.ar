@@ -41,6 +41,7 @@ pnpm dev
 | `pnpm db:start` / `pnpm db:stop` | PostgreSQL local |
 | `pnpm db:migrate` / `pnpm db:seed` | Migraciones pendientes / datos ficticios locales |
 | `pnpm db:generate --name <cambio>` | Crea una migración |
+| `pnpm admin:create` | Crea el primer administrador del panel |
 | `pnpm guards` | Aislamiento del SDK de Cloudinary, URLs de proveedores, booleanos mal convertidos y credenciales en el código |
 | `pnpm guard:build` | URLs de proveedores en la salida compilada (falla si no hay salida) |
 
@@ -55,6 +56,7 @@ graph TD
     api[apps/api] --> config
     api --> db[packages/db]
     api --> logger[packages/logger]
+    api --> schemas
     db --> pg[(PostgreSQL)]
     db --> schemas[packages/schemas]
     schemas -.-> testing
@@ -89,6 +91,12 @@ Cada app tiene un `.env.example` sin secretos. Para cambiar un valor local, copi
 | api | `HOST` / `PORT` | `127.0.0.1` / `4324` | No |
 | api | `DATABASE_URL` | `postgres://aluplast:aluplast@127.0.0.1:5440/aluplast` | Sí (`pnpm dev` usa este valor si falta) |
 | api | `LOG_LEVEL` | `info` | No |
+| api | `NODE_ENV` | `development` | No. Sin valor equivale a `production` |
+| api | `AUTH_SECRET` | aleatorio en cada arranque | Sí. En desarrollo se genera si falta |
+| api | `API_URL`, `ADMIN_URL`, `WEB_URL`, `DESIGN_URL` | `http://localhost` y su puerto | Sí. En desarrollo se completan si faltan |
+| api | `CLIENT_IP_HEADER` | sin valor | Solo detrás de un proxy propio |
+| api | `ORDER_NOTIFICATION_EMAILS` | sin valor | No |
+| api | `MEDIA_DIRECTORY` | `.media` | No |
 
 En las imágenes Docker, `HOST` es `0.0.0.0`. No hay secretos de compilación. Sentry no está instalado, por lo que no puede inicializarse.
 
@@ -142,7 +150,6 @@ No se adopta el objetivo de 90 % de cobertura.
 | `packages/email` | No hay envíos todavía |
 | `packages/storage` | No hay backups todavía |
 | `packages/ui`, `packages/design-tokens` | No hay diseño aprobado |
-| Better Auth | Necesita tablas y modelo de permisos; sin consumidor sería código muerto. Versión prevista: 1.7.32 |
 | React Hook Form | No hay formularios |
 | SDK de Cloudinary y Sentry | Sin consumidor |
 | Guards de migraciones aditivas y orden (Hospeda) | Se incorporan con la primera migración (F02-01) |

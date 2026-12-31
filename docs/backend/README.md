@@ -6,6 +6,7 @@ Punto de entrada para personas y agentes. El alcance y las decisiones están en 
 |---|---|---|
 | Enums, schemas, tipos y permisos | [schemas.md](schemas.md) | `packages/schemas` |
 | Tablas, migraciones y datos ficticios | [base-de-datos.md](base-de-datos.md) | `packages/db` |
+| Ingreso, usuarios, sesiones y protección de rutas | [acceso-y-permisos.md](acceso-y-permisos.md) | `apps/api/src/auth` |
 
 ## Recorrido de un dato
 1. `packages/schemas` define la forma y las reglas.

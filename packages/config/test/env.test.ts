@@ -1,17 +1,38 @@
 import { describe, expect, it } from 'vitest';
 import { apiEnvSchema, mediaEnvSchema, parseEnv } from '../src/index.ts';
 
+const required = {
+    AUTH_SECRET: 'x'.repeat(32),
+    API_URL: 'http://localhost:4324',
+    ADMIN_URL: 'http://localhost:4323',
+    WEB_URL: 'http://localhost:4321',
+    DESIGN_URL: 'http://localhost:4322'
+};
+
 describe('parseEnv', () => {
     it('applies defaults to the API environment', () => {
-        const source = { DATABASE_URL: 'postgres://user:pass@127.0.0.1:5440/db' };
+        const source = { ...required, DATABASE_URL: 'postgres://user:pass@127.0.0.1:5440/db' };
 
         const parsed = parseEnv({ schema: apiEnvSchema, source });
 
         expect(parsed).toMatchObject({ PORT: 4324, HOST: '127.0.0.1', LOG_LEVEL: 'info' });
     });
 
+    it('reads the recipients as a list and rejects invalid addresses', () => {
+        const source = { ...required, DATABASE_URL: 'postgres://user:pass@127.0.0.1:5440/db' };
+        const parse = (ORDER_NOTIFICATION_EMAILS?: string) =>
+            parseEnv({ schema: apiEnvSchema, source: { ...source, ORDER_NOTIFICATION_EMAILS } });
+
+        expect(parse().ORDER_NOTIFICATION_EMAILS).toEqual([]);
+        expect(parse('a@example.com, b@example.com').ORDER_NOTIFICATION_EMAILS).toEqual([
+            'a@example.com',
+            'b@example.com'
+        ]);
+        expect(() => parse('a@example.com,b')).toThrow('ORDER_NOTIFICATION_EMAILS');
+    });
+
     it('names invalid variables without leaking their values', () => {
-        const source = { DATABASE_URL: 'mysql://user:hunter2@host/db' };
+        const source = { ...required, DATABASE_URL: 'mysql://user:hunter2@host/db' };
 
         const act = () => parseEnv({ schema: apiEnvSchema, source });
 

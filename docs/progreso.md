@@ -1,5 +1,13 @@
 # Progreso
 
+## 31/12/2026: acceso, usuarios y permisos (B3)
+
+- Better Auth 1.7.32 dentro de la API, administración de usuarios, invitaciones, permisos por ruta, formato común de errores y comando `pnpm admin:create`. Funcionamiento en `docs/backend/acceso-y-permisos.md`.
+- Evidencia: 17 pruebas unitarias y 30 de integración con PostgreSQL. La imagen compilada responde en modo producción y no muestra el documento OpenAPI.
+- Revisión independiente: ocho hallazgos graves o medios, todos corregidos y con prueba, salvo la carrera entre ingreso y desactivación, cubierta al cerrar las sesiones también al activar. Los principales: enlaces viejos que seguían sirviendo, datos personales que la librería imprimía al fallar la base y límite de intentos evitable detrás de un proxy.
+- El comando del primer administrador no se ejecutó en una terminal real: se probó la función que usa.
+- Falta: pantalla para elegir contraseña, envío real de correos y limpieza de tokens vencidos.
+
 ## 31/12/2026: base de datos (B2)
 
 - 39 tablas en `packages/db`, primera migración, comandos `db:generate`, `db:migrate` y `db:seed`, y bases temporales para pruebas. Funcionamiento en `docs/backend/base-de-datos.md`.

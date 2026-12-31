@@ -19,3 +19,6 @@ test-results/
 .legacy-cache/
 # Local prompts, not part of the project
 prompts/
+# Files uploaded during development and tests
+.media/
+.media-test/
