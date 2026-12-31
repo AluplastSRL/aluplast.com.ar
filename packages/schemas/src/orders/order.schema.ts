@@ -169,7 +169,11 @@ export type OrderEvent = z.infer<typeof orderEventSchema>;
 
 const noteSchema = freeText({ max: 2000 });
 
-export const orderAssignSchema = z.strictObject({ assigneeId: idSchema });
+export const orderAssignSchema = z.strictObject({
+    assigneeId: idSchema,
+    /** Who had the order when the person decided: if it changed, nothing is assigned. */
+    previousAssigneeId: idSchema.nullable()
+});
 export type OrderAssign = z.infer<typeof orderAssignSchema>;
 
 export const orderCloseSchema = z.strictObject({
@@ -227,7 +231,13 @@ export type OrderListResponse = z.infer<typeof orderListResponseSchema>;
 export const orderAdminDetailSchema = orderAdminResponseSchema
     .extend({
         items: z.array(orderItemSchema),
-        events: z.array(orderEventSchema.extend({ actor: personSchema.nullable() })),
+        events: z.array(
+            orderEventSchema.extend({
+                actor: personSchema.nullable(),
+                /** Who received the order, in the events that assign it. */
+                assignee: personSchema.nullable()
+            })
+        ),
         /** One total per currency, only with the items that have a price. */
         referenceTotals: z.array(moneySchema.extend({ amount: z.int().min(0) })),
         /** Whether some item has no price, so the totals are partial. */

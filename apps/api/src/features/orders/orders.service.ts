@@ -3,6 +3,7 @@ import {
     type Money,
     type OrderAdminDetail,
     type OrderAdminResponse,
+    type OrderAssign,
     type OrderClose,
     type OrderEventData,
     type OrderEventType,
@@ -152,10 +153,19 @@ export async function getOrder({
             .where(eq(orderEvents.orderId, id))
             .orderBy(asc(orderEvents.createdAt), asc(orderEvents.id))
     ]);
+    const ids = events.flatMap(({ event }) => event.data?.assigneeId ?? []);
+    const people = await db
+        .select({ id: users.id, name: users.name })
+        .from(users)
+        .where(inArray(users.id, ids));
     return {
         ...firstOr404(found),
         items,
-        events: events.map(({ event, actor }) => ({ ...event, actor })),
+        events: events.map(({ event, actor }) => ({
+            ...event,
+            actor,
+            assignee: people.find((person) => person.id === event.data?.assigneeId) ?? null
+        })),
         referenceTotals: sumReferencePrices(items),
         hasUnpricedItems: items.some((item) => item.unitPriceAmount === null)
     };
@@ -265,15 +275,18 @@ export async function listAssignees({ db }: { readonly db: Database }) {
 }
 
 export const assignOrder = ({
-    assigneeId,
+    input: { assigneeId, previousAssigneeId },
     ...action
-}: OrderAction & { readonly assigneeId: string }) =>
+}: OrderAction & { readonly input: OrderAssign }) =>
     changeOrder({
         ...action,
         run: async ({ tx, order }) => {
             assertCanManage({ order, actor: action.actor });
             if (order.status === 'closed' || order.assigneeId === assigneeId) {
                 throw new ApiError({ code: 'conflict', message: 'Nothing to assign' });
+            }
+            if (order.assigneeId !== previousAssigneeId) {
+                throw new ApiError({ code: 'conflict', message: 'The seller changed' });
             }
             const candidates = await listAssignees({ db: tx });
             if (!candidates.some((candidate) => candidate.id === assigneeId)) {

@@ -62,6 +62,20 @@ export function TextField({
     );
 }
 
+/** Text control with several lines. */
+export function TextAreaField({
+    label,
+    hint,
+    error,
+    ...props
+}: FieldOptions & ComponentProps<'textarea'>) {
+    return (
+        <Field label={label} hint={hint} error={error}>
+            {(control) => <textarea rows={4} {...props} {...control} />}
+        </Field>
+    );
+}
+
 /** Native selector: it works the same with keyboard, mouse and phone. */
 export function SelectField({
     label,

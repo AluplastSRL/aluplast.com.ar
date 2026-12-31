@@ -3,8 +3,11 @@ import type { ReactNode } from 'react';
 export interface Column<TRow> {
     readonly header: string;
     readonly cell: (row: TRow) => ReactNode;
-    /** The first column identifies the row, and the actions do not need a visible title. */
-    readonly kind?: 'title' | 'actions';
+    /**
+     * `title` identifies the row, `actions` needs no visible title and `number` lines up
+     * at the right.
+     */
+    readonly kind?: 'title' | 'actions' | 'number';
 }
 
 /** List of rows: a table in wide screens and cards in a phone. */
@@ -23,7 +26,11 @@ export function DataTable<TRow extends { readonly id: string }>({
             <thead className="sr-only md:not-sr-only md:table-header-group">
                 <tr className="border-line border-b bg-canvas text-muted">
                     {columns.map(({ header, kind }) => (
-                        <th key={header} scope="col" className="px-4 py-3 font-emphasis">
+                        <th
+                            key={header}
+                            scope="col"
+                            className={`px-4 py-3 font-emphasis ${kind === 'number' ? 'text-right' : ''}`}
+                        >
                             <span className={kind === 'actions' ? 'sr-only' : ''}>{header}</span>
                         </th>
                     ))}
@@ -38,9 +45,9 @@ export function DataTable<TRow extends { readonly id: string }>({
                         {columns.map(({ header, cell, kind }) => (
                             <td
                                 key={header}
-                                className={`block py-0.5 md:table-cell md:px-4 md:py-3 ${kind === 'actions' ? 'absolute top-2 right-2 md:static md:text-right' : ''} ${kind === 'title' ? 'pr-12 font-emphasis md:pr-4' : ''}`}
+                                className={`block py-0.5 md:table-cell md:px-4 md:py-3 ${kind === 'actions' ? 'absolute top-2 right-2 md:static md:text-right' : ''} ${kind === 'number' ? 'tabular-nums md:text-right' : ''} ${kind === 'title' ? 'pr-12 font-emphasis md:pr-4' : ''}`}
                             >
-                                {kind === undefined && (
+                                {(kind === undefined || kind === 'number') && (
                                     <span className="text-muted md:hidden">{header}: </span>
                                 )}
                                 {cell(row)}

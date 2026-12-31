@@ -1,11 +1,14 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { accounts, users } from '@repo/db';
 import { createTestDatabase } from '@repo/db/testing';
 import { createLogger } from '@repo/logger';
 import { createAuth } from '../apps/api/src/auth/auth.ts';
 import { createFirstAdmin } from '../apps/api/src/auth/first-admin.ts';
+import { seedDatabase } from '../packages/db/src/seed.ts';
 
-// Runs the browser tests over a temporary database with one administrator. The development
+// Runs the browser tests over a temporary database with one administrator,
+// one seller and the fictional catalog. The development
 // database is never modified.
 
 // An interruption stops Playwright first, so the database can be dropped at the end.
@@ -32,13 +35,29 @@ try {
         }
     });
     await createFirstAdmin({ services: { db, auth }, name: 'Administración de prueba', ...admin });
+    await seedDatabase({ db });
+    const seller = { email: 'comercial@example.com', password: randomUUID() };
+    const [user] = await db
+        .insert(users)
+        .values({ name: 'Comercial de prueba', email: seller.email, role: 'comercial' })
+        .returning({ id: users.id });
+    if (user === undefined) throw new Error('The seller was not created');
+    const { password } = await auth.$context;
+    await db.insert(accounts).values({
+        userId: user.id,
+        accountId: user.id,
+        providerId: 'credential',
+        password: await password.hash(seller.password)
+    });
     const tests = spawn('playwright', ['test', ...process.argv.slice(2)], {
         stdio: 'inherit',
         env: {
             ...process.env,
             DATABASE_URL: connectionString,
             E2E_ADMIN_EMAIL: admin.email,
-            E2E_ADMIN_PASSWORD: admin.password
+            E2E_ADMIN_PASSWORD: admin.password,
+            E2E_SELLER_EMAIL: seller.email,
+            E2E_SELLER_PASSWORD: seller.password
         }
     });
     stop = () => void tests.kill('SIGINT');

@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useDelayedValue } from '../../lib/use-delayed-value.ts';
 import { TextField } from './fields.tsx';
-
-const WAIT_MS = 300;
 
 /** Search box that reports the text when the person stops typing. */
 export function SearchField({
@@ -13,38 +11,40 @@ export function SearchField({
     readonly value: string;
     readonly onSearch: (text: string) => void;
 }) {
-    const [text, setText] = useState(value);
-    const reported = useRef(value);
-    // Another filter can change during the wait: the latest function knows about it.
-    const report = useRef(onSearch);
-    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-    // The address can change by itself, for example with the back button.
-    useEffect(() => {
-        if (value === reported.current) return;
-        reported.current = value;
-        clearTimeout(timer.current);
-        setText(value);
-    }, [value]);
-    useEffect(() => {
-        report.current = onSearch;
-    }, [onSearch]);
-    useEffect(() => () => clearTimeout(timer.current), []);
-
-    const change = (next: string): void => {
-        setText(next);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => {
-            reported.current = next.trim();
-            report.current(next.trim());
-        }, WAIT_MS);
-    };
+    const { typed, change } = useDelayedValue({ value, onReport: onSearch });
     return (
         <TextField
             label={label}
             type="search"
             maxLength={100}
-            value={text}
+            value={typed}
+            onChange={(event) => change(event.target.value)}
+        />
+    );
+}
+
+/** Date filter, as `2026-12-31`, or empty. The year can be typed digit by digit. */
+export function DateFilter({
+    label,
+    value,
+    min,
+    max,
+    onPick
+}: {
+    readonly label: string;
+    readonly value: string;
+    readonly min?: string;
+    readonly max?: string;
+    readonly onPick: (day: string) => void;
+}) {
+    const { typed, change } = useDelayedValue({ value, onReport: onPick });
+    return (
+        <TextField
+            label={label}
+            type="date"
+            min={min}
+            max={max}
+            value={typed}
             onChange={(event) => change(event.target.value)}
         />
     );

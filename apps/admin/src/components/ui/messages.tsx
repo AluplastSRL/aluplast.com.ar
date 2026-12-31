@@ -23,14 +23,16 @@ export function ErrorMessage({
 /** Failure of a whole page or list, with a way to try again. */
 export function ErrorState({
     error,
+    overrides,
     onRetry
 }: {
     readonly error: unknown;
+    readonly overrides?: ErrorOverrides;
     readonly onRetry?: () => void;
 }) {
     return (
         <div role="alert" className="flex flex-col items-center gap-4 px-card py-12 text-center">
-            <p>{describeError({ error })}</p>
+            <p>{describeError({ error, overrides })}</p>
             {onRetry !== undefined && (
                 <Button variant="secondary" onClick={onRetry}>
                     Intentar de nuevo
