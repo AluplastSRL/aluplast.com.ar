@@ -8,12 +8,15 @@ import { resolveClientIp } from './core/client-ip.ts';
 import type { AppEnv, AppServices } from './core/context.ts';
 import { ApiError, describeError, fromDatabaseError, notFound } from './core/errors.ts';
 import { createRouter } from './core/router.ts';
+import { createAuditRoutes } from './features/audit/audit.routes.ts';
 import { createCatalogRoutes } from './features/catalog/catalog.routes.ts';
 import { createPublicCatalogRoutes } from './features/catalog/public-catalog.routes.ts';
 import { createContentRoutes } from './features/content/content.routes.ts';
 import { createPublicContentRoutes } from './features/content/public-content.routes.ts';
+import { createEmailRoutes } from './features/emails/emails.routes.ts';
 import { createLocalMediaRoutes, createMediaRoutes } from './features/media/media.routes.ts';
 import { createLocalStorage, createUnavailableStorage } from './features/media/storage.ts';
+import { createOrderRoutes } from './features/orders/orders.routes.ts';
 import { createPreviewRoutes } from './features/previews/previews.routes.ts';
 import { createProductRoutes } from './features/products/products.routes.ts';
 import { createRedirectRoutes } from './features/redirects/redirects.routes.ts';
@@ -114,6 +117,9 @@ export function createApp({
         createMediaRoutes({ services, storage }),
         createContentRoutes({ services }),
         createRedirectRoutes({ services }),
+        createOrderRoutes({ services }),
+        createEmailRoutes({ services }),
+        createAuditRoutes({ services }),
         createPreviewRoutes({ services }),
         createPublicCatalogRoutes({ services }),
         createPublicContentRoutes({ services }),
