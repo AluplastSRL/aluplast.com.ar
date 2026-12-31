@@ -44,6 +44,8 @@ export interface ContentDefinition<TRow extends ContentRow, TQuery extends Conte
     /** Present when each row has its own page, so its address needs redirects. */
     readonly pageKind?: PageKind;
     readonly filters?: (query: TQuery) => readonly (SQL | undefined)[];
+    /** Personal data: the audit says that these fields changed, without their values. */
+    readonly privateFields?: readonly string[];
     /** Checks rules that need the database. It runs inside the transaction. */
     readonly validate?: (input: {
         readonly db: Database;
@@ -184,13 +186,17 @@ export function createContentService<TRow extends ContentRow, TQuery extends Con
                     toSlug: after.slug
                 });
             }
+            const changes = diffRows({ before: before as object, after: after as object });
+            for (const field of definition.privateFields ?? []) {
+                if (field in changes) changes[field] = { from: null, to: null };
+            }
             await recordAudit({
                 db: tx,
                 actorId,
                 action: 'update',
                 entity,
                 entityId: id,
-                changes: diffRows({ before: before as object, after: after as object })
+                changes
             });
             return after;
         });

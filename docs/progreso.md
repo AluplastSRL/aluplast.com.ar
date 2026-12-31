@@ -1,5 +1,12 @@
 # Progreso
 
+## 31/12/2026: contenido y redirecciones en la API (B5)
+
+- Rutas del panel y públicas de obras, novedades, servicios, sucursales, empresas, preguntas, reseñas y bloques fijos, con galerías. Redirecciones manuales, mapa del sitio y vista previa de todo lo que tiene página. Funcionamiento en `docs/backend/api.md`.
+- Evidencia: pruebas de integración con PostgreSQL de cada sección, incluidas las redirecciones simultáneas.
+- Revisión independiente: dos hallazgos altos, uno medio y siete bajos. Corregidos, salvo el que sigue. El principal: una dirección con y sin barra final se trataba como dos, y así una redirección podía tapar una página o formar un bucle.
+- Queda como está: renombrar una página archivada elimina la redirección manual que salía de su nueva dirección, porque la dirección pasa a ser de la página.
+
 ## 31/12/2026: catálogo y archivos en la API (B4)
 
 - Rutas del panel y públicas de categorías, líneas, terminaciones, atributos, productos y archivos, con papelera, redirecciones, filtros, vista previa y auditoría. Funcionamiento en `docs/backend/api.md`.

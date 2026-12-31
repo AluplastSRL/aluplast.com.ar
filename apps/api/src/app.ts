@@ -10,10 +10,13 @@ import { ApiError, describeError, fromDatabaseError, notFound } from './core/err
 import { createRouter } from './core/router.ts';
 import { createCatalogRoutes } from './features/catalog/catalog.routes.ts';
 import { createPublicCatalogRoutes } from './features/catalog/public-catalog.routes.ts';
+import { createContentRoutes } from './features/content/content.routes.ts';
+import { createPublicContentRoutes } from './features/content/public-content.routes.ts';
 import { createLocalMediaRoutes, createMediaRoutes } from './features/media/media.routes.ts';
 import { createLocalStorage, createUnavailableStorage } from './features/media/storage.ts';
 import { createPreviewRoutes } from './features/previews/previews.routes.ts';
 import { createProductRoutes } from './features/products/products.routes.ts';
+import { createRedirectRoutes } from './features/redirects/redirects.routes.ts';
 import { createUserRoutes } from './features/users/users.routes.ts';
 
 export const API_PATH = '/api/v1';
@@ -109,8 +112,11 @@ export function createApp({
         createCatalogRoutes({ services }),
         createProductRoutes({ services }),
         createMediaRoutes({ services, storage }),
+        createContentRoutes({ services }),
+        createRedirectRoutes({ services }),
         createPreviewRoutes({ services }),
         createPublicCatalogRoutes({ services }),
+        createPublicContentRoutes({ services }),
         ...(config.isProduction ? [] : [createLocalMediaRoutes({ services })])
     ]) {
         app.route(API_PATH, router);

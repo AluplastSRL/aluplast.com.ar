@@ -9,7 +9,7 @@ import {
 } from '../common/http.ts';
 import { redirectOriginSchema, siteSchema } from '../enums.ts';
 
-/** Old path, exactly as it was published. It can end in `.html`. */
+/** Old path. It can end in `.html`; the API adds the final slash to the others. */
 export const redirectSourcePathSchema = z
     .string()
     .max(500)

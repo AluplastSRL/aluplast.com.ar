@@ -45,10 +45,20 @@ La papelera se lista con `?deleted=true`. Lo que está en ella no se puede edita
 - `facets` trae las opciones con su cantidad. Cada una se calcula sin su propio filtro, para poder cambiar la elección.
 - Los filtros son los de la categoría; si no tiene, los de su madre; si tampoco, todos los atributos filtrables. Uno desconocido responde 400.
 
+## Contenido
+Usan el ciclo común: `projects`, `news`, `services`, `branches`, `partners`, `faqs` y `reviews`, en `features/content`.
+- Obras y novedades tienen galería: `PUT /admin/projects/{id}/media` reemplaza la lista y el primer archivo es la portada.
+- Novedades: `article` tiene página propia; `social_post` solo enlaza a la red. El tipo no cambia y va siempre en el `PATCH`. La fecha visible es `publishedAt` y se puede editar.
+- Sucursales, empresas y reseñas son comunes a los dos sitios. Una reseña de una sucursal oculta se ve sin nombrarla.
+- Bloques fijos (portada, trayectoria, contacto y otros): `PUT /admin/sites/{site}/contents/{key}` reemplaza el bloque y se ve de inmediato. No tienen borrador. Cada clave tiene su forma en `SITE_CONTENT_SCHEMAS`; para sumar uno se agrega ahí y su componente en el sitio.
+- `GET /sites/{site}/sitemap` lista las páginas publicadas y `GET /sites/{site}/redirects` las redirecciones que el sitio debe aplicar.
+
 ## URLs y redirecciones
 `packages/schemas/src/content/paths.ts` define el primer tramo de cada URL. Es **provisorio** hasta revisar Search Console.
 - Cambiar la URL de algo publicado crea su 301 y corrige las que apuntaban a la anterior.
 - Publicar una página elimina la redirección que salía de esa misma URL, porque la taparía.
+- La dirección vieja se guarda siempre con barra final, salvo que sea un archivo como `/a.html`. El sitio trata igual a las dos formas.
+- Una redirección manual no puede salir de una página publicada ni llegar a otra redirección, y las que llegaban a su origen pasan directo al destino. No se controlan las páginas fijas de cada sitio, como `/contacto/`.
 - Quitar un producto de un sitio o borrarlo no toca las redirecciones que llegaban a él: quedan apuntando a un 404 y hay que corregirlas a mano.
 
 ## Archivos
@@ -61,7 +71,7 @@ En desarrollo se guardan en `MEDIA_DIRECTORY`. En producción la subida responde
 Un archivo en uso no se puede eliminar. Una tabla nueva que use archivos se agrega a `REFERENCES` en `media.service.ts`.
 
 ## Vista previa
-`POST /admin/previews` devuelve un enlace firmado que vence a los 30 minutos y muestra un solo borrador en `GET /previews/{entity}/{token}`.
+`POST /admin/previews` devuelve un enlace firmado que vence a los 30 minutos y muestra un solo borrador en `GET /previews/{entity}/{token}`, con la forma de su página pública. Sirve para `product`, `project`, `news`, `service` y `branch`.
 
 ## Errores
 `{ "error": { "code", "message", "fields" } }`. Códigos en `ERROR_CODES` de `packages/schemas`. Un error inesperado responde `internal` y registra tipo, código de PostgreSQL y ubicación, nunca su mensaje. `X-Request-Id` permite encontrarlo en los registros.
