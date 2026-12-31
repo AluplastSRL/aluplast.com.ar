@@ -45,6 +45,17 @@ La API permite cinco ingresos por minuto y por dirección. Las pruebas que ingre
 - El logo es el provisorio, reconstruido del sitio anterior.
 - El correo de recuperación no llega hasta conectar Brevo. Mientras tanto, un administrador genera el enlace desde Usuarios.
 
+## Catálogo y base común de contenido
+Código en `features/content` (lo común), `features/catalog` y `features/media`.
+- **Base común:** categorías, líneas y colores comparten listado, papelera, orden, ficha, estados y permisos. Lo que cambia entre ellas está en `features/catalog/sections.ts`.
+- **Agregar otra sección igual:** 1) definir su `ContentSection`; 2) crear su listado con `ContentListPage`, sumando columnas y filtros; 3) crear su ficha con `ContentEditor`, sumando los campos; 4) crear sus tres rutas y su lugar en el menú.
+- **Guardar:** `useSaveForm` envía solo los campos que cambiaron, para no pisar lo que otra persona haya guardado en los demás. Si llegan datos nuevos con la ficha abierta, se ven en los campos que nadie tocó. Si dos cambian el mismo campo, queda el último.
+- **Validación:** `formResolver` usa el schema compartido y traduce sus mensajes. Un mensaje nuevo escrito en `@repo/schemas` se agrega a `TRANSLATIONS`; si no, puede aparecer en inglés.
+- **Textos largos:** `MarkdownField` muestra un editor visual y guarda Markdown. Abrir un texto no lo modifica. Tablas, imágenes, HTML y títulos de primer nivel dentro del Markdown no se admiten y se pierden al editar. Un párrafo que empieza como una lista, por ejemplo `- ` o `2024. `, se abre después como lista.
+- **Imágenes:** `ImageField` pide la dirección de envío, manda el archivo y lo confirma. No hay biblioteca: al quitar o cambiar una imagen, la anterior queda guardada sin uso.
+- **Ordenar:** `SortableList` permite arrastrar o usar los botones, que son la forma de hacerlo con teclado. `OrderDialog` ordena cada grupo por separado, por ejemplo las categorías dentro de otra.
+- **Atributos:** no tienen papelera ni estados. Sus opciones se guardan al momento y solo un administrador los borra. Los filtros de una categoría se guardan aparte de sus datos.
+
 ## Pedidos e Inicio
 Código en `features/orders` y `features/home`.
 - **Quién puede qué:** `order-permissions.ts` decide los botones. Repite las reglas de la API, que es la que manda: ver `docs/backend/pedidos.md`.

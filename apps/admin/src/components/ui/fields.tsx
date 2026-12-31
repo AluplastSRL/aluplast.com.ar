@@ -1,4 +1,5 @@
 import { type ComponentProps, type ReactNode, useId } from 'react';
+import { toPickerColor } from '../../lib/color.ts';
 
 const CONTROL =
     'w-full min-h-control rounded-control border bg-surface px-3 py-2 text-body sm:text-label disabled:bg-canvas';
@@ -92,5 +93,106 @@ export function SelectField({
                 </select>
             )}
         </Field>
+    );
+}
+
+/** Yes or no. The text explains what happens when it is marked. */
+export function CheckboxField({
+    label,
+    hint,
+    ...props
+}: Omit<FieldOptions, 'error'> & Omit<ComponentProps<'input'>, 'className' | 'type'>) {
+    const id = useId();
+    return (
+        <div className="flex items-start gap-3">
+            <input
+                {...props}
+                type="checkbox"
+                id={id}
+                aria-describedby={hint === undefined ? undefined : `${id}-text`}
+                className="mt-1 size-4 shrink-0 accent-primary"
+            />
+            <div>
+                <label htmlFor={id} className="font-emphasis text-label">
+                    {label}
+                </label>
+                {hint !== undefined && (
+                    <p id={`${id}-text`} className="text-label text-muted">
+                        {hint}
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+}
+
+/** Color as `#rrggbb`, typed or chosen. `null` means that it is unknown. */
+export function ColorField({
+    label,
+    hint,
+    error,
+    value,
+    onChange
+}: FieldOptions & {
+    readonly value: string | null;
+    readonly onChange: (value: string | null) => void;
+}) {
+    return (
+        <Field label={label} hint={hint} error={error}>
+            {(control) => (
+                <div className="flex items-center gap-2">
+                    <input
+                        {...control}
+                        type="text"
+                        placeholder="Sin definir"
+                        maxLength={7}
+                        value={value ?? ''}
+                        onChange={({ target }) =>
+                            onChange(target.value.trim() === '' ? null : target.value.trim())
+                        }
+                    />
+                    <input
+                        type="color"
+                        aria-label={`Elegir: ${label}`}
+                        value={toPickerColor({ color: value })}
+                        onChange={({ target }) => onChange(target.value)}
+                        className="h-control w-14 shrink-0 rounded-control border border-field bg-surface p-1"
+                    />
+                </div>
+            )}
+        </Field>
+    );
+}
+
+/** Label, hint and error of something made of several controls. */
+export function FieldGroup({
+    label,
+    hint,
+    error,
+    children
+}: FieldOptions & { readonly children: ReactNode }) {
+    const id = useId();
+    const description = error ?? hint;
+    return (
+        // biome-ignore lint/a11y/useSemanticElements: a fieldset would also disable its content
+        <div
+            role="group"
+            aria-labelledby={id}
+            aria-describedby={description === undefined ? undefined : `${id}-text`}
+            className="flex flex-col gap-1.5"
+        >
+            <p id={id} className="font-emphasis text-label">
+                {label}
+            </p>
+            {children}
+            {description !== undefined && (
+                <p
+                    id={`${id}-text`}
+                    className={`text-label ${error === undefined ? 'text-muted' : 'text-danger'}`}
+                >
+                    {description}
+                </p>
+            )}
+        </div>
     );
 }

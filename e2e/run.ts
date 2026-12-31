@@ -1,5 +1,8 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { accounts, users } from '@repo/db';
 import { createTestDatabase } from '@repo/db/testing';
 import { createLogger } from '@repo/logger';
@@ -17,6 +20,7 @@ process.on('SIGINT', () => stop());
 process.on('SIGTERM', () => stop());
 
 const database = await createTestDatabase();
+const mediaDirectory = await mkdtemp(join(tmpdir(), 'aluplast-e2e-'));
 try {
     const { db, connectionString } = database;
     const admin = { email: 'admin@example.com', password: randomUUID() };
@@ -31,7 +35,7 @@ try {
             isProduction: false,
             clientIpHeader: null,
             orderRecipients: [],
-            mediaDirectory: '.media-test'
+            mediaDirectory
         }
     });
     await createFirstAdmin({ services: { db, auth }, name: 'Administración de prueba', ...admin });
@@ -54,6 +58,7 @@ try {
         env: {
             ...process.env,
             DATABASE_URL: connectionString,
+            E2E_MEDIA_DIRECTORY: mediaDirectory,
             E2E_ADMIN_EMAIL: admin.email,
             E2E_ADMIN_PASSWORD: admin.password,
             E2E_SELLER_EMAIL: seller.email,
@@ -66,5 +71,6 @@ try {
         tests.once('exit', (code) => resolve(code ?? 1));
     });
 } finally {
+    await rm(mediaDirectory, { recursive: true, force: true });
     await database.drop();
 }

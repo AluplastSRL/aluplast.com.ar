@@ -1,0 +1,136 @@
+import {
+    MEDIA_LIMITS,
+    type MediaAdminResponse,
+    type MediaKind,
+    type MediaUploadTicket,
+    mediaAdminResponseSchema,
+    mediaUploadTicketSchema
+} from '@repo/schemas';
+import { queryOptions } from '@tanstack/react-query';
+import { apiRequest } from '../../lib/api-client.ts';
+import { ApiRequestError } from '../../lib/api-error.ts';
+
+const PATH = '/api/v1/admin/media';
+
+export const mediaQuery = ({ id }: { readonly id: string }) =>
+    queryOptions({
+        queryKey: ['media', id],
+        // A file never changes: only its description, which updates this data.
+        staleTime: 10 * 60_000,
+        queryFn: ({ signal }) =>
+            apiRequest({ path: `${PATH}/${id}`, schema: mediaAdminResponseSchema, signal })
+    });
+
+const MEGABYTE = 1024 * 1024;
+
+const FORMATS: Readonly<Record<MediaKind, string>> = {
+    image: 'JPG, PNG, WebP o AVIF',
+    video: 'MP4 o WebM',
+    document: 'PDF'
+};
+
+/** Formats and size that a kind of file accepts, for people. */
+export const describeLimits = ({ kind }: { readonly kind: MediaKind }) =>
+    `${FORMATS[kind]}, de hasta ${MEDIA_LIMITS[kind].bytes / MEGABYTE} MB.`;
+
+/** Reason why a file cannot be uploaded, or `null` if it can. The API checks it again. */
+export function checkFile({
+    file,
+    kind
+}: {
+    readonly file: Pick<File, 'type' | 'size'>;
+    readonly kind: MediaKind;
+}): string | null {
+    const { bytes, mimeTypes } = MEDIA_LIMITS[kind];
+    if (!mimeTypes.some((type) => type === file.type)) {
+        return `El formato no sirve. Use ${describeLimits({ kind })}`;
+    }
+    if (file.size === 0) return 'El archivo está vacío.';
+    if (file.size > bytes) return `Es demasiado grande. Use ${describeLimits({ kind })}`;
+    return null;
+}
+
+/** Sends the file straight to the storage. `fetch` cannot tell how much was sent. */
+function sendFile({
+    upload: { method, url, fields },
+    file,
+    onProgress,
+    signal
+}: {
+    readonly upload: MediaUploadTicket['upload'];
+    readonly file: File;
+    readonly onProgress: (percent: number) => void;
+    readonly signal: AbortSignal;
+}): Promise<void> {
+    return new Promise((resolve, reject) => {
+        const fail = () =>
+            reject(new ApiRequestError({ code: 'network', message: 'The file was not received' }));
+        const request = new XMLHttpRequest();
+        request.open(method, url);
+        request.upload.onprogress = ({ loaded, total }) => {
+            if (total > 0) onProgress(Math.round((loaded / total) * 100));
+        };
+        request.onload = () => (request.status >= 200 && request.status < 300 ? resolve() : fail());
+        request.onerror = fail;
+        request.onabort = fail;
+        signal.addEventListener('abort', () => request.abort(), { once: true });
+        if (method === 'PUT') {
+            request.send(file);
+            return;
+        }
+        const form = new FormData();
+        for (const [name, value] of Object.entries(fields)) form.append(name, value);
+        form.append('file', file);
+        request.send(form);
+    });
+}
+
+/** Uploads a file in its three steps: ask for an address, send it and confirm it. */
+export async function uploadMedia({
+    file,
+    kind,
+    altText,
+    onProgress,
+    signal
+}: {
+    readonly file: File;
+    readonly kind: MediaKind;
+    readonly altText: string | null;
+    readonly onProgress: (percent: number) => void;
+    readonly signal: AbortSignal;
+}): Promise<MediaAdminResponse> {
+    const { media, upload } = await apiRequest({
+        path: `${PATH}/uploads`,
+        method: 'POST',
+        body: {
+            kind,
+            originalName: file.name.slice(-255),
+            mimeType: file.type,
+            byteSize: file.size,
+            altText
+        },
+        schema: mediaUploadTicketSchema,
+        signal
+    });
+    await sendFile({ upload, file, onProgress, signal });
+    return apiRequest({
+        path: `${PATH}/${media.id}/confirm`,
+        method: 'POST',
+        schema: mediaAdminResponseSchema,
+        signal
+    });
+}
+
+export const updateAltText = ({
+    id,
+    altText
+}: {
+    readonly id: string;
+    readonly altText: string | null;
+}) =>
+    apiRequest({
+        path: `${PATH}/${id}`,
+        method: 'PATCH',
+        body: { altText },
+        schema: mediaAdminResponseSchema
+    });
