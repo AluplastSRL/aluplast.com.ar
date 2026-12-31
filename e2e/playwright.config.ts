@@ -1,14 +1,14 @@
-import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
 
 // Servers inherit the same network block as the tests: only local hosts are reachable.
 const register = fileURLToPath(import.meta.resolve('@repo/testing/register'));
-const { DATABASE_URL, E2E_ADMIN_EMAIL, E2E_MEDIA_DIRECTORY } = process.env;
-if (!DATABASE_URL || !E2E_ADMIN_EMAIL || !E2E_MEDIA_DIRECTORY) {
+const { DATABASE_URL, E2E_ADMIN_EMAIL, E2E_AUTH_SECRET, E2E_MEDIA_DIRECTORY } = process.env;
+if (!DATABASE_URL || !E2E_ADMIN_EMAIL || !E2E_AUTH_SECRET || !E2E_MEDIA_DIRECTORY) {
     throw new Error('Run the tests with `pnpm test:e2e`: it prepares a temporary database');
 }
 const databaseUrl: string = DATABASE_URL;
+const authSecret: string = E2E_AUTH_SECRET;
 const mediaDirectory: string = E2E_MEDIA_DIRECTORY;
 
 /** Describes one application server started from its production build. */
@@ -35,7 +35,7 @@ function server({
             PORT: String(port),
             MEDIA_MODE: 'local',
             DATABASE_URL: databaseUrl,
-            AUTH_SECRET: `${randomUUID()}${randomUUID()}`,
+            AUTH_SECRET: authSecret,
             API_URL: 'http://127.0.0.1:4324',
             ADMIN_URL: 'http://127.0.0.1:4323',
             WEB_URL: 'http://127.0.0.1:4321',

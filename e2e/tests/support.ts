@@ -15,6 +15,10 @@ export const SELLER = {
 /** Session of the administrator, saved by `session.setup.ts` in the temporary folder. */
 export const ADMIN_SESSION = `${process.env.E2E_MEDIA_DIRECTORY ?? '.'}/admin-session.json`;
 
+/** Sessions of the other two roles, created by `run.ts`. */
+export const EDITOR_SESSION = ADMIN_SESSION.replace('admin-', 'user-');
+export const SELLER_SESSION = ADMIN_SESSION.replace('admin-', 'comercial-');
+
 export const PANEL_URL = 'http://127.0.0.1:4323';
 export const API_URL = 'http://127.0.0.1:4324/api/v1';
 

@@ -1,5 +1,17 @@
 # Progreso
 
+## 31/12/2026: panel P6, auditoría, correos y revisión final
+
+- Con esta etapa quedan hechas las seis del plan del panel.
+- Listado de auditoría con filtros, valores anteriores y nuevos, e historial de cada elemento. Listado de correos con reintento de los fallidos y acceso desde Inicio. Las dos secciones son solo del administrador. Funcionamiento en `docs/panel/README.md`.
+- **Cambios en la API:** la auditoría trae el nombre y el sitio de cada elemento, y un borrado definitivo guarda el nombre. Sin migración. Lo borrado antes de este cambio figura como «ya no existe».
+- **Tres roles:** `roles.test.ts` comprueba el menú, lo permitido y las páginas cerradas de administración, contenidos y comercial.
+- **Accesibilidad y celular:** `quality.test.ts` abre 35 páginas a 320 px y controla nombres de los controles, títulos, contraste, tamaño y desborde; además, un recorrido con teclado. Sin dependencias nuevas.
+- **Revisión independiente:** ningún hallazgo grave, tres medios y seis menores. Corregidos: campo y estado sin traducir, coordenadas redondeadas que ocultaban un cambio, prueba de accesibilidad que aceptaba una página de error, sitio que faltaba en categorías y en lo borrado, y enlace a una redirección que abría la lista equivocada. El enlace de una reseña ya no se guarda en la auditoría, porque puede llevar a su autor.
+- **Queda como está:** el filtro por persona ofrece hasta 100 usuarios. El nombre original de un archivo borrado queda en la auditoría.
+- Evidencia: lint, controles, tipos, unitarias, build, integración con PostgreSQL (141) y veinte pruebas de navegador aprobadas. Capturas de las secciones nuevas revisadas en escritorio y celular, antes de las correcciones de la revisión.
+- Sin verificar: lector de pantalla real, teléfono real y envío real de correos, que espera a Brevo.
+
 ## 31/12/2026: panel P5, contenido, textos fijos y redirecciones
 
 - Obras, novedades, servicios, sucursales, empresas, preguntas y reseñas, con galería en las dos primeras. Textos fijos de cada sitio, redirecciones y contenido sin publicar en Inicio. El menú se agrupa por tema. Funcionamiento en `docs/panel/README.md`.
