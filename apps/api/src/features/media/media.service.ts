@@ -281,34 +281,65 @@ export async function isUploadPending({
     return rows.length > 0;
 }
 
-/** Adds a video that is already published on YouTube. */
+/**
+ * Adds a video that is already published on YouTube. Each one is kept once: adding it again
+ * gives the same file with the title it had, and takes it out of the trash.
+ */
 export async function addYoutubeVideo({
     services: { db },
     actorId,
     input
 }: Change & { readonly input: YoutubeMediaInsert }): Promise<MediaRow> {
     return db.transaction(async (tx) => {
-        const media = firstOr404(
+        const [created] = await tx
+            .insert(mediaAssets)
+            .values({
+                kind: 'video',
+                status: 'ready',
+                provider: 'youtube',
+                storageKey: input.videoId,
+                originalName: input.title,
+                altText: input.altText ?? null
+            })
+            .onConflictDoNothing({ target: [mediaAssets.provider, mediaAssets.storageKey] })
+            .returning();
+        if (created !== undefined) {
+            await recordAudit({
+                db: tx,
+                actorId,
+                action: 'create',
+                entity: 'media',
+                entityId: created.id
+            });
+            return created;
+        }
+        const known = firstOr404(
             await tx
-                .insert(mediaAssets)
-                .values({
-                    kind: 'video',
-                    status: 'ready',
-                    provider: 'youtube',
-                    storageKey: input.videoId,
-                    originalName: input.title,
-                    altText: input.altText ?? null
-                })
-                .returning()
+                .select()
+                .from(mediaAssets)
+                .where(
+                    and(
+                        eq(mediaAssets.provider, 'youtube'),
+                        eq(mediaAssets.storageKey, input.videoId)
+                    )
+                )
+                .for('update')
         );
+        if (known.deletedAt === null) return known;
         await recordAudit({
             db: tx,
             actorId,
-            action: 'create',
+            action: 'restore',
             entity: 'media',
-            entityId: media.id
+            entityId: known.id
         });
-        return media;
+        return firstOr404(
+            await tx
+                .update(mediaAssets)
+                .set({ deletedAt: null })
+                .where(eq(mediaAssets.id, known.id))
+                .returning()
+        );
     });
 }
 

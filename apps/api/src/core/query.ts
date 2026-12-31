@@ -1,6 +1,6 @@
 import type { AnyColumn, SQL } from 'drizzle-orm';
 import { ilike, or, sql } from 'drizzle-orm';
-import { notFound } from './errors.ts';
+import { ApiError, notFound } from './errors.ts';
 
 /** Offset and limit of a page. */
 export function pageWindow({
@@ -38,6 +38,18 @@ export function lastPosition({
 }): SQL {
     const condition = where === undefined ? sql`` : sql` where ${where}`;
     return sql`(select least(coalesce(max(${column}) + 1, 0), ${MAX_POSITION}) from ${column.table}${condition})`;
+}
+
+/** Somebody can add or delete one while another person sorts the list. */
+export function assertSameIds({
+    found,
+    ids
+}: {
+    readonly found: readonly { readonly id: string }[];
+    readonly ids: readonly string[];
+}): void {
+    if (found.length === ids.length && found.every(({ id }) => ids.includes(id))) return;
+    throw new ApiError({ code: 'conflict', message: 'The list is out of date' });
 }
 
 /** Returns the first row or answers 404. */

@@ -481,6 +481,43 @@ describe('products', () => {
         await panel('PUT', `/products/${other.id}/finishes`, body, 400);
     });
 
+    it('keep a related product that went to the trash, without accepting it as new', async () => {
+        const [own, other, related] = [await addProduct(), await addProduct(), await addProduct()];
+        const body = { relations: [{ relatedProductId: related.id, kind: 'recommended' }] };
+        await panel('PUT', `/products/${own.id}/relations`, body);
+
+        await panel('DELETE', `/products/${related.id}`);
+
+        await panel('PUT', `/products/${own.id}/relations`, body);
+        await panel('PUT', `/products/${other.id}/relations`, body, 400);
+    });
+
+    it('keep the order of their lines, models and variants, with the new ones at the end', async () => {
+        const { id } = await addProduct();
+        const add = (part: string, body: object) =>
+            panel<ProductAdminResponse>('POST', `/products/${id}/${part}`, body);
+        for (const name of ['Uno', 'Dos', 'Tres']) {
+            await add('models', { name });
+            await add('variants', { name, availability: 'consult_only', finishIds: [] });
+            await add('lines', { lineId: (await addLine()).id });
+        }
+        const seller = createPanel({ api, cookie: (await api.createUser('comercial')).cookie });
+
+        for (const part of ['lines', 'models', 'variants'] as const) {
+            const before = await panel<ProductAdminResponse>('GET', `/products/${id}`);
+            const ids = before[part].map((row) => row.id);
+            const reversed = ids.toReversed();
+            const after = await add(`${part}/reorder`, { ids: reversed });
+            await panel('POST', `/products/${id}/${part}/reorder`, { ids: ids.slice(1) }, 409);
+            await seller('POST', `/products/${id}/${part}/reorder`, { ids }, 403);
+
+            expect(before[part].map((row) => row.position)).toEqual([0, 1, 2]);
+            expect(after[part].map((row) => row.id)).toEqual(reversed);
+        }
+        const { models } = await add('models', { name: 'Cuatro' });
+        expect(models.map(({ name }) => name)).toEqual(['Tres', 'Dos', 'Uno', 'Cuatro']);
+    });
+
     it('reject texts that the database cannot store', async () => {
         const { id } = await addProduct();
 

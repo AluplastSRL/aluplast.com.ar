@@ -34,8 +34,10 @@ El listado de categorías trae cada una de primer nivel seguida de las que conti
 
 ## Productos
 - `POST /admin/products` crea el producto. Se agrega a cada sitio con `/publications` y se publica por separado.
-- Líneas, modelos y variantes se agregan de a uno. Terminaciones, atributos, archivos y relacionados se reemplazan completos con `PUT`, y el orden enviado es el que se muestra.
-- Todo cambio devuelve el producto completo.
+- Líneas, modelos y variantes se agregan de a uno y lo nuevo queda al final. Se ordenan con `/admin/products/{id}/lines/reorder`, y lo mismo con `models` y `variants`: piden la lista completa y responden 409 si cambió. Terminaciones, atributos, archivos y relacionados se reemplazan completos con `PUT`, y el orden enviado es el que se muestra.
+- Un producto relacionado que está en la papelera puede quedar, pero no se puede agregar.
+- Cada video de YouTube se guarda una sola vez. Volver a agregarlo devuelve el mismo archivo, con su título, y lo saca de la papelera.
+- Todo cambio devuelve el producto completo, salvo el borrado definitivo.
 - Un producto se ve si su publicación está publicada y no está en la papelera.
 - Ocultar una línea o una terminación oculta también las variantes que la usan, y sus fotos y colores en la ficha, los listados y los filtros. Ocultar una categoría oculta a sus hijas.
 - Los precios solo salen si el producto tiene `showsPrice`. `priceFrom` es `null` si hay variantes en monedas distintas.

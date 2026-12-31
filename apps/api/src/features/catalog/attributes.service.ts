@@ -15,7 +15,7 @@ import type {
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { diffRows, recordAudit } from '../../core/audit.ts';
 import { ApiError, invalidField, notFound } from '../../core/errors.ts';
-import { firstOr404, lastPosition } from '../../core/query.ts';
+import { assertSameIds, firstOr404, lastPosition } from '../../core/query.ts';
 import { categoryService } from './catalog-content.ts';
 
 interface Change {
@@ -247,18 +247,6 @@ export const reorderOptions = ({ ids, ...change }: Change & { readonly ids: read
             }
         }
     });
-
-/** Somebody can add or delete one while another person sorts the list. */
-function assertSameIds({
-    found,
-    ids
-}: {
-    readonly found: readonly { readonly id: string }[];
-    readonly ids: readonly string[];
-}): void {
-    if (found.length === ids.length && found.every(({ id }) => ids.includes(id))) return;
-    throw new ApiError({ code: 'conflict', message: 'The list is out of date' });
-}
 
 /** Filters that a category offers, in order. */
 export async function getCategoryAttributes({ db, id }: Omit<Change, 'actorId'>) {

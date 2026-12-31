@@ -1,38 +1,25 @@
 import {
-    attributeDefinitions,
-    attributeOptions,
     type Database,
     finishes,
     lines,
-    productAttributeValues,
-    productFinishes,
     productLines,
-    productMedia,
     productModels,
-    productRelations,
     products,
     productVariants,
     variantFinishes
 } from '@repo/db';
 import type {
-    MediaKind,
-    ProductAttributesReplace,
-    ProductFinishesReplace,
     ProductLineInsert,
     ProductLineUpdate,
-    ProductMediaReplace,
-    ProductMediaRole,
     ProductModelInsert,
     ProductModelUpdate,
-    ProductRelationsReplace,
     ProductVariantInsert,
     ProductVariantUpdate
 } from '@repo/schemas';
 import { and, eq, inArray, isNull, or } from 'drizzle-orm';
 import { diffRows, recordAudit } from '../../core/audit.ts';
 import { ApiError, invalidField, notFound } from '../../core/errors.ts';
-import { firstOr404 } from '../../core/query.ts';
-import { assertUsableMedia } from '../media/media.service.ts';
+import { assertSameIds, firstOr404, lastPosition } from '../../core/query.ts';
 import {
     loadParts,
     lockProduct,
@@ -43,7 +30,7 @@ import {
 type PartName = Exclude<keyof ProductParts, 'publications'>;
 
 /** Changes one part of a live product and records the difference of that part. */
-async function changePart({
+export async function changePart({
     db,
     actorId,
     id,
@@ -82,7 +69,7 @@ function assertFound(rows: readonly unknown[]): void {
 }
 
 /** The part does not exist in this product: same answer as if it did not exist at all. */
-async function assertLineOfProduct({
+export async function assertLineOfProduct({
     db,
     id,
     productLineIds
@@ -120,7 +107,14 @@ export const addProductLine = ({
             if (found.length === 0) {
                 throw invalidField({ path: 'lineId', message: 'Must be an existing line' });
             }
-            await tx.insert(productLines).values({ ...input, productId: change.id });
+            await tx.insert(productLines).values({
+                position: lastPosition({
+                    column: productLines.position,
+                    where: eq(productLines.productId, change.id)
+                }),
+                ...input,
+                productId: change.id
+            });
         }
     });
 
@@ -166,7 +160,15 @@ export const addModel = ({
     changePart({
         ...change,
         part: 'models',
-        run: (tx) => tx.insert(productModels).values({ ...input, productId: change.id })
+        run: (tx) =>
+            tx.insert(productModels).values({
+                position: lastPosition({
+                    column: productModels.position,
+                    where: eq(productModels.productId, change.id)
+                }),
+                ...input,
+                productId: change.id
+            })
     });
 
 const isModel = ({ id, partId }: Part) =>
@@ -246,7 +248,14 @@ export const addVariant = ({
             const variant = firstOr404(
                 await tx
                     .insert(productVariants)
-                    .values({ ...values, productId: id })
+                    .values({
+                        position: lastPosition({
+                            column: productVariants.position,
+                            where: eq(productVariants.productId, id)
+                        }),
+                        ...values,
+                        productId: id
+                    })
                     .returning({ id: productVariants.id })
             );
             await replaceVariantFinishes({ db: tx, variantId: variant.id, finishIds });
@@ -285,184 +294,33 @@ export const removeVariant = (change: Part) =>
             assertFound(await tx.delete(productVariants).where(isVariant(change)).returning())
     });
 
-export const replaceFinishes = ({
-    input,
+const SORTABLE_TABLES = {
+    lines: productLines,
+    models: productModels,
+    variants: productVariants
+} as const;
+
+/** Saves the order of every line, model or variant of a product, from first to last. */
+export const reorderPart = ({
+    part,
+    ids,
     ...change
-}: ProductChange & { readonly input: ProductFinishesReplace }) =>
+}: ProductChange & {
+    readonly part: keyof typeof SORTABLE_TABLES;
+    readonly ids: readonly string[];
+}) =>
     changePart({
         ...change,
-        part: 'finishes',
+        part,
         run: async (tx) => {
-            const { id } = change;
-            const wanted = [...new Set(input.finishes.map((item) => item.finishId))];
-            const current = tx
-                .select({ id: productFinishes.finishId })
-                .from(productFinishes)
-                .where(eq(productFinishes.productId, id));
+            const table = SORTABLE_TABLES[part];
             const found = await tx
-                .select({ id: finishes.id })
-                .from(finishes)
-                .where(
-                    and(
-                        inArray(finishes.id, wanted),
-                        // One in the trash can stay where it was, but not be added.
-                        or(isNull(finishes.deletedAt), inArray(finishes.id, current))
-                    )
-                )
-                .for('share');
-            if (found.length !== wanted.length) {
-                throw invalidField({ path: 'finishes', message: 'Must be existing finishes' });
-            }
-            const productLineIds = input.finishes.map((item) => item.productLineId);
-            await assertLineOfProduct({ db: tx, id, productLineIds });
-            await tx.delete(productFinishes).where(eq(productFinishes.productId, id));
-            if (input.finishes.length > 0) {
-                await tx
-                    .insert(productFinishes)
-                    .values(input.finishes.map((item) => ({ ...item, productId: id })));
-            }
-        }
-    });
-
-export const replaceAttributes = ({
-    input: { values },
-    ...change
-}: ProductChange & { readonly input: ProductAttributesReplace }) =>
-    changePart({
-        ...change,
-        part: 'attributes',
-        run: async (tx) => {
-            const { id: productId } = change;
-            const definitions = await tx
-                .select({ id: attributeDefinitions.id, type: attributeDefinitions.type })
-                .from(attributeDefinitions)
-                .where(
-                    inArray(
-                        attributeDefinitions.id,
-                        values.map((value) => value.attributeId)
-                    )
-                );
-            const optionIds = values.flatMap((value) =>
-                value.type === 'option' ? value.optionIds : []
-            );
-            const options = await tx
-                .select({ id: attributeOptions.id, attributeId: attributeOptions.attributeId })
-                .from(attributeOptions)
-                .where(inArray(attributeOptions.id, optionIds));
-            const isValid = values.every(
-                (value) =>
-                    definitions.some(
-                        ({ id, type }) => id === value.attributeId && type === value.type
-                    ) &&
-                    (value.type !== 'option' ||
-                        value.optionIds.every((optionId) =>
-                            options.some(
-                                (option) =>
-                                    option.id === optionId &&
-                                    option.attributeId === value.attributeId
-                            )
-                        ))
-            );
-            if (!isValid) {
-                throw invalidField({
-                    path: 'values',
-                    message: 'Each value must match the type and options of its attribute'
-                });
-            }
-            await tx
-                .delete(productAttributeValues)
-                .where(eq(productAttributeValues.productId, productId));
-            const rows = values.flatMap((value): (typeof productAttributeValues.$inferInsert)[] => {
-                const { attributeId } = value;
-                if (value.type === 'option') {
-                    return value.optionIds.map((optionId) => ({
-                        productId,
-                        attributeId,
-                        optionId
-                    }));
-                }
-                return value.type === 'boolean'
-                    ? [{ productId, attributeId, booleanValue: value.value }]
-                    : [{ productId, attributeId, numberValue: value.value }];
-            });
-            if (rows.length > 0) await tx.insert(productAttributeValues).values(rows);
-        }
-    });
-
-const KINDS_BY_ROLE: Readonly<Record<ProductMediaRole, readonly MediaKind[]>> = {
-    gallery: ['image', 'video'],
-    render: ['image'],
-    operation_video: ['video'],
-    instructions: ['document', 'video'],
-    datasheet: ['document']
-};
-
-export const replaceMedia = ({
-    input: { media },
-    ...change
-}: ProductChange & { readonly input: ProductMediaReplace }) =>
-    changePart({
-        ...change,
-        part: 'media',
-        run: async (tx) => {
-            const { id } = change;
-            for (const [role, kinds] of Object.entries(KINDS_BY_ROLE)) {
-                const ids = media.filter((item) => item.role === role).map((item) => item.mediaId);
-                await assertUsableMedia({ db: tx, ids, kinds, path: `media.${role}` });
-            }
-            const productLineIds = media.map((item) => item.productLineId);
-            await assertLineOfProduct({ db: tx, id, productLineIds });
-            const variantIds = [
-                ...new Set(media.map((item) => item.variantId).filter((v) => typeof v === 'string'))
-            ];
-            const variants = await tx
-                .select({ id: productVariants.id })
-                .from(productVariants)
-                .where(
-                    and(eq(productVariants.productId, id), inArray(productVariants.id, variantIds))
-                );
-            if (variants.length !== variantIds.length) {
-                throw invalidField({
-                    path: 'variantId',
-                    message: 'Must be a variant of the product'
-                });
-            }
-            await tx.delete(productMedia).where(eq(productMedia.productId, id));
-            if (media.length > 0) {
-                await tx
-                    .insert(productMedia)
-                    .values(media.map((item, position) => ({ ...item, productId: id, position })));
-            }
-        }
-    });
-
-export const replaceRelations = ({
-    input: { relations },
-    ...change
-}: ProductChange & { readonly input: ProductRelationsReplace }) =>
-    changePart({
-        ...change,
-        part: 'relations',
-        run: async (tx) => {
-            const { id } = change;
-            const wanted = [...new Set(relations.map((item) => item.relatedProductId))];
-            const found = await tx
-                .select({ id: products.id })
-                .from(products)
-                .where(and(inArray(products.id, wanted), isNull(products.deletedAt)));
-            if (found.length !== wanted.length || wanted.includes(id)) {
-                throw invalidField({
-                    path: 'relations',
-                    message: 'Must be other existing products'
-                });
-            }
-            await tx.delete(productRelations).where(eq(productRelations.productId, id));
-            if (relations.length > 0) {
-                await tx
-                    .insert(productRelations)
-                    .values(
-                        relations.map((item, position) => ({ ...item, productId: id, position }))
-                    );
+                .select({ id: table.id })
+                .from(table)
+                .where(eq(table.productId, change.id));
+            assertSameIds({ found, ids });
+            for (const [position, id] of ids.entries()) {
+                await tx.update(table).set({ position }).where(eq(table.id, id));
             }
         }
     });
