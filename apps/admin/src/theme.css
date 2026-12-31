@@ -1,0 +1,78 @@
+/*
+ * Look of the panel. Every value has a role, so changing it here changes the whole panel.
+ * The scales of Tailwind are removed on purpose: only these names exist.
+ * See docs/panel/estilos.md.
+ */
+@theme {
+    /* Colors */
+    --color-*: initial;
+
+    /* Page, boxes and text */
+    --color-canvas: #f5f6f7;
+    --color-surface: #ffffff;
+    --color-hover: #eceef0;
+    --color-ink: #1b1e21;
+    --color-muted: #5a6168;
+    /* Decorative lines, and edge of the controls with 3:1 over the surface */
+    --color-line: #d9dde1;
+    --color-field: #868e96;
+    --color-overlay: rgb(0 0 0 / 0.4);
+
+    /* Main actions and selection */
+    --color-primary: #0b4a7c;
+    --color-primary-hover: #083a62;
+    --color-primary-soft: #e8f1f8;
+    --color-on-primary: #ffffff;
+
+    /* Only for actions that take something away, and for errors */
+    --color-danger: #b3261e;
+    --color-danger-hover: #8c1d18;
+    --color-danger-soft: #fdecea;
+    --color-on-danger: #ffffff;
+
+    /* States */
+    --color-success: #065f46;
+    --color-success-soft: #ecfdf5;
+    --color-warning: #78350f;
+    --color-warning-soft: #fffbeb;
+    --color-neutral: #404040;
+    --color-neutral-soft: #e5e5e5;
+
+    /* Short confirmations */
+    --color-toast: #1b1e21;
+    --color-on-toast: #ffffff;
+
+    /* Text */
+    --font-sans: ui-sans-serif, system-ui, sans-serif;
+    --text-*: initial;
+    --text-note: 0.75rem;
+    --text-label: 0.875rem;
+    --text-body: 1rem;
+    --text-section: 1.125rem;
+    --text-title: 1.5rem;
+    --font-weight-*: initial;
+    --font-weight-emphasis: 500;
+    --font-weight-strong: 600;
+
+    /* Shape */
+    --radius-*: initial;
+    --radius-control: 0.5rem;
+    --radius-card: 0.75rem;
+    --radius-window: 0.75rem;
+    --radius-pill: 999px;
+    --shadow-*: initial;
+    --shadow-floating: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-window: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+    /* Sizes. `--spacing` is the base of every gap: raising it makes the panel airier. */
+    --spacing: 0.25rem;
+    --spacing-control: 2.5rem;
+    --spacing-touch: 2.75rem;
+    --spacing-gap: 1rem;
+    --spacing-card: 1.5rem;
+    --spacing-sidebar: 16rem;
+    --container-page: 72rem;
+    --container-form: 32rem;
+    --container-window: 32rem;
+    --container-access: 28rem;
+}

@@ -2,12 +2,12 @@ import { X } from 'lucide-react';
 import { AlertDialog, Dialog } from 'radix-ui';
 import { type ReactNode, useState } from 'react';
 import type { ErrorOverrides } from '../../lib/api-error.ts';
-import { Button } from './Button.tsx';
+import { Button, IconButton } from './Button.tsx';
 import { ErrorMessage } from './messages.tsx';
 
-const OVERLAY = 'fixed inset-0 z-40 bg-black/40';
+const OVERLAY = 'fixed inset-0 z-40 bg-overlay';
 const CONTENT =
-    'fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-white p-6 shadow-xl';
+    'fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100vw-2rem)] max-w-window -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-window bg-surface p-card shadow-window';
 
 /**
  * Gives the focus back to what opened a window. Radix does it only for windows that have
@@ -53,19 +53,13 @@ export function Modal({
                     {...(description === undefined ? { 'aria-describedby': undefined } : {})}
                 >
                     <div className="mb-4 flex items-start justify-between gap-4">
-                        <Dialog.Title className="font-semibold text-lg">{title}</Dialog.Title>
+                        <Dialog.Title className="font-strong text-section">{title}</Dialog.Title>
                         <Dialog.Close asChild>
-                            <Button
-                                variant="ghost"
-                                aria-label="Cerrar"
-                                className="-mt-2 -mr-2 px-2"
-                            >
-                                <X aria-hidden size={20} />
-                            </Button>
+                            <IconButton label="Cerrar" icon={X} />
                         </Dialog.Close>
                     </div>
                     {description !== undefined && (
-                        <Dialog.Description className="mb-4 text-muted text-sm">
+                        <Dialog.Description className="mb-4 text-label text-muted">
                             {description}
                         </Dialog.Description>
                     )}
@@ -104,8 +98,10 @@ export function ConfirmDialog({
             <AlertDialog.Portal>
                 <AlertDialog.Overlay className={OVERLAY} />
                 <AlertDialog.Content className={CONTENT} onCloseAutoFocus={returnFocus}>
-                    <AlertDialog.Title className="font-semibold text-lg">{title}</AlertDialog.Title>
-                    <AlertDialog.Description className="mt-2 mb-4 text-muted text-sm">
+                    <AlertDialog.Title className="font-strong text-section">
+                        {title}
+                    </AlertDialog.Title>
+                    <AlertDialog.Description className="mt-2 mb-4 text-label text-muted">
                         {description}
                     </AlertDialog.Description>
                     <ErrorMessage error={error} overrides={errorOverrides} />

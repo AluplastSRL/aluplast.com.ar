@@ -18,7 +18,7 @@ export function Pagination({
     return (
         <nav
             aria-label="Páginas"
-            className="flex flex-wrap items-center justify-between gap-3 text-muted text-sm"
+            className="flex flex-wrap items-center justify-between gap-3 text-label text-muted"
         >
             <p>
                 {total === 1 ? '1 resultado' : `${total} resultados`}

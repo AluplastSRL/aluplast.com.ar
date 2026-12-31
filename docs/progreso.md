@@ -1,5 +1,11 @@
 # Progreso
 
+## 31/12/2026: sistema de estilos del panel
+
+- Pedido del responsable antes de seguir: que el aspecto se pueda pulir sin tocar cada pantalla.
+- Variables por función en `theme.css`, componentes compartidos y páginas sin estilos propios. Una prueba falla si se escribe un estilo suelto. Cómo cambiar cada cosa: `docs/panel/estilos.md`.
+- Sin cambios de aspecto buscados. Las seis pruebas e2e siguen aprobadas.
+
 ## 31/12/2026: acceso y usuarios del panel (P1)
 
 - Plan del panel aprobado en `docs/34-plan-panel.md`, con la exportación en PDF dentro de P2.

@@ -18,12 +18,12 @@ export function DataTable<TRow extends { readonly id: string }>({
     readonly rows: readonly TRow[];
 }) {
     return (
-        <table className="block w-full text-left text-sm md:table">
+        <table className="block w-full text-left text-label md:table">
             <caption className="sr-only">{caption}</caption>
             <thead className="sr-only md:not-sr-only md:table-header-group">
                 <tr className="border-line border-b bg-canvas text-muted">
                     {columns.map(({ header, kind }) => (
-                        <th key={header} scope="col" className="px-4 py-3 font-medium">
+                        <th key={header} scope="col" className="px-4 py-3 font-emphasis">
                             <span className={kind === 'actions' ? 'sr-only' : ''}>{header}</span>
                         </th>
                     ))}
@@ -38,7 +38,7 @@ export function DataTable<TRow extends { readonly id: string }>({
                         {columns.map(({ header, cell, kind }) => (
                             <td
                                 key={header}
-                                className={`block py-0.5 md:table-cell md:px-4 md:py-3 ${kind === 'actions' ? 'absolute top-2 right-2 md:static md:text-right' : ''} ${kind === 'title' ? 'pr-12 font-medium md:pr-4' : ''}`}
+                                className={`block py-0.5 md:table-cell md:px-4 md:py-3 ${kind === 'actions' ? 'absolute top-2 right-2 md:static md:text-right' : ''} ${kind === 'title' ? 'pr-12 font-emphasis md:pr-4' : ''}`}
                             >
                                 {kind === undefined && (
                                     <span className="text-muted md:hidden">{header}: </span>

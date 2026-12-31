@@ -1,6 +1,7 @@
 import { Toast } from 'radix-ui';
 import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
 import { describeError, type ErrorOverrides } from '../../lib/api-error.ts';
+import { Callout } from './Badge.tsx';
 import { Button } from './Button.tsx';
 
 /** Error of an action, next to what caused it. It renders nothing without an error. */
@@ -13,9 +14,9 @@ export function ErrorMessage({
 }) {
     if (error === null || error === undefined) return null;
     return (
-        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-danger text-sm">
+        <Callout tone="danger" role="alert">
             {describeError({ error, overrides })}
-        </p>
+        </Callout>
     );
 }
 
@@ -28,7 +29,7 @@ export function ErrorState({
     readonly onRetry?: () => void;
 }) {
     return (
-        <div role="alert" className="flex flex-col items-center gap-4 px-6 py-12 text-center">
+        <div role="alert" className="flex flex-col items-center gap-4 px-card py-12 text-center">
             <p>{describeError({ error })}</p>
             {onRetry !== undefined && (
                 <Button variant="secondary" onClick={onRetry}>
@@ -42,7 +43,7 @@ export function ErrorState({
 /** Text shown while something loads. */
 export function LoadingState() {
     return (
-        <p role="status" className="px-6 py-12 text-center text-muted">
+        <p role="status" className="px-card py-12 text-center text-muted">
             Cargando…
         </p>
     );
@@ -71,7 +72,7 @@ export function NotificationsProvider({ children }: { readonly children: ReactNo
                         onOpenChange={(open) => {
                             if (!open) setItems((all) => all.filter((item) => item.id !== id));
                         }}
-                        className="rounded-lg bg-ink px-4 py-3 text-sm text-white shadow-lg"
+                        className="rounded-control bg-toast px-4 py-3 text-label text-on-toast shadow-floating"
                     >
                         <Toast.Description>{text}</Toast.Description>
                     </Toast.Root>

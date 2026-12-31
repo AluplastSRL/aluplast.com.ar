@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import logoUrl from '../../assets/logo.png';
+import { Hint } from '../ui/text.tsx';
+import { Logo } from './Logo.tsx';
 
 /** Frame of the pages without a session. */
 export function AccessCard({
@@ -13,19 +14,13 @@ export function AccessCard({
 }) {
     return (
         <main className="grid min-h-dvh place-items-center p-4">
-            <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 sm:p-10">
-                <img
-                    src={logoUrl}
-                    alt="Aluplast"
-                    width={550}
-                    height={128}
-                    className="mb-8 h-auto w-48"
-                />
-                <h1 className="font-semibold text-xl">{title}</h1>
-                {description !== undefined && (
-                    <p className="mt-2 text-muted text-sm">{description}</p>
-                )}
-                <div className="mt-6">{children}</div>
+            <div className="w-full flex max-w-access flex-col gap-card rounded-card border border-line bg-surface p-card sm:p-10">
+                <Logo />
+                <header className="flex flex-col gap-2">
+                    <h1 className="font-strong text-title">{title}</h1>
+                    {description !== undefined && <Hint>{description}</Hint>}
+                </header>
+                {children}
             </div>
         </main>
     );

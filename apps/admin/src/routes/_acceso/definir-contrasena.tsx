@@ -1,11 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, Link, useLocation } from '@tanstack/react-router';
+import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { AccessCard } from '../../components/layout/AccessCard.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { TextField } from '../../components/ui/fields.tsx';
+import { Stack } from '../../components/ui/layout.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
+import { TextLink } from '../../components/ui/text.tsx';
 import { newPasswordFormSchema, PASSWORD_HINT } from '../../features/session/password-form.ts';
 import { resetPassword } from '../../features/session/session.ts';
 import { pageTitle } from '../../lib/page-title.ts';
@@ -57,38 +59,35 @@ function SetPasswordForm({ token }: { readonly token: string }) {
     }
     return (
         <AccessCard title="Elegir una contraseña" description={PASSWORD_HINT}>
-            <form
-                noValidate
-                onSubmit={handleSubmit((values) => save.mutate(values))}
-                className="flex flex-col gap-4"
-            >
-                <TextField
-                    label="Contraseña nueva"
-                    type="password"
-                    autoComplete="new-password"
-                    error={formState.errors.newPassword?.message}
-                    {...register('newPassword')}
-                />
-                <TextField
-                    label="Repetir la contraseña"
-                    type="password"
-                    autoComplete="new-password"
-                    error={formState.errors.confirmation?.message}
-                    {...register('confirmation')}
-                />
-                <ErrorMessage error={save.error} overrides={{ validation_failed: INVALID_LINK }} />
-                <Button type="submit" isBusy={save.isPending}>
-                    Guardar la contraseña
-                </Button>
+            <form noValidate onSubmit={handleSubmit((values) => save.mutate(values))}>
+                <Stack>
+                    <TextField
+                        label="Contraseña nueva"
+                        type="password"
+                        autoComplete="new-password"
+                        error={formState.errors.newPassword?.message}
+                        {...register('newPassword')}
+                    />
+                    <TextField
+                        label="Repetir la contraseña"
+                        type="password"
+                        autoComplete="new-password"
+                        error={formState.errors.confirmation?.message}
+                        {...register('confirmation')}
+                    />
+                    <ErrorMessage
+                        error={save.error}
+                        overrides={{ validation_failed: INVALID_LINK }}
+                    />
+                    <Button type="submit" isBusy={save.isPending}>
+                        Guardar la contraseña
+                    </Button>
+                </Stack>
             </form>
         </AccessCard>
     );
 }
 
 function SignInLink() {
-    return (
-        <Link to="/ingresar/" className="text-brand underline">
-            Ir al ingreso
-        </Link>
-    );
+    return <TextLink to="/ingresar/">Ir al ingreso</TextLink>;
 }

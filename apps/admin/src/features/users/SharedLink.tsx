@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import { TextField } from '../../components/ui/fields.tsx';
+import { Actions, Stack } from '../../components/ui/layout.tsx';
 import { formatDateTime } from '../../lib/dates.ts';
 import type { AccessLink } from './users.api.ts';
 
@@ -22,8 +23,8 @@ export function SharedLink({
         }
     };
     return (
-        <div className="flex flex-col gap-4">
-            <p className="text-sm">
+        <Stack>
+            <p>
                 Envíe este enlace solo a <strong>{link.name}</strong>. Quien lo tenga puede elegir
                 la contraseña de la cuenta.
             </p>
@@ -34,16 +35,16 @@ export function SharedLink({
                 onFocus={(event) => event.target.select()}
                 hint={`Vence el ${formatDateTime({ value: link.expiresAt })}, sirve una sola vez y no se vuelve a mostrar.`}
             />
-            <p role="status" className="text-sm">
+            <p role="status">
                 {result === 'copied' && 'Enlace copiado.'}
                 {result === 'failed' && 'No se pudo copiar. Selecciónelo y cópielo a mano.'}
             </p>
-            <div className="flex flex-wrap justify-end gap-3">
+            <Actions>
                 <Button variant="secondary" onClick={onClose}>
                     Listo
                 </Button>
                 <Button onClick={() => void copy()}>Copiar el enlace</Button>
-            </div>
-        </div>
+            </Actions>
+        </Stack>
     );
 }

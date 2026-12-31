@@ -32,6 +32,7 @@ Código en `apps/admin`: TanStack Start, React, Tailwind y Radix. Plan y etapas 
 ## Criterios de interfaz
 - Textos en español neutro, con trato de usted.
 - El rojo es solo para acciones peligrosas. El azul marca lo principal y lo seleccionado.
+- Los colores, tamaños y componentes se explican en `docs/panel/estilos.md`. Las páginas no llevan estilos propios.
 - Toda acción difícil de deshacer se confirma y explica su consecuencia.
 - Las tablas pasan a tarjetas en el celular.
 
