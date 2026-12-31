@@ -76,6 +76,8 @@ test('a project with its gallery changes its address and leaves a redirect', asy
     expect(project.media.map(({ kind }: { kind: string }) => kind)).toEqual(['video', 'image']);
 
     // Saving the data keeps the gallery. The old address redirects.
+    // The notice of the first save has to go away: it says the same as the next one.
+    await expect(page.getByText(/Se guardó la obra/)).toHaveCount(0, { timeout: 10_000 });
     await field(page, 'Dirección').fill('edificio-nuevo');
     await button(page, 'Guardar y publicar cambios').first().click();
     await expect(page.getByText(/Se guardó la obra/).first()).toBeVisible();
