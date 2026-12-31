@@ -59,6 +59,17 @@ describe('content requests', () => {
         const initial = { name: 'Uno', details: ['a'], tier: null };
 
         expect(changedValues({ initial, values: { ...initial, details: ['a'] } })).toEqual({});
+        // The database gives back the keys of an object in its own order.
+        expect(
+            changedValues({
+                initial: {
+                    title: 'a',
+                    link: { href: '/a/', label: 'A' },
+                    figures: [{ b: 1, a: 2 }]
+                },
+                values: { title: 'b', link: { label: 'A', href: '/a/' }, figures: [{ a: 2, b: 1 }] }
+            })
+        ).toEqual({ title: 'b' });
         expect(changedValues({ initial, values: { ...initial, details: ['b'] } })).toEqual({
             details: ['b']
         });
