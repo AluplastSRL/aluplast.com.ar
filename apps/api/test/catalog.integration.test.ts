@@ -162,6 +162,29 @@ describe('categories', () => {
         await panel('POST', '/categories/reorder', { ids: [unknown] }, 409);
     });
 
+    it('are listed in the panel with their children behind, and the new ones at the end', async () => {
+        const [first, second] = [await addCategory(), await addCategory()];
+        const [one, two] = [
+            await addCategory({ parentId: first.id }),
+            await addCategory({ parentId: first.id })
+        ];
+        const listed = async () => {
+            const { items } = await panel<{ items: { id: string }[] }>(
+                'GET',
+                '/categories?site=institutional&pageSize=100'
+            );
+            const own = [first, second, one, two].map(({ id }) => id);
+            return items.map(({ id }) => id).filter((id) => own.includes(id));
+        };
+
+        const before = await listed();
+        await panel('POST', '/categories/reorder', { ids: [second.id, first.id] });
+        await panel('POST', '/categories/reorder', { ids: [two.id, one.id] });
+
+        expect(before).toEqual([first.id, one.id, two.id, second.id]);
+        expect(await listed()).toEqual([second.id, first.id, two.id, one.id]);
+    });
+
     it('answer 409 when the address is taken, without details of the database', async () => {
         const { slug } = await addCategory();
         const body = { site: 'institutional', name: 'X', slug };
@@ -230,6 +253,66 @@ describe('page addresses', () => {
 
         expect(before.has(`/productos/${slug}/`)).toBe(true);
         expect((await saved()).has(`/productos/${slug}/`)).toBe(false);
+    });
+});
+
+describe('attributes', () => {
+    it('and their options keep the order chosen in the panel', async () => {
+        const add = (name: string) =>
+            panel<AttributeAdminResponse>('POST', '/attributes', {
+                key: unique('atributo'),
+                name,
+                type: 'option'
+            });
+        const [first, second] = [await add('Uno'), await add('Dos')];
+        const options = `/attributes/${first.id}/options`;
+        await panel('POST', options, { name: 'Zeta', slug: 'zeta' });
+        const added = await panel<AttributeAdminResponse>('POST', options, {
+            name: 'Alfa',
+            slug: 'alfa'
+        });
+        const listed = async () => {
+            const { items } = await panel<{ items: AttributeAdminResponse[] }>(
+                'GET',
+                '/attributes'
+            );
+            return items.map(({ id }) => id);
+        };
+        const before = await listed();
+
+        const ids = added.options.map(({ id }) => id);
+        const sorted = await panel<AttributeAdminResponse>('POST', `${options}/reorder`, {
+            ids: ids.toReversed()
+        });
+        await editor('POST', '/attributes/reorder', { ids: before.toReversed() });
+
+        expect(before.indexOf(first.id)).toBeLessThan(before.indexOf(second.id));
+        expect(added.options.map(({ name }) => name)).toEqual(['Zeta', 'Alfa']);
+        expect(sorted.options.map(({ name }) => name)).toEqual(['Alfa', 'Zeta']);
+        expect(await listed()).toEqual(before.toReversed());
+        await panel('POST', '/attributes/reorder', { ids: [first.id] }, 409);
+        await panel('POST', `${options}/reorder`, { ids: ids.slice(1) }, 409);
+        const seller = createPanel({ api, cookie: (await api.createUser('comercial')).cookie });
+        await seller('POST', '/attributes/reorder', { ids: before }, 403);
+        await seller('POST', `${options}/reorder`, { ids }, 403);
+    });
+
+    it('have a unit only when they are numbers', async () => {
+        const body = { key: unique('medida'), name: 'Medida', unit: 'cm' };
+
+        await panel('POST', '/attributes', { ...body, type: 'boolean' }, 400);
+        const number = await panel<AttributeAdminResponse>('POST', '/attributes', {
+            ...body,
+            type: 'number'
+        });
+        const other = await panel<AttributeAdminResponse>('POST', '/attributes', {
+            key: unique('atributo'),
+            name: 'Otro',
+            type: 'boolean'
+        });
+        await panel('PATCH', `/attributes/${other.id}`, { unit: 'cm' }, 400);
+
+        expect(number.unit).toBe('cm');
     });
 });
 

@@ -7,7 +7,8 @@ import type {
     Line,
     LineListQuery
 } from '@repo/schemas';
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { createContentService } from '../../core/content-service.ts';
 import { invalidField } from '../../core/errors.ts';
 import { assertUsableMedia } from '../media/media.service.ts';
@@ -67,12 +68,27 @@ async function assertCategoryParent({
     }
 }
 
+const first = alias(categories, 'first');
+
+/** Value of the first level category to which a row belongs, which can be itself. */
+const ofFirstLevel = (column: 'position' | 'name' | 'id') =>
+    sql`(select ${first[column]} from ${categories} as "first" where ${first.id} = coalesce(${categories.parentId}, ${categories.id}))`;
+
 export const categoryService = createContentService<Category, CategoryListQuery>({
     table: categories,
     entity: 'category',
     pageKind: 'category',
     searchColumns: [categories.name, categories.slug],
-    orderBy: [asc(categories.position), asc(categories.name)],
+    // Each first level category is followed by its children.
+    orderBy: [
+        asc(categories.site),
+        ofFirstLevel('position'),
+        ofFirstLevel('name'),
+        ofFirstLevel('id'),
+        sql`${categories.parentId} is not null`,
+        asc(categories.position),
+        asc(categories.name)
+    ],
     filters: ({ site, parentId, status }) => [
         site && eq(categories.site, site),
         parentId ? eq(categories.parentId, parentId) : undefined,

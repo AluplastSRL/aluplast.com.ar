@@ -26,9 +26,11 @@ Código en `apps/api/src`. Prefijo `/api/v1`. Fuera de producción, el listado c
 | Eliminar | `DELETE /admin/x/{id}` | Va a la papelera |
 | Restaurar | `POST /admin/x/{id}/restore` | Vuelve oculto: como borrador si nunca se publicó, como archivado si fue público. Solo `admin` |
 | Borrar | `POST /admin/x/{id}/purge` | Definitivo, desde la papelera. Solo `admin`. 409 si está en uso |
-| Ordenar | `POST /admin/x/reorder` | Guarda el orden de los `ids` enviados |
+| Ordenar | `POST /admin/x/reorder` | Guarda el orden de los `ids` enviados. Lo nuevo queda al final |
 
 La papelera se lista con `?deleted=true`. Lo que está en ella no se puede editar: responde 404. Donde ya estaba usado puede quedar, pero no se puede agregar.
+
+El listado de categorías trae cada una de primer nivel seguida de las que contiene. Los atributos y sus opciones no tienen papelera ni estados: se ordenan con `/admin/attributes/reorder` y `/admin/attributes/{id}/options/reorder`, que piden la lista completa y responden 409 si cambió.
 
 ## Productos
 - `POST /admin/products` crea el producto. Se agrega a cada sitio con `/publications` y se publica por separado.

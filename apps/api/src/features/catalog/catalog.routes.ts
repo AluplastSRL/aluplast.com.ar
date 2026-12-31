@@ -23,9 +23,14 @@ import {
     lineInsertSchema,
     lineListQuerySchema,
     lineListResponseSchema,
-    lineUpdateSchema
+    lineUpdateSchema,
+    reorderSchema
 } from '@repo/schemas';
-import { CATALOG_PERMISSIONS, registerContentRoutes } from '../../core/content-routes.ts';
+import {
+    CATALOG_PERMISSIONS,
+    doneSchema,
+    registerContentRoutes
+} from '../../core/content-routes.ts';
 import type { AppServices } from '../../core/context.ts';
 import { registerEdit } from '../../core/edit-routes.ts';
 import { adminRoute, createRouter, jsonBody } from '../../core/router.ts';
@@ -37,6 +42,8 @@ import {
     getAttribute,
     getCategoryAttributes,
     listAttributes,
+    reorderAttributes,
+    reorderOptions,
     replaceCategoryAttributes,
     updateAttribute,
     updateOption
@@ -145,6 +152,22 @@ export function createCatalogRoutes({ services }: { readonly services: AppServic
     );
     router.openapi(
         adminRoute({
+            method: 'post',
+            path: '/admin/attributes/reorder',
+            tag,
+            permission: 'catalog:write',
+            summary: 'Guardar el orden. Lleva todos los atributos',
+            request: { body: jsonBody({ schema: reorderSchema }) },
+            response: doneSchema
+        }),
+        async (c) => {
+            const { ids } = c.req.valid('json');
+            await reorderAttributes({ db, actorId: c.get('actor').id, ids });
+            return c.json({ done: true as const }, 200);
+        }
+    );
+    router.openapi(
+        adminRoute({
             method: 'get',
             path: '/admin/attributes/{id}',
             tag,
@@ -183,6 +206,16 @@ export function createCatalogRoutes({ services }: { readonly services: AppServic
         params: attributeIdParamsSchema,
         body: attributeOptionInsertSchema,
         run: ({ actorId, params, body }) => addOption({ db, actorId, ...params, input: body })
+    });
+    registerEdit({
+        ...write,
+        method: 'post',
+        path: '/admin/attributes/{id}/options/reorder',
+        permission: 'catalog:write',
+        summary: 'Guardar el orden de las opciones. Lleva todas',
+        params: attributeIdParamsSchema,
+        body: reorderSchema,
+        run: ({ actorId, params, body }) => reorderOptions({ db, actorId, ...params, ...body })
     });
     registerEdit({
         ...write,

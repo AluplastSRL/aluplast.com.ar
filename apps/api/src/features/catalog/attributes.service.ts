@@ -15,7 +15,7 @@ import type {
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { diffRows, recordAudit } from '../../core/audit.ts';
 import { ApiError, invalidField, notFound } from '../../core/errors.ts';
-import { firstOr404 } from '../../core/query.ts';
+import { firstOr404, lastPosition } from '../../core/query.ts';
 import { categoryService } from './catalog-content.ts';
 
 interface Change {
@@ -89,14 +89,35 @@ async function changeAttribute({
     });
 }
 
+/** A unit only makes sense next to a number. */
+function assertUnit({
+    type,
+    unit
+}: {
+    readonly type: AttributeInsert['type'];
+    readonly unit: string | null | undefined;
+}): void {
+    if (typeof unit !== 'string' || type === 'number') return;
+    throw invalidField({ path: 'unit', message: 'Only a number has a unit' });
+}
+
 /** Only an attribute of type `option` has options. */
 export async function createAttribute({
     db,
     actorId,
     input
 }: Omit<Change, 'id'> & { readonly input: AttributeInsert }) {
+    assertUnit({ type: input.type, unit: input.unit });
     return db.transaction(async (tx) => {
-        const row = firstOr404(await tx.insert(attributeDefinitions).values(input).returning());
+        const row = firstOr404(
+            await tx
+                .insert(attributeDefinitions)
+                .values({
+                    position: lastPosition({ column: attributeDefinitions.position }),
+                    ...input
+                })
+                .returning()
+        );
         await recordAudit({
             db: tx,
             actorId,
@@ -114,8 +135,14 @@ export const updateAttribute = ({
 }: Change & { readonly input: AttributeUpdate }) =>
     changeAttribute({
         ...change,
-        run: (tx) =>
-            tx.update(attributeDefinitions).set(input).where(eq(attributeDefinitions.id, change.id))
+        run: async (tx) => {
+            const { type } = await getAttribute({ db: tx, id: change.id });
+            assertUnit({ type, unit: input.unit });
+            await tx
+                .update(attributeDefinitions)
+                .set(input)
+                .where(eq(attributeDefinitions.id, change.id));
+        }
     });
 
 /** Deletes an attribute for good. The database rejects it while a product uses it. */
@@ -137,7 +164,14 @@ export const addOption = ({
             if (type !== 'option') {
                 throw new ApiError({ code: 'conflict', message: 'The attribute has no options' });
             }
-            await tx.insert(attributeOptions).values({ ...input, attributeId: change.id });
+            await tx.insert(attributeOptions).values({
+                position: lastPosition({
+                    column: attributeOptions.position,
+                    where: eq(attributeOptions.attributeId, change.id)
+                }),
+                ...input,
+                attributeId: change.id
+            });
         }
     });
 
@@ -167,6 +201,64 @@ export const deleteOption = ({ optionId, ...change }: Change & { readonly option
             if (rows.length === 0) throw notFound();
         }
     });
+
+/** Saves the order of every attribute, from first to last. */
+export async function reorderAttributes({
+    db,
+    actorId,
+    ids
+}: Omit<Change, 'id'> & { readonly ids: readonly string[] }): Promise<void> {
+    await db.transaction(async (tx) => {
+        const found = await tx
+            .select({ id: attributeDefinitions.id })
+            .from(attributeDefinitions)
+            .orderBy(asc(attributeDefinitions.id))
+            .for('update');
+        assertSameIds({ found, ids });
+        for (const [position, id] of ids.entries()) {
+            await tx
+                .update(attributeDefinitions)
+                .set({ position })
+                .where(eq(attributeDefinitions.id, id));
+        }
+        await recordAudit({
+            db: tx,
+            actorId,
+            action: 'reorder',
+            entity: 'attribute',
+            entityId: null,
+            changes: { ids: { from: null, to: ids } }
+        });
+    });
+}
+
+/** Saves the order of every option of an attribute. */
+export const reorderOptions = ({ ids, ...change }: Change & { readonly ids: readonly string[] }) =>
+    changeAttribute({
+        ...change,
+        run: async (tx) => {
+            const { options } = await getAttribute({ db: tx, id: change.id });
+            assertSameIds({ found: options, ids });
+            for (const [position, id] of ids.entries()) {
+                await tx
+                    .update(attributeOptions)
+                    .set({ position })
+                    .where(eq(attributeOptions.id, id));
+            }
+        }
+    });
+
+/** Somebody can add or delete one while another person sorts the list. */
+function assertSameIds({
+    found,
+    ids
+}: {
+    readonly found: readonly { readonly id: string }[];
+    readonly ids: readonly string[];
+}): void {
+    if (found.length === ids.length && found.every(({ id }) => ids.includes(id))) return;
+    throw new ApiError({ code: 'conflict', message: 'The list is out of date' });
+}
 
 /** Filters that a category offers, in order. */
 export async function getCategoryAttributes({ db, id }: Omit<Change, 'actorId'>) {
