@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test';
 const SITES = [
     { name: 'web', port: 4321, heading: 'Aluplast (sitio institucional)' },
     { name: 'design', port: 4322, heading: 'Aluplast Design' },
-    { name: 'admin', port: 4323, heading: 'Administración Aluplast' }
+    { name: 'admin', port: 4323, heading: 'Ingresar a la administración' }
 ] as const;
 
 for (const { name, port, heading } of SITES) {
-    test(`${name} renders its placeholder without external requests`, async ({ page }) => {
+    test(`${name} renders its first page without external requests`, async ({ page }) => {
         const external: string[] = [];
         await page.route('**/*', async (route) => {
             const url = new URL(route.request().url());

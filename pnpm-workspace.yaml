@@ -9,6 +9,8 @@ minimumReleaseAgeExclude:
   - '@astrojs/runtime@0.1.7'
   - astro@7.5.5
   - hono@5.0.7
+  - '@hookform/resolvers@7.1.2'
+  - lucide-react@1.97.0
 # Lifecycle scripts approved explicitly. esbuild verifies its platform binary on install.
 allowBuilds:
   esbuild: true

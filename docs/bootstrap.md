@@ -37,7 +37,7 @@ pnpm dev
 | `pnpm typecheck` | TypeScript estricto y `astro check` |
 | `pnpm test` | Pruebas unitarias con red externa bloqueada |
 | `pnpm test:integration` | Pruebas contra PostgreSQL (requiere `pnpm db:start`) |
-| `pnpm test:e2e` | Compila y comprueba el arranque de las cuatro apps (requiere la base) |
+| `pnpm test:e2e` | Compila y prueba en el navegador el arranque de las cuatro apps y los recorridos del panel, con una base temporal |
 | `pnpm db:start` / `pnpm db:stop` | PostgreSQL local |
 | `pnpm db:migrate` / `pnpm db:seed` | Migraciones pendientes / datos ficticios locales |
 | `pnpm db:generate --name <cambio>` | Crea una migración |
@@ -70,7 +70,7 @@ graph TD
     guards[scripts/guards] -.-> testing
 ```
 
-Las líneas punteadas son dependencias solo de pruebas. `admin` usa `packages/config` solo en desarrollo. `scripts/legacy-catalog` solo usa `packages/testing` en sus pruebas.
+Las líneas punteadas son dependencias solo de pruebas. `admin` incluye `packages/config` y `packages/schemas` en su compilación. `e2e` usa `packages/db` y el código de acceso de `apps/api` para preparar su base. `scripts/legacy-catalog` solo usa `packages/testing` en sus pruebas.
 
 ## Variables de entorno por app
 
@@ -88,6 +88,7 @@ Cada app tiene un `.env.example` sin secretos. Para cambiar un valor local, copi
 | design | `HOST` / `PORT` | `127.0.0.1` / `4322` | No |
 | design | `MEDIA_MODE`, `CLOUDINARY_CLOUD_NAME` | igual que web | igual que web |
 | admin | `HOST` / `PORT` | `127.0.0.1` / `4323` | No |
+| admin | `API_URL` | `http://localhost:4324` | Sí. En desarrollo se completa si falta |
 | api | `HOST` / `PORT` | `127.0.0.1` / `4324` | No |
 | api | `DATABASE_URL` | `postgres://aluplast:aluplast@127.0.0.1:5440/aluplast` | Sí (`pnpm dev` usa este valor si falta) |
 | api | `LOG_LEVEL` | `info` | No |
@@ -157,7 +158,7 @@ No se adopta el objetivo de 90 % de cobertura.
 | Límite de pagos detrás de un adaptador (Hospeda) | Se incorpora con los pagos (F10) |
 | Lighthouse y accesibilidad en CI (Hospeda) | Necesitan páginas reales (F07 y F12) |
 | CodeQL y actualización automática de dependencias | Evaluar cuando el CI funcione; CodeQL puede tener costo en un repositorio privado |
-| e2e en CI | Requiere descargar el navegador en cada ejecución; decidir antes de staging |
+| e2e en CI | Incorporado con el panel. Descarga el navegador en cada ejecución |
 
 ## Propuesta de Coolify (NO aplicada)
 
@@ -169,7 +170,7 @@ No se creó ni modificó nada en ningún servidor. Requiere autorización y reso
 | api | Build por Dockerfile `apps/api/Dockerfile`, contexto raíz, puerto 4324, healthcheck `/health` |
 | web | `apps/web/Dockerfile`, puerto 4321, healthcheck `/` |
 | design | `apps/design/Dockerfile`, puerto 4322, healthcheck `/` |
-| admin | `apps/admin/Dockerfile`, puerto 4323, healthcheck `/`, acceso restringido mientras no haya autenticación |
+| admin | `apps/admin/Dockerfile`, puerto 4323, healthcheck `/`, necesita `API_URL` |
 | Entorno | Staging aislado; variables cargadas en Coolify como secretos de ejecución |
 | Despliegue | Staging automático desde Git; producción solo con aprobación explícita |
 

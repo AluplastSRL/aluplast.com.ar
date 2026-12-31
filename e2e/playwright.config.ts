@@ -4,8 +4,11 @@ import { defineConfig } from '@playwright/test';
 
 // Servers inherit the same network block as the tests: only local hosts are reachable.
 const register = fileURLToPath(import.meta.resolve('@repo/testing/register'));
-const DATABASE_URL =
-    process.env.DATABASE_URL ?? 'postgres://aluplast:aluplast@127.0.0.1:5440/aluplast';
+const { DATABASE_URL, E2E_ADMIN_EMAIL } = process.env;
+if (DATABASE_URL === undefined || E2E_ADMIN_EMAIL === undefined) {
+    throw new Error('Run the tests with `pnpm test:e2e`: it prepares a temporary database');
+}
+const databaseUrl: string = DATABASE_URL;
 
 /** Describes one application server started from its production build. */
 function server({
@@ -28,7 +31,7 @@ function server({
             HOST: '127.0.0.1',
             PORT: String(port),
             MEDIA_MODE: 'local',
-            DATABASE_URL,
+            DATABASE_URL: databaseUrl,
             AUTH_SECRET: `${randomUUID()}${randomUUID()}`,
             API_URL: 'http://127.0.0.1:4324',
             ADMIN_URL: 'http://127.0.0.1:4323',

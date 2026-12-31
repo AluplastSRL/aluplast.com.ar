@@ -2,6 +2,9 @@ import { z } from 'zod';
 
 const webOrigin = z.url({ protocol: /^https?$/ });
 
+/** Environment of the panel server. The browser receives this address. */
+export const adminEnvSchema = z.object({ API_URL: webOrigin });
+
 /** Environment of the HTTP API. */
 export const apiEnvSchema = z.object({
     HOST: z.string().min(1).default('127.0.0.1'),

@@ -44,3 +44,7 @@ jobs:
           DATABASE_URL: postgres://aluplast:aluplast@127.0.0.1:5440/aluplast
       - run: pnpm build --concurrency=2
       - run: pnpm guard:build
+      - run: pnpm --filter @repo/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @repo/e2e test:e2e
+        env:
+          DATABASE_URL: postgres://aluplast:aluplast@127.0.0.1:5440/aluplast

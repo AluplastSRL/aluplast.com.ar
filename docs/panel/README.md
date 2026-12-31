@@ -1,0 +1,45 @@
+# Panel de administración
+
+Código en `apps/admin`: TanStack Start, React, Tailwind y Radix. Plan y etapas en `docs/34-plan-panel.md`.
+
+## Cómo está organizado
+| Carpeta | Qué contiene |
+|---|---|
+| `src/routes` | Una ruta por página. `_acceso` agrupa las que no piden sesión y `_panel` las privadas |
+| `src/features` | Pantallas y pedidos a la API de cada sección |
+| `src/components/ui` | Botón, campos, tabla, ventanas, menú, avisos y paginación |
+| `src/components/layout` | Marco del panel y menú |
+| `src/lib` | Cliente de la API, errores, textos y fechas |
+| `src/start.ts` | Cabeceras de seguridad de cada página |
+
+## Cómo funciona
+- **Sesión:** el navegador llama a la API con la cookie. El servidor del panel solo entrega la página y no conoce al usuario, por eso las rutas usan `ssr: false`.
+- **Dirección de la API:** el servidor lee `API_URL` al recibir cada visita y la escribe en la página. La misma imagen sirve para staging y producción. Sin esa variable, en producción la página responde con error.
+- **Páginas privadas:** `routes/_panel.tsx` consulta al usuario actual y, sin sesión, manda a `/ingresar/`. Después vuelve a la página pedida, solo si es del propio panel.
+- **Fin de la sesión:** cualquier respuesta 401 vuelve al ingreso. Un pedido donde el 401 significa otra cosa se marca con `meta: { isPublic: true }`.
+- **Permisos:** `assertPermission` corta la página y `navigation.ts` arma el menú. Es comodidad: la API comprueba siempre.
+- **Validación:** los formularios usan los schemas de `@repo/schemas`. `form-messages.ts` traduce sus errores. Los mensajes de la API son para desarrollo y no se muestran: `describeError` da el texto según el código.
+- **Filtros:** viven en la dirección, así se comparten y funciona el botón de volver.
+
+## Agregar una sección
+1. Crear `features/<sección>/<sección>.api.ts` con sus pedidos, usando `apiRequest` y los schemas compartidos.
+2. Crear la página en `features` y su ruta en `routes/_panel`, con `assertPermission` en `beforeLoad`.
+3. Sumarla a `components/layout/navigation.ts`.
+4. Probar la lógica en `apps/admin/test` y el recorrido en `e2e/tests`.
+
+`routeTree.gen.ts` se genera al compilar o con `pnpm dev`. No editarlo.
+
+## Criterios de interfaz
+- Textos en español neutro, con trato de usted.
+- El rojo es solo para acciones peligrosas. El azul marca lo principal y lo seleccionado.
+- Toda acción difícil de deshacer se confirma y explica su consecuencia.
+- Las tablas pasan a tarjetas en el celular.
+
+## Pruebas
+`pnpm test:e2e` crea una base temporal con un administrador, prueba con las compilaciones de producción y la borra al terminar. No toca la base de desarrollo. Para una sola prueba, con todo compilado: `pnpm --filter @repo/e2e test:e2e panel-access`.
+
+La API permite cinco ingresos por minuto y por dirección. Las pruebas que ingresan muchas veces tienen que reutilizar la sesión.
+
+## Pendiente
+- El logo es el provisorio, reconstruido del sitio anterior.
+- El correo de recuperación no llega hasta conectar Brevo. Mientras tanto, un administrador genera el enlace desde Usuarios.
