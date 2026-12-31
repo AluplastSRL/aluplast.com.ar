@@ -10,14 +10,16 @@ const failing = async () => Promise.reject(new Error('password=hunter2'));
 /** API whose database is never reached: nothing listens on that port. */
 function buildApp({
     checkDatabase = async () => undefined,
-    isProduction = false
+    isProduction = false,
+    clientIpHeader = testConfig.clientIpHeader
 }: {
     readonly checkDatabase?: () => Promise<void>;
     readonly isProduction?: boolean;
+    readonly clientIpHeader?: string | null;
 } = {}) {
     const logger = createLogger({ level: 'error', write: () => undefined });
     const { db } = createDbClient({ connectionString: 'postgres://127.0.0.1:1/none' });
-    const config = { ...testConfig, isProduction };
+    const config = { ...testConfig, isProduction, clientIpHeader };
     const auth = createAuth({ db, config, logger });
     return createApp({ checkDatabase, services: { db, auth, config, logger } });
 }
@@ -105,5 +107,56 @@ describe('API errors', () => {
 
         expect(site.headers.get('access-control-allow-origin')).toBe(origin);
         expect(panel.headers.get('access-control-allow-origin')).not.toBe(origin);
+    });
+});
+
+describe('API protections', () => {
+    it('stops a flood with an answer that the panel can read', async () => {
+        const app = buildApp();
+        const headers = { origin: testConfig.adminUrl };
+        for (let sent = 0; sent < 1200; sent += 1) await app.request('/api/v1/admin/none');
+
+        const rejected = await app.request('/api/v1/admin/none', { headers });
+        const probe = await app.request('/health');
+
+        expect(rejected.status).toBe(429);
+        expect(rejected.headers.get('retry-after')).not.toBeNull();
+        expect(rejected.headers.get('access-control-allow-origin')).toBe(testConfig.adminUrl);
+        expect(probe.status).toBe(200);
+    });
+
+    it('does not make every visitor share one limit when it cannot tell them apart', async () => {
+        const app = buildApp({ isProduction: true, clientIpHeader: null });
+        for (let sent = 0; sent < 1200; sent += 1) await app.request('/api/v1/admin/none');
+
+        expect((await app.request('/api/v1/admin/none')).status).not.toBe(429);
+    });
+
+    it('rejects a body of more than one megabyte', async () => {
+        const response = await buildApp().request('/api/v1/orders', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ message: 'a'.repeat(1024 * 1024) })
+        });
+
+        expect(response.status).toBe(413);
+        expect(await response.json()).toMatchObject({ error: { code: 'payload_too_large' } });
+    });
+
+    it('compresses its answers only for whoever accepts it', async () => {
+        const app = buildApp();
+        const path = '/api/v1/openapi.json';
+        const plain = await app.request(path);
+        const compressed = await app.request(path, { headers: { 'accept-encoding': 'gzip' } });
+        const size = (await compressed.clone().arrayBuffer()).byteLength;
+        const text = await new Response(
+            compressed.body?.pipeThrough(new DecompressionStream('gzip'))
+        ).text();
+
+        expect(plain.headers.get('content-encoding')).toBeNull();
+        expect(compressed.headers.get('content-encoding')).toBe('gzip');
+        expect(compressed.headers.get('vary')?.toLowerCase()).toContain('accept-encoding');
+        expect(text).toBe(await plain.text());
+        expect(size).toBeLessThan(text.length / 5);
     });
 });

@@ -83,6 +83,25 @@ Un archivo en uso no se puede eliminar. Una tabla nueva que use archivos se agre
 ## Vista previa
 `POST /admin/previews` devuelve un enlace firmado que vence a los 30 minutos y muestra un solo borrador en `GET /previews/{entity}/{token}`, con la forma de su página pública. Sirve para `product`, `project`, `news`, `service` y `branch`.
 
+## Límites y compresión
+Al superar un límite, la API responde 429 con `Retry-After`.
+
+| Qué | Límite | Por |
+|---|---|---|
+| Todo lo que está bajo `/api` | 1200 pedidos por minuto | Dirección |
+| Exportar pedidos, CSV y PDF juntos | 10 por minuto | Usuario |
+| Enviar un pedido desde el sitio | 10 cada 10 minutos | Dirección |
+| Ingreso y cambio de contraseña | 5 por minuto cada uno | Dirección |
+| Pedir la recuperación | 5 cada 15 minutos | Dirección |
+| Elegir una contraseña con un enlace | 10 por minuto | Dirección |
+
+- Se agregan con `rateLimit`, de `core/rate-limit.ts`. Los contadores viven en memoria: suponen un solo proceso y se reinician con él.
+- La dirección del visitante depende de `CLIENT_IP_HEADER`. **Definirla al desplegar:** en producción, sin ella, el límite general no se aplica, porque todas las visitas compartirían uno solo. Ver [acceso-y-permisos.md](acceso-y-permisos.md).
+- **Al hacer las pantallas públicas:** si el servidor del sitio llama a la API, todas las visitas llegan desde una sola dirección y comparten el límite. Hay que resolverlo antes de publicar, por ejemplo guardando las respuestas en el servidor del sitio.
+- Es una defensa contra abusos, no contra un ataque distribuido: eso se frena antes, en el proxy o la red.
+- Un cuerpo JSON admite hasta 1 MB. Los archivos tienen su propio tope.
+- El JSON y el CSV de `/api/v1` viajan comprimidos con gzip. El PDF, las imágenes y las respuestas de acceso, no.
+
 ## Errores
 `{ "error": { "code", "message", "fields" } }`. Códigos en `ERROR_CODES` de `packages/schemas`. Un error inesperado responde `internal` y registra tipo, código de PostgreSQL y ubicación, nunca su mensaje. `X-Request-Id` permite encontrarlo en los registros.
 

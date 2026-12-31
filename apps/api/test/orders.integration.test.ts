@@ -606,3 +606,22 @@ describe('pending emails', () => {
         await seller('GET', '/audit-events', undefined, 403);
     });
 });
+
+describe('export limit', () => {
+    it('counts both formats together and each user apart', async () => {
+        const { cookie } = await api.createUser('comercial');
+        const other = await api.createUser('comercial');
+        const send = (format: string, session: string) =>
+            api.request(`/api/v1/admin/orders/${format}`, { cookie: session });
+        for (let sent = 0; sent < 10; sent += 1) {
+            const { status } = await send(sent % 2 === 0 ? 'export' : 'export-pdf', cookie);
+            expect(status).toBe(200);
+        }
+
+        const rejected = await send('export', cookie);
+
+        expect(rejected.status).toBe(429);
+        expect(rejected.headers.get('retry-after')).not.toBeNull();
+        expect((await send('export', other.cookie)).status).toBe(200);
+    });
+});

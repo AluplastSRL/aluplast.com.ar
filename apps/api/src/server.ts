@@ -23,7 +23,9 @@ const server = serve({ fetch: app.fetch, hostname: env.HOST, port: env.PORT }, (
 });
 
 if (config.isProduction && config.clientIpHeader === null) {
-    logger.warn({ message: 'CLIENT_IP_HEADER is not set: visitors behind a proxy share limits' });
+    logger.warn({
+        message: 'CLIENT_IP_HEADER is not set: no general limit, and visitors share the other ones'
+    });
 }
 
 // In production the emails stay pending until the provider is connected: none is lost.

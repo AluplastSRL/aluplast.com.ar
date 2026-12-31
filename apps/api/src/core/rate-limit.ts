@@ -5,16 +5,20 @@ import { ApiError } from './errors.ts';
 const MAX_TRACKED = 10_000;
 
 /**
- * Limits the requests of each address in a fixed window. The counters live in memory:
+ * Limits the requests of each visitor in a fixed window: by address, or by signed-in user
+ * when several share one, as in an office. The counters live in memory:
  * they assume a single API process and restart with it.
  */
 export function rateLimit({
     limit,
     windowMs,
+    by = 'address',
     now = Date.now
 }: {
     readonly limit: number;
     readonly windowMs: number;
+    /** `user` only works under `/admin`. */
+    readonly by?: 'address' | 'user';
     readonly now?: () => number;
 }): MiddlewareHandler<AppEnv> {
     const windows = new Map<string, { count: number; resetsAt: number }>();
@@ -27,7 +31,7 @@ export function rateLimit({
             const oldest = windows.keys().next();
             if (windows.size >= MAX_TRACKED && !oldest.done) windows.delete(oldest.value);
         }
-        const key = c.get('clientIp');
+        const key = by === 'user' ? c.get('actor').id : c.get('clientIp');
         const current = windows.get(key);
         const entry =
             current === undefined || current.resetsAt <= time

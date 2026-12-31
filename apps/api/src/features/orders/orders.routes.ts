@@ -58,6 +58,11 @@ export function createOrderRoutes({ services }: { readonly services: AppServices
         async (c) => c.json(await receiveOrder({ services, input: c.req.valid('json') }), 200)
     );
 
+    // An export reads thousands of rows and draws a document.
+    const exportLimit = rateLimit({ limit: 10, windowMs: 60_000, by: 'user' });
+    router.use('/admin/orders/export', exportLimit);
+    router.use('/admin/orders/export-pdf', exportLimit);
+
     router.openapi(
         adminRoute({
             method: 'get',
