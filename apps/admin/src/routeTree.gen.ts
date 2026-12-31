@@ -15,6 +15,8 @@ import { Route as AccesoDefinirContrasenaRouteImport } from './routes/_acceso/de
 import { Route as AccesoIngresarRouteImport } from './routes/_acceso/ingresar'
 import { Route as AccesoRecuperarRouteImport } from './routes/_acceso/recuperar'
 import { Route as PanelIndexRouteImport } from './routes/_panel/index'
+import { Route as PanelAuditoriaRouteImport } from './routes/_panel/auditoria'
+import { Route as PanelCorreosRouteImport } from './routes/_panel/correos'
 import { Route as PanelMiCuentaRouteImport } from './routes/_panel/mi-cuenta'
 import { Route as PanelRedireccionesRouteImport } from './routes/_panel/redirecciones'
 import { Route as PanelUsuariosRouteImport } from './routes/_panel/usuarios'
@@ -85,6 +87,16 @@ const AccesoRecuperarRoute = AccesoRecuperarRouteImport.update({
 const PanelIndexRoute = PanelIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelAuditoriaRoute = PanelAuditoriaRouteImport.update({
+  id: '/auditoria',
+  path: '/auditoria',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelCorreosRoute = PanelCorreosRouteImport.update({
+  id: '/correos',
+  path: '/correos',
   getParentRoute: () => PanelRoute,
 } as any)
 const PanelMiCuentaRoute = PanelMiCuentaRouteImport.update({
@@ -340,6 +352,8 @@ export interface FileRoutesByFullPath {
   '/definir-contrasena': typeof AccesoDefinirContrasenaRoute
   '/ingresar': typeof AccesoIngresarRoute
   '/recuperar': typeof AccesoRecuperarRoute
+  '/auditoria': typeof PanelAuditoriaRoute
+  '/correos': typeof PanelCorreosRoute
   '/mi-cuenta': typeof PanelMiCuentaRoute
   '/redirecciones': typeof PanelRedireccionesRoute
   '/usuarios': typeof PanelUsuariosRoute
@@ -389,6 +403,8 @@ export interface FileRoutesByTo {
   '/definir-contrasena': typeof AccesoDefinirContrasenaRoute
   '/ingresar': typeof AccesoIngresarRoute
   '/recuperar': typeof AccesoRecuperarRoute
+  '/auditoria': typeof PanelAuditoriaRoute
+  '/correos': typeof PanelCorreosRoute
   '/mi-cuenta': typeof PanelMiCuentaRoute
   '/redirecciones': typeof PanelRedireccionesRoute
   '/usuarios': typeof PanelUsuariosRoute
@@ -440,6 +456,8 @@ export interface FileRoutesById {
   '/_acceso/definir-contrasena': typeof AccesoDefinirContrasenaRoute
   '/_acceso/ingresar': typeof AccesoIngresarRoute
   '/_acceso/recuperar': typeof AccesoRecuperarRoute
+  '/_panel/auditoria': typeof PanelAuditoriaRoute
+  '/_panel/correos': typeof PanelCorreosRoute
   '/_panel/mi-cuenta': typeof PanelMiCuentaRoute
   '/_panel/redirecciones': typeof PanelRedireccionesRoute
   '/_panel/usuarios': typeof PanelUsuariosRoute
@@ -492,6 +510,8 @@ export interface FileRouteTypes {
     | '/definir-contrasena'
     | '/ingresar'
     | '/recuperar'
+    | '/auditoria'
+    | '/correos'
     | '/mi-cuenta'
     | '/redirecciones'
     | '/usuarios'
@@ -541,6 +561,8 @@ export interface FileRouteTypes {
     | '/definir-contrasena'
     | '/ingresar'
     | '/recuperar'
+    | '/auditoria'
+    | '/correos'
     | '/mi-cuenta'
     | '/redirecciones'
     | '/usuarios'
@@ -591,6 +613,8 @@ export interface FileRouteTypes {
     | '/_acceso/definir-contrasena'
     | '/_acceso/ingresar'
     | '/_acceso/recuperar'
+    | '/_panel/auditoria'
+    | '/_panel/correos'
     | '/_panel/mi-cuenta'
     | '/_panel/redirecciones'
     | '/_panel/usuarios'
@@ -684,6 +708,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof PanelIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/auditoria': {
+      id: '/_panel/auditoria'
+      path: '/auditoria'
+      fullPath: '/auditoria'
+      preLoaderRoute: typeof PanelAuditoriaRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/correos': {
+      id: '/_panel/correos'
+      path: '/correos'
+      fullPath: '/correos'
+      preLoaderRoute: typeof PanelCorreosRouteImport
       parentRoute: typeof PanelRoute
     }
     '/_panel/mi-cuenta': {
@@ -1006,6 +1044,8 @@ const AccesoRouteWithChildren =
   AccesoRoute._addFileChildren(AccesoRouteChildren)
 
 interface PanelRouteChildren {
+  PanelAuditoriaRoute: typeof PanelAuditoriaRoute
+  PanelCorreosRoute: typeof PanelCorreosRoute
   PanelMiCuentaRoute: typeof PanelMiCuentaRoute
   PanelRedireccionesRoute: typeof PanelRedireccionesRoute
   PanelUsuariosRoute: typeof PanelUsuariosRoute
@@ -1053,6 +1093,8 @@ interface PanelRouteChildren {
 }
 
 const PanelRouteChildren: PanelRouteChildren = {
+  PanelAuditoriaRoute: PanelAuditoriaRoute,
+  PanelCorreosRoute: PanelCorreosRoute,
   PanelMiCuentaRoute: PanelMiCuentaRoute,
   PanelRedireccionesRoute: PanelRedireccionesRoute,
   PanelUsuariosRoute: PanelUsuariosRoute,

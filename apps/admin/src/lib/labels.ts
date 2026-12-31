@@ -1,6 +1,8 @@
 import type {
     AttributeType,
     BranchKind,
+    EmailKind,
+    EmailStatus,
     LineTier,
     MeasureUnit,
     NewsKind,
@@ -104,4 +106,17 @@ export const REVIEW_SOURCE_LABELS: Readonly<Record<ReviewSource, string>> = {
 export const REDIRECT_ORIGIN_LABELS: Readonly<Record<RedirectOrigin, string>> = {
     automatic: 'Automática',
     manual: 'Manual'
+};
+
+export const EMAIL_KIND_LABELS: Readonly<Record<EmailKind, string>> = {
+    order_notification: 'Aviso de pedido',
+    order_copy: 'Copia al cliente',
+    user_invitation: 'Invitación',
+    password_reset: 'Recuperación de contraseña'
+};
+
+export const EMAIL_STATUS_LABELS: Readonly<Record<EmailStatus, string>> = {
+    pending: 'Pendiente',
+    sent: 'Enviado',
+    failed: 'Fallido'
 };

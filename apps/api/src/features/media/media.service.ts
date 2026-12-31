@@ -23,7 +23,7 @@ import {
 } from '@repo/schemas';
 import { and, count, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
-import { diffRows, recordAudit } from '../../core/audit.ts';
+import { diffRows, lastName, recordAudit } from '../../core/audit.ts';
 import type { AppServices } from '../../core/context.ts';
 import { ApiError, invalidField } from '../../core/errors.ts';
 import { containsText, firstOr404, pageWindow } from '../../core/query.ts';
@@ -437,7 +437,14 @@ export async function changeMediaTrash({
             const deletedAt = action === 'delete' ? new Date().toISOString() : null;
             await tx.update(mediaAssets).set({ deletedAt }).where(eq(mediaAssets.id, id));
         }
-        await recordAudit({ db: tx, actorId, action, entity: 'media', entityId: id });
+        await recordAudit({
+            db: tx,
+            actorId,
+            action,
+            entity: 'media',
+            entityId: id,
+            changes: action === 'purge' ? lastName(row.originalName) : null
+        });
         return row;
     });
     // After the transaction: a failure here leaves an unused file, never a broken page.

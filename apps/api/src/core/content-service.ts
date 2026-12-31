@@ -4,7 +4,7 @@ import { buildPagePath } from '@repo/schemas';
 import { and, asc, count, eq, inArray, isNotNull, isNull, type SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { claimAddress, moveAddress, sitesOf } from '../features/redirects/page-address.ts';
-import { diffRows, recordAudit } from './audit.ts';
+import { diffRows, lastName, recordAudit } from './audit.ts';
 import { ApiError } from './errors.ts';
 import { containsText, firstOr404, lastPosition, pageWindow } from './query.ts';
 
@@ -34,6 +34,9 @@ export interface ContentQuery {
 }
 
 type Values = Readonly<Record<string, unknown>>;
+
+/** Fields that name a row, according to its kind. */
+const NAME_FIELDS = ['name', 'title', 'question'] as const;
 
 /** What changes between one kind of content and another. */
 export interface ContentDefinition<TRow extends ContentRow, TQuery extends ContentQuery> {
@@ -280,7 +283,18 @@ export function createContentService<TRow extends ContentRow, TQuery extends Con
         db.transaction(async (tx) => {
             const row = await lock({ db: tx, id, isDeleted: true });
             await tx.delete(table).where(eq(table.id, id));
-            await recordAudit({ db: tx, actorId, action: 'purge', entity, entityId: id });
+            const field = NAME_FIELDS.find(
+                (name) => name in row && !definition.privateFields?.includes(name)
+            );
+            const name = field === undefined ? null : (row as ContentRow & Values)[field];
+            await recordAudit({
+                db: tx,
+                actorId,
+                action: 'purge',
+                entity,
+                entityId: id,
+                changes: lastName(typeof name === 'string' ? name : null)
+            });
             return row;
         });
 

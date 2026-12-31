@@ -37,9 +37,12 @@ Código en `apps/admin`: TanStack Start, React, Tailwind y Radix. Plan y etapas 
 - Las tablas pasan a tarjetas en el celular.
 
 ## Pruebas
-`pnpm test:e2e` crea una base temporal con un administrador, prueba con las compilaciones de producción y la borra al terminar. No toca la base de desarrollo. Para una sola prueba, con todo compilado: `pnpm --filter @repo/e2e test:e2e panel-access`.
+`pnpm test:e2e` crea una base temporal con un usuario de cada rol, prueba con las compilaciones de producción y la borra al terminar. No toca la base de desarrollo. Para una sola prueba, con todo compilado: `pnpm --filter @repo/e2e test:e2e panel-access`.
 
-La API permite cinco ingresos por minuto y por dirección. Las pruebas del administrador reutilizan la sesión que guarda `session.setup.ts`, con `test.use({ storageState: ADMIN_SESSION })`.
+La API permite cinco ingresos por minuto y por dirección. Las pruebas del administrador reutilizan la sesión que guarda `session.setup.ts`, con `test.use({ storageState: ADMIN_SESSION })`. Las de los otros roles, `EDITOR_SESSION` y `SELLER_SESSION`, las crea `e2e/run.ts`.
+
+- `roles.test.ts`: menú, páginas permitidas y páginas cerradas de cada rol.
+- `quality.test.ts`: abre los listados y altas a 320 px y controla nombres de los controles, títulos, contraste, tamaño y desborde. **Una página nueva se agrega a su lista.** No reemplaza una prueba con un lector de pantalla real.
 
 ## Contenido, textos fijos y redirecciones
 Código en `features/sections`, `features/sites` y `features/redirects`.
@@ -92,3 +95,11 @@ Código en `features/orders` y `features/home`.
 - **Sin guardar:** `UnsavedChanges` pregunta antes de salir de una página con algo escrito. Va dentro del formulario. No pregunta con el botón «Salir» ni cuando la sesión termina sola.
 - **Registros del servidor:** la búsqueda queda en la dirección y puede ser un nombre o un correo. Al desplegar, el proxy del panel no tiene que guardar la parte de la dirección que sigue a `?`.
 - **Inicio:** pedidos nuevos, propios en seguimiento y correos fallidos, según los permisos. También el contenido sin publicar de cada sección, con enlace a su listado.
+
+## Auditoría y correos
+Código en `features/audit` y `features/emails`. Las dos secciones son solo del administrador.
+- **Auditoría:** quién cambió qué y cuándo, con filtros y el valor anterior y nuevo de cada campo. «Ver todo su historial» muestra lo que pasó con un solo elemento.
+- **Textos:** `audit-texts.ts` traduce elementos, acciones, campos y valores. Un campo sin traducir se ve con su nombre técnico: al agregar un campo a la API, sumarlo a `FIELD_LABELS`.
+- **Lo que no se ve:** los datos personales de una reseña figuran como cambiados, sin su contenido. Las listas de variantes o archivos indican la cantidad, no cada diferencia.
+- **Correos:** estado de cada envío. Después de seis intentos queda fallido y se reintenta a mano. Inicio avisa cuando hay alguno.
+- **En producción**, los correos quedan pendientes hasta conectar Brevo.

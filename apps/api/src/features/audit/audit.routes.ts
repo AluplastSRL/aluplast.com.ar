@@ -4,6 +4,7 @@ import { and, count, desc, eq } from 'drizzle-orm';
 import type { AppServices } from '../../core/context.ts';
 import { pageWindow } from '../../core/query.ts';
 import { adminRoute, createRouter } from '../../core/router.ts';
+import { findSubjects } from './audit-subjects.ts';
 
 /** Who did what in the panel. Read only: events are never edited. */
 export function createAuditRoutes({ services: { db } }: { readonly services: AppServices }) {
@@ -39,7 +40,12 @@ export function createAuditRoutes({ services: { db } }: { readonly services: App
                     .offset(offset),
                 db.select({ value: count() }).from(auditEvents).where(where)
             ]);
-            const items = rows.map(({ event, actor }) => ({ ...event, actor }));
+            const subjectOf = await findSubjects({ db, events: rows.map(({ event }) => event) });
+            const items = rows.map(({ event, actor }) => ({
+                ...event,
+                actor,
+                subject: subjectOf(event)
+            }));
             return c.json({ items, total: total?.value ?? 0, page, pageSize }, 200);
         }
     );
