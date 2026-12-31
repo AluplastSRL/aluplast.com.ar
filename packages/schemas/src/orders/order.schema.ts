@@ -11,7 +11,13 @@ import {
     timestampFields,
     timestampSchema
 } from '../common/fields.ts';
-import { idParamsSchema, pageOf, paginationFields, searchQuerySchema } from '../common/http.ts';
+import {
+    idParamsSchema,
+    listOf,
+    pageOf,
+    paginationFields,
+    searchQuerySchema
+} from '../common/http.ts';
 import { minorAmountSchema, moneySchema } from '../common/money.ts';
 import {
     currencySchema,
@@ -200,6 +206,12 @@ export type OrderExportQuery = z.infer<typeof orderExportQuerySchema>;
 
 const personSchema = z.object({ id: idSchema, name: z.string() });
 
+/** People who can receive an order: active users with permission to follow it. */
+export const orderAssigneeListResponseSchema = listOf({ item: personSchema }).meta({
+    id: 'OrderAssigneeList'
+});
+export type OrderAssigneeListResponse = z.infer<typeof orderAssigneeListResponseSchema>;
+
 /** Panel order. The idempotency data stays inside the server. */
 export const orderAdminResponseSchema = orderSchema
     .omit({ idempotencyKey: true, payloadHash: true })
@@ -217,7 +229,7 @@ export const orderAdminDetailSchema = orderAdminResponseSchema
         items: z.array(orderItemSchema),
         events: z.array(orderEventSchema.extend({ actor: personSchema.nullable() })),
         /** One total per currency, only with the items that have a price. */
-        referenceTotals: z.array(moneySchema),
+        referenceTotals: z.array(moneySchema.extend({ amount: z.int().min(0) })),
         /** Whether some item has no price, so the totals are partial. */
         hasUnpricedItems: z.boolean()
     })

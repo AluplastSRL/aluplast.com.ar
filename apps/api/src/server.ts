@@ -5,6 +5,7 @@ import { createLogger } from '@repo/logger';
 import { createApp } from './app.ts';
 import { createAuth } from './auth/auth.ts';
 import { createApiConfig } from './core/config.ts';
+import { createSilentSender, startEmailWorker } from './features/emails/email-worker.ts';
 
 const env = parseEnv({ schema: apiEnvSchema, source: process.env });
 const config = createApiConfig({ env });
@@ -21,9 +22,19 @@ const server = serve({ fetch: app.fetch, hostname: env.HOST, port: env.PORT }, (
     logger.info({ message: 'API listening', context: { port } });
 });
 
+if (config.isProduction && config.clientIpHeader === null) {
+    logger.warn({ message: 'CLIENT_IP_HEADER is not set: visitors behind a proxy share limits' });
+}
+
+// In production the emails stay pending until the provider is connected: none is lost.
+const worker = config.isProduction
+    ? null
+    : startEmailWorker({ db, logger, sender: createSilentSender({ logger }) });
+
 /** Closes the HTTP server and the database pool before exiting. */
 async function shutdown(): Promise<void> {
     server.close();
+    await worker?.stop();
     await database.close();
     process.exit(0);
 }

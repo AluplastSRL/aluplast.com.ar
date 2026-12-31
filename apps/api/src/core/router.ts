@@ -1,4 +1,4 @@
-import { createRoute, OpenAPIHono, type RouteConfig, type z } from '@hono/zod-openapi';
+import { createRoute, OpenAPIHono, type RouteConfig, z } from '@hono/zod-openapi';
 import { errorResponseSchema, type Permission } from '@repo/schemas';
 import type { MiddlewareHandler } from 'hono';
 import { requirePermission } from '../auth/middleware.ts';
@@ -33,6 +33,7 @@ export function jsonBody<TSchema extends z.ZodType>({ schema }: { readonly schem
     return { required: true, content: { 'application/json': { schema } } } as const;
 }
 
+const csvSchema = z.string();
 const errorContent = { 'application/json': { schema: errorResponseSchema } };
 const invalid = { 400: { description: 'Invalid request', content: errorContent } } as const;
 const missing = { 404: { description: 'Not found', content: errorContent } } as const;
@@ -94,5 +95,35 @@ export function adminRoute<
         middleware: [requirePermission({ permission }), ...bodyChecks(route.request)],
         'x-permission': permission ?? 'signed-in',
         responses: { ...okResponse(response), ...adminErrors }
+    });
+}
+
+/** Defines a panel route that downloads a CSV file. */
+export function adminCsvRoute<TPath extends string, TQuery extends z.ZodObject>({
+    path,
+    tag,
+    summary,
+    permission,
+    query
+}: {
+    readonly path: TPath;
+    readonly tag: string;
+    readonly summary: string;
+    readonly permission: Permission;
+    readonly query: TQuery;
+}) {
+    return createRoute({
+        method: 'get',
+        path,
+        summary,
+        request: { query },
+        tags: [tag],
+        security: [{ session: [] }],
+        middleware: [requirePermission({ permission })],
+        'x-permission': permission,
+        responses: {
+            200: { description: 'Successful', content: { 'text/csv': { schema: csvSchema } } },
+            ...adminErrors
+        }
     });
 }
