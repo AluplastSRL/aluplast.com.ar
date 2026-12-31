@@ -2,7 +2,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Card, Row, Stack } from '../../components/ui/layout.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { Hint } from '../../components/ui/text.tsx';
-import type { PartDraft } from './use-part-draft.ts';
+import type { ListDraft } from './use-list-draft.ts';
 
 /** Text of the button that saves: what is published changes at once. */
 export const saveLabel = ({ isPublic }: { readonly isPublic: boolean }): string =>
@@ -14,7 +14,7 @@ export function DraftActions<TItem>({
     isPublic,
     isBlocked = false
 }: {
-    readonly draft: PartDraft<TItem>;
+    readonly draft: ListDraft<TItem>;
     readonly isPublic: boolean;
     /** Something in the list is wrong and says why. */
     readonly isBlocked?: boolean;

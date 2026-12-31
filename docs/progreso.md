@@ -1,5 +1,16 @@
 # Progreso
 
+## 31/12/2026: panel P5, contenido, textos fijos y redirecciones
+
+- Obras, novedades, servicios, sucursales, empresas, preguntas y reseñas, con galería en las dos primeras. Textos fijos de cada sitio, redirecciones y contenido sin publicar en Inicio. El menú se agrupa por tema. Funcionamiento en `docs/panel/README.md`.
+- Sin cambios en la API ni dependencias nuevas.
+- **Revisión independiente:** un hallazgo alto y ocho menores, todos corregidos menos uno en parte. El alto: PostgreSQL devuelve las claves de un objeto en otro orden y el panel las tomaba por cambios, así que guardar un título podía pisar un botón que otra persona acababa de cambiar. También afectaba los beneficios y las medidas de un producto. Corregido con prueba de regresión.
+- **Los menores:** fecha a medio escribir guardada como vacía, barra final que faltaba al guardar con Enter, empresas sin nombre imposibles de distinguir al ordenar, sucursal dada por eliminada mientras cargaba, dominio ajeno recortado en una redirección y avisos que faltaban. El origen de una reseña ahora se elige siempre; el tipo de sucursal y la red social conservan un valor inicial a la vista.
+- **Queda como está:** dos personas que guarden el mismo texto fijo en el mismo instante pueden pisarse.
+- La vista previa espera las pantallas públicas.
+- Evidencia: lint, controles, tipos, unitarias, build, integración con PostgreSQL y catorce pruebas de navegador aprobadas. Capturas revisadas en escritorio y celular, antes de las correcciones de la revisión.
+- Sin verificar: lector de pantalla real y teléfono real.
+
 ## 31/12/2026: panel P4, editor de productos
 
 - Listado con filtros y papelera, y editor por pestañas: general, sitios, líneas y colores, modelos, variantes y precios, archivos, filtros y relacionados. Funcionamiento en `docs/panel/README.md`.

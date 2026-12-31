@@ -1,15 +1,21 @@
+import type { MediaKind } from '@repo/schemas';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import { FieldGroup } from '../../components/ui/fields.tsx';
 import { Row } from '../../components/ui/layout.tsx';
-import { Picture, Thumbnail } from '../../components/ui/media.tsx';
+import { FilePicture, Picture, Thumbnail } from '../../components/ui/media.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
-import { Hint } from '../../components/ui/text.tsx';
+import { ExternalLink, Hint } from '../../components/ui/text.tsx';
 import { mediaQuery } from './media.api.ts';
-import { DescriptionDialog, UploadDialog } from './media-dialogs.tsx';
+import { DescriptionDialog, UploadDialog, YoutubeDialog } from './media-dialogs.tsx';
 
-const IMAGE = ['image'] as const;
+type FieldKind = Exclude<MediaKind, 'document'>;
+
+const TEXTS: Readonly<Record<FieldKind, { readonly empty: string; readonly upload: string }>> = {
+    image: { empty: 'Sin imagen.', upload: 'Subir una imagen' },
+    video: { empty: 'Sin video.', upload: 'Subir un video' }
+};
 
 /** Small picture of a row, by its id. */
 export function MediaThumbnail({ id }: { readonly id: string }) {
@@ -17,41 +23,59 @@ export function MediaThumbnail({ id }: { readonly id: string }) {
     return data === undefined ? null : <Thumbnail url={data.url} />;
 }
 
-/** Picture of a form. It is uploaded here and its id is the value of the field. */
-export function ImageField({
-    label,
-    hint,
-    error,
-    value,
-    isDisabled,
-    onChange
-}: {
+interface FileFieldProps {
     readonly label: string;
     readonly hint?: string;
     readonly error?: string;
     readonly value: string | null;
     readonly isDisabled: boolean;
     readonly onChange: (id: string | null) => void;
-}) {
-    const [open, setOpen] = useState<'upload' | 'description' | null>(null);
+}
+
+/** File of a form. It is uploaded here and its id is the value of the field. */
+function FileField({
+    kind,
+    hasYoutube = false,
+    label,
+    hint,
+    error,
+    value,
+    isDisabled,
+    onChange
+}: FileFieldProps & { readonly kind: FieldKind; readonly hasYoutube?: boolean }) {
+    const [open, setOpen] = useState<'upload' | 'youtube' | 'description' | null>(null);
     const current = useQuery({ ...mediaQuery({ id: value ?? '' }), enabled: value !== null });
     const media = value === null ? undefined : current.data;
+    const texts = TEXTS[kind];
     const close = () => setOpen(null);
     return (
         <FieldGroup label={label} hint={hint} error={error}>
-            {value === null && isDisabled && <Hint>Sin imagen.</Hint>}
+            {value === null && isDisabled && <Hint>{texts.empty}</Hint>}
             {value !== null && <ErrorMessage error={current.error} />}
-            {media !== undefined && (
+            {media?.kind === 'image' && (
                 <>
                     <Picture url={media.url} alt={media.altText ?? media.originalName} />
                     <Hint>{media.altText ?? 'Sin descripción.'}</Hint>
                 </>
             )}
+            {media?.kind === 'video' && (
+                <Row>
+                    <FilePicture kind={media.kind} url={media.url} />
+                    <ExternalLink href={media.url} isNewTab>
+                        {media.altText ?? media.originalName}
+                    </ExternalLink>
+                </Row>
+            )}
             {!isDisabled && (
                 <Row>
                     <Button variant="secondary" onClick={() => setOpen('upload')}>
-                        {value === null ? 'Subir una imagen' : 'Cambiar'}
+                        {value === null ? texts.upload : 'Cambiar'}
                     </Button>
+                    {hasYoutube && (
+                        <Button variant="secondary" onClick={() => setOpen('youtube')}>
+                            Usar uno de YouTube
+                        </Button>
+                    )}
                     {media !== undefined && (
                         <Button variant="secondary" onClick={() => setOpen('description')}>
                             Describir
@@ -66,8 +90,8 @@ export function ImageField({
             )}
             {open === 'upload' && (
                 <UploadDialog
-                    kinds={IMAGE}
-                    title="Subir una imagen"
+                    kinds={[kind]}
+                    title={texts.upload}
                     onClose={close}
                     onUploaded={({ id }) => {
                         onChange(id);
@@ -75,9 +99,22 @@ export function ImageField({
                     }}
                 />
             )}
+            {open === 'youtube' && (
+                <YoutubeDialog onClose={close} onAdded={({ id }) => onChange(id)} />
+            )}
             {open === 'description' && media !== undefined && (
                 <DescriptionDialog media={media} onClose={close} />
             )}
         </FieldGroup>
     );
+}
+
+/** Picture of a form. */
+export function ImageField(props: FileFieldProps) {
+    return <FileField {...props} kind="image" />;
+}
+
+/** Video of a form. `hasYoutube` also accepts one that is published there. */
+export function VideoField(props: FileFieldProps & { readonly hasYoutube?: boolean }) {
+    return <FileField {...props} kind="video" />;
 }

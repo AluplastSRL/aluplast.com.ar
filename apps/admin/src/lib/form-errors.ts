@@ -1,5 +1,6 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { ApiRequestError } from './api-error.ts';
+import { translateMessage } from './form-messages.ts';
 
 /**
  * Puts the errors of the API next to their fields. Answers whether all of them belong to
@@ -15,8 +16,11 @@ export function applyFieldErrors<TValues extends FieldValues>({
     readonly setError: UseFormSetError<TValues>;
 }): boolean {
     if (!(error instanceof ApiRequestError) || error.fields.length === 0) return false;
-    const known = error.fields.flatMap(({ path }) => fields.find((name) => name === path) ?? []);
-    for (const name of known) setError(name, { message: 'Revise este dato.' });
+    const known = error.fields.flatMap(({ path, message }) => {
+        const name = fields.find((field) => field === path);
+        return name === undefined ? [] : [{ name, message: translateMessage(message) }];
+    });
+    for (const { name, message } of known) setError(name, { message });
     return known.length === error.fields.length;
 }
 

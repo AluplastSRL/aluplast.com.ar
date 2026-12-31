@@ -8,19 +8,13 @@ import {
 } from '@repo/schemas';
 import { useQuery } from '@tanstack/react-query';
 import { Controller, useWatch } from 'react-hook-form';
-import {
-    CheckboxField,
-    SelectField,
-    TextAreaField,
-    TextField
-} from '../../components/ui/fields.tsx';
+import { CheckboxField, SelectField } from '../../components/ui/fields.tsx';
 import { Card, Stack } from '../../components/ui/layout.tsx';
-import { MarkdownField } from '../../components/ui/MarkdownField.tsx';
 import { ContentEditor, type ContentFields } from '../content/ContentEditor.tsx';
-import { ImageField } from '../media/ImageField.tsx';
+import { NameFields } from '../content/form-controls.tsx';
+import { ImageControl, MarkdownControl, SeoCard } from '../content/section-fields.tsx';
 import { CategoryFiltersCard } from './CategoryFiltersCard.tsx';
 import { possibleParents } from './category-groups.ts';
-import { NameFields, OPTIONAL_TEXT } from './form-controls.tsx';
 import { categorySection } from './sections.ts';
 
 type Fields = ContentFields<CategoryAdminResponse, CategoryInsert>;
@@ -47,18 +41,11 @@ export function CategoryPage({
             }}
             side={({ form, isDisabled }) => (
                 <Card title="Foto">
-                    <Controller
+                    <ImageControl
                         control={form.control}
                         name="coverMediaId"
-                        render={({ field, fieldState }) => (
-                            <ImageField
-                                label="Portada"
-                                value={field.value ?? null}
-                                error={fieldState.error?.message}
-                                isDisabled={isDisabled}
-                                onChange={field.onChange}
-                            />
-                        )}
+                        label="Portada"
+                        isDisabled={isDisabled}
                     />
                 </Card>
             )}
@@ -152,38 +139,15 @@ function CategoryFields({ form, row, isDisabled }: Fields) {
                         label="Destacar en la portada del sitio"
                         {...register('isFeatured')}
                     />
-                    <Controller
+                    <MarkdownControl
                         control={control}
                         name="description"
-                        render={({ field, fieldState }) => (
-                            <MarkdownField
-                                label="Descripción"
-                                value={field.value ?? null}
-                                error={fieldState.error?.message}
-                                isDisabled={isDisabled}
-                                onChange={field.onChange}
-                            />
-                        )}
+                        label="Descripción"
+                        isDisabled={isDisabled}
                     />
                 </Stack>
             </Card>
-            <Card title="Buscadores">
-                <Stack>
-                    <TextField
-                        label="Título"
-                        hint="Opcional. Si queda vacío, se usa el nombre."
-                        error={errors.seoTitle?.message}
-                        {...register('seoTitle', OPTIONAL_TEXT)}
-                    />
-                    <TextAreaField
-                        label="Resumen"
-                        hint="Opcional. Si queda vacío, el sitio lo arma con la descripción."
-                        rows={3}
-                        error={errors.seoDescription?.message}
-                        {...register('seoDescription', OPTIONAL_TEXT)}
-                    />
-                </Stack>
-            </Card>
+            <SeoCard form={form} />
         </>
     );
 }

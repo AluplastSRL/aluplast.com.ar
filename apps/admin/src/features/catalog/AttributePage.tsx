@@ -24,6 +24,7 @@ import { TextLink } from '../../components/ui/text.tsx';
 import { UnsavedChanges } from '../../components/ui/UnsavedChanges.tsx';
 import { formResolver } from '../../lib/form-messages.ts';
 import { ATTRIBUTE_TYPE_LABELS } from '../../lib/labels.ts';
+import { NameFields, OPTIONAL_TEXT } from '../content/form-controls.tsx';
 import { useSaveForm } from '../content/use-save-form.ts';
 import { AttributeOptions } from './AttributeOptions.tsx';
 import {
@@ -33,7 +34,6 @@ import {
     deleteAttribute,
     updateAttribute
 } from './attributes.api.ts';
-import { NameFields, OPTIONAL_TEXT } from './form-controls.tsx';
 
 const resolver = formResolver({ schema: attributeInsertSchema });
 const back = <TextLink to="/catalogo/atributos/">Volver a atributos</TextLink>;

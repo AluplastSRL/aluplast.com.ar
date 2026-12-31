@@ -14,6 +14,7 @@ import { CardLink, Hint, TextLink } from '../../components/ui/text.tsx';
 import { apiRequest } from '../../lib/api-client.ts';
 import { formatDateTime } from '../../lib/dates.ts';
 import { type OrderFilters, ordersQuery } from '../orders/orders.api.ts';
+import { ContentDrafts } from './ContentDrafts.tsx';
 
 /** Number of emails that used all their attempts. */
 const failedEmailsQuery = queryOptions({
@@ -51,6 +52,7 @@ export function HomePage({ user }: { readonly user: CurrentUserResponse }) {
                         />
                     </>
                 )}
+                {user.permissions.includes('content:write') && <ContentDrafts />}
                 {sections.length === 0 && (
                     <Hint>Todavía no hay secciones disponibles para su rol.</Hint>
                 )}

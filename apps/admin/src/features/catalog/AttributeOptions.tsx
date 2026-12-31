@@ -14,6 +14,7 @@ import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { SortableList } from '../../components/ui/SortableList.tsx';
 import { Hint } from '../../components/ui/text.tsx';
 import { formResolver } from '../../lib/form-messages.ts';
+import { NameFields } from '../content/form-controls.tsx';
 import { useQuickOrder } from '../content/use-quick-order.ts';
 import { useSaveForm } from '../content/use-save-form.ts';
 import {
@@ -24,7 +25,6 @@ import {
     reorderOptions,
     updateOption
 } from './attributes.api.ts';
-import { NameFields } from './form-controls.tsx';
 
 const resolver = formResolver({ schema: attributeOptionInsertSchema });
 

@@ -4,8 +4,8 @@ import { ColorField, SelectField, TextField } from '../../components/ui/fields.t
 import { Card, Stack } from '../../components/ui/layout.tsx';
 import { TextListField } from '../../components/ui/TextListField.tsx';
 import { ContentEditor } from '../content/ContentEditor.tsx';
+import { NameFields, OPTIONAL_TEXT } from '../content/form-controls.tsx';
 import { ImageField } from '../media/ImageField.tsx';
-import { NameFields, OPTIONAL_TEXT } from './form-controls.tsx';
 import { finishSection } from './sections.ts';
 
 const MAX_DETAILS = 20;

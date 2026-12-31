@@ -20,8 +20,8 @@ import { Hint } from '../../components/ui/text.tsx';
 import { formResolver } from '../../lib/form-messages.ts';
 import { PUBLICATION_STATUS_LABELS } from '../../lib/labels.ts';
 import { finishSection, lineSection } from '../catalog/sections.ts';
+import { DraftActions } from '../content/DraftActions.tsx';
 import { useSaveForm } from '../content/use-save-form.ts';
-import { DraftActions } from './DraftActions.tsx';
 import { PartsCard } from './PartsCard.tsx';
 import {
     type FinishChoice,

@@ -11,7 +11,7 @@ import { Actions, Form, Stack } from '../../components/ui/layout.tsx';
 import { Modal } from '../../components/ui/Modal.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { formResolver } from '../../lib/form-messages.ts';
-import { OPTIONAL_TEXT } from '../catalog/form-controls.tsx';
+import { OPTIONAL_TEXT } from '../content/form-controls.tsx';
 import { useSaveForm } from '../content/use-save-form.ts';
 import { MeasuresField } from './MeasuresField.tsx';
 import { PartsCard } from './PartsCard.tsx';

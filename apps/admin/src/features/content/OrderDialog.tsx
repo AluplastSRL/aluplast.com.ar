@@ -5,7 +5,7 @@ import {
     useQuery,
     useQueryClient
 } from '@tanstack/react-query';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import { SelectField } from '../../components/ui/fields.tsx';
 import { Actions, Stack } from '../../components/ui/layout.tsx';
@@ -24,7 +24,11 @@ import { applyOrder } from '../../lib/order.ts';
 export interface OrderGroup {
     readonly id: string;
     readonly label: string;
-    readonly items: readonly { readonly id: string; readonly label: string }[];
+    readonly items: readonly {
+        readonly id: string;
+        readonly label: string;
+        readonly picture?: ReactNode;
+    }[];
 }
 
 /** Window to choose the order in which the sites show something. */

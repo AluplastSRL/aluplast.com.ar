@@ -14,6 +14,7 @@ export function NameFields<TValues extends FieldValues>({
     name,
     slug,
     isNew,
+    nameLabel = 'Nombre',
     slugLabel,
     slugHint
 }: {
@@ -22,6 +23,7 @@ export function NameFields<TValues extends FieldValues>({
     readonly slug: Path<TValues>;
     /** An address that already exists never changes by itself. */
     readonly isNew: boolean;
+    readonly nameLabel?: string;
     readonly slugLabel: string;
     readonly slugHint: string;
 }) {
@@ -38,7 +40,7 @@ export function NameFields<TValues extends FieldValues>({
     return (
         <>
             <TextField
-                label="Nombre"
+                label={nameLabel}
                 autoComplete="off"
                 error={message(name)}
                 // Enter sends the form without leaving the field.

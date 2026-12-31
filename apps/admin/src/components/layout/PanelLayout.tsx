@@ -3,14 +3,14 @@ import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { CircleUserRound, LogOut, Menu } from 'lucide-react';
 import { Dialog } from 'radix-ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { signOut } from '../../features/session/session.ts';
 import { describeError } from '../../lib/api-error.ts';
 import { ROLE_LABELS } from '../../lib/labels.ts';
 import { IconButton } from '../ui/Button.tsx';
 import { useNotify } from '../ui/messages.tsx';
 import { Logo } from './Logo.tsx';
-import { navigationFor } from './navigation.ts';
+import { navigationGroupsFor } from './navigation.ts';
 
 const ITEM =
     'flex min-h-touch items-center gap-3 rounded-control px-3 text-label hover:bg-hover aria-[current=page]:bg-primary-soft aria-[current=page]:font-emphasis aria-[current=page]:text-primary';
@@ -77,6 +77,7 @@ function SideMenu({
     readonly onNavigate: () => void;
     readonly onSignedOut: () => void;
 }) {
+    const id = useId();
     const notify = useNotify();
     const leave = useMutation({
         mutationFn: signOut,
@@ -87,21 +88,36 @@ function SideMenu({
         <div className="flex h-full flex-col gap-6 overflow-y-auto p-4">
             <Logo />
             <nav aria-label="Secciones" className="flex-1">
-                <ul className="flex flex-col gap-1">
-                    {navigationFor({ user }).map(({ label, to, icon: Icon }) => (
-                        <li key={to}>
-                            <Link
-                                to={to}
-                                activeOptions={{ exact: to === '/' }}
-                                onClick={onNavigate}
-                                className={ITEM}
+                {navigationGroupsFor({ user }).map(({ title, items }) => (
+                    <div key={title ?? 'first'} className="not-first:mt-4">
+                        {title !== null && (
+                            <p
+                                id={`${id}-${title}`}
+                                className="px-3 pb-1 font-emphasis text-muted text-note"
                             >
-                                <Icon aria-hidden size={18} />
-                                {label}
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
+                                {title}
+                            </p>
+                        )}
+                        <ul
+                            aria-labelledby={title === null ? undefined : `${id}-${title}`}
+                            className="flex flex-col gap-1"
+                        >
+                            {items.map(({ label, to, icon: Icon }) => (
+                                <li key={to}>
+                                    <Link
+                                        to={to}
+                                        activeOptions={{ exact: to === '/' }}
+                                        onClick={onNavigate}
+                                        className={ITEM}
+                                    >
+                                        <Icon aria-hidden size={18} />
+                                        {label}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
             </nav>
             <div className="border-line border-t pt-4">
                 <Link to="/mi-cuenta/" onClick={onNavigate} className={`${ITEM} py-2`}>

@@ -10,6 +10,7 @@ import {
     useForm
 } from 'react-hook-form';
 import { applyFieldErrors } from '../../lib/form-errors.ts';
+import { isSame } from '../../lib/is-same.ts';
 
 /** Fields that somebody changed, so the changes of another person in the rest are kept. */
 export function changedValues<TValues extends FieldValues>({
@@ -20,9 +21,7 @@ export function changedValues<TValues extends FieldValues>({
     readonly values: TValues;
 }): Partial<TValues> {
     return Object.fromEntries(
-        Object.entries(values).filter(
-            ([name, value]) => JSON.stringify(value) !== JSON.stringify(initial[name])
-        )
+        Object.entries(values).filter(([name, value]) => !isSame(value, initial[name]))
     ) as Partial<TValues>;
 }
 
@@ -64,7 +63,7 @@ export function useSaveForm<TRow, TValues extends FieldValues>({
     useEffect(() => {
         follow.current = (latest) => {
             const next = toValues(latest);
-            if (JSON.stringify(next) === JSON.stringify(base.current)) return;
+            if (isSame(next, base.current)) return;
             const own = changedValues({ initial: base.current, values: form.getValues() });
             restart(next);
             for (const [name, value] of Object.entries(own)) {

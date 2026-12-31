@@ -1,10 +1,15 @@
 import type {
     AttributeType,
+    BranchKind,
     LineTier,
     MeasureUnit,
+    NewsKind,
     ProductMediaRole,
     ProductRelationKind,
     PublicationStatus,
+    RedirectOrigin,
+    ReviewSource,
+    SocialNetwork,
     UserRole,
     UserStatus,
     VariantAvailability
@@ -72,4 +77,31 @@ export const RELATION_KIND_LABELS: Readonly<Record<ProductRelationKind, string>>
     recommended: 'Recomendados',
     complementary: 'Complementarios',
     compatible: 'Compatibles'
+};
+
+export const NEWS_KIND_LABELS: Readonly<Record<NewsKind, string>> = {
+    article: 'Artículo propio',
+    social_post: 'Publicación de una red'
+};
+
+export const SOCIAL_NETWORK_LABELS: Readonly<Record<SocialNetwork, string>> = {
+    facebook: 'Facebook',
+    instagram: 'Instagram',
+    youtube: 'YouTube',
+    tiktok: 'TikTok'
+};
+
+export const BRANCH_KIND_LABELS: Readonly<Record<BranchKind, string>> = {
+    factory: 'Fábrica',
+    showroom: 'Salón de ventas'
+};
+
+export const REVIEW_SOURCE_LABELS: Readonly<Record<ReviewSource, string>> = {
+    google: 'Google',
+    manual: 'Recibida directamente'
+};
+
+export const REDIRECT_ORIGIN_LABELS: Readonly<Record<RedirectOrigin, string>> = {
+    automatic: 'Automática',
+    manual: 'Manual'
 };
