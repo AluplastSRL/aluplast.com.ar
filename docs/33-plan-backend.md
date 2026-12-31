@@ -1,6 +1,6 @@
 # Plan del backend: schemas, base, acceso y API
 
-Fecha: 31/12/2026. Estado: **propuesta, pendiente de aprobación**. Las decisiones de la sección 1 ya están aprobadas. Cubre F02-01, F03-01, F03-02 y la parte de API de F05-01, F05-02, F09-01, F09-02, F11-01.
+Fecha: 31/12/2026. Estado: **aprobado el 31/12/2026**, incluidos modelo de datos, permisos y rutas. Cubre F02-01, F03-01, F03-02 y la parte de API de F05-01, F05-02, F09-01, F09-02, F11-01.
 
 ## 1. Decisiones aprobadas
 1. **Producto compartido.** Un producto se carga una vez y se publica en uno o en los dos sitios. Cada publicación tiene su URL, categorías, estado y SEO.

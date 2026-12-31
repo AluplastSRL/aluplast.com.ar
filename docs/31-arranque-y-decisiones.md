@@ -1,7 +1,7 @@
 # Registro vigente de arranque — 29/12/2026
 
 ## Decisiones del backend, 31/12/2026
-Detalle en `docs/33-plan-backend.md`.
+Detalle en `docs/33-plan-backend.md`, aprobado: cubre el esquema, los permisos y la API que G3 pedía. El diseño visual de G3 sigue pendiente.
 - Un producto se carga una vez y se publica en uno o en los dos sitios.
 - El pedido pasa por nuevo, en seguimiento y cerrado, con vendedor asignado, resultado, notas e historial. Reemplaza «marcar atendido».
 - Los cambios sobre contenido publicado salen al guardar. Archivar, papelera y borrado definitivo solo para administradores.

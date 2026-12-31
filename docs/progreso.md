@@ -1,9 +1,9 @@
 # Progreso
 
-## 31/12/2026: plan del backend (B0), pendiente de aprobación
+## 31/12/2026: plan del backend (B0), aprobado
 
 - PR 3 y PR 4 mergeados en `main` con autorización y CI aprobado. El repositorio sigue público.
-- Cinco decisiones del responsable registradas en `docs/31`. Plan de tablas, permisos, rutas y etapas en `docs/33-plan-backend.md`. Sin código todavía.
+- Cinco decisiones del responsable registradas en `docs/31`. Plan de tablas, permisos, rutas y etapas en `docs/33-plan-backend.md`. Aprobado por el responsable, con autorización para subir y mergear cada etapa si el CI está en verde y la revisión no deja problemas graves.
 - Librerías probadas en una carpeta temporal con Hono 5.0.7: `@hono/zod-openapi` 1.7.3 valida, rechaza datos incorrectos y genera el documento; `better-auth` 1.7.32 bloquea el registro, permite el ingreso y devuelve el rol. La prueba de acceso usó datos en memoria, no PostgreSQL.
 - Datos del catálogo anterior: su revisión se posterga por decisión del responsable.
 
