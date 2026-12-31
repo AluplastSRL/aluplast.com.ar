@@ -1,4 +1,7 @@
 # Plan de implementación
+
+> Plan inicial. Están hechos el punto 4 y el 5, sin el botón de vista previa; el 1, sin la validación del cliente; el 2, sin el staging; y del 7, la recepción, el seguimiento y las exportaciones. Lo que sigue está en [pendientes.md](pendientes.md).
+
 1. Inventario completo y decisiones catálogo: entregar CSV y matriz de atributos, validar con Leo. Bloquea esquema definitivo.
 2. Bootstrap monorepo, CI, Docker y staging aislado: lint/types/tests/build verdes; no tocar producción.
 3. Diseño: wireframes, tokens, componentes y validación visual.

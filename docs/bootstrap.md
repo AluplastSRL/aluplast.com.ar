@@ -57,6 +57,7 @@ graph TD
     api --> db[packages/db]
     api --> logger[packages/logger]
     api --> schemas
+    admin --> schemas
     db --> pg[(PostgreSQL)]
     db --> schemas[packages/schemas]
     schemas -.-> testing
@@ -151,12 +152,10 @@ No se adopta el objetivo de 90 % de cobertura.
 | `packages/email` | No hay envíos todavía |
 | `packages/storage` | No hay backups todavía |
 | `packages/ui`, `packages/design-tokens` | No hay diseño aprobado |
-| React Hook Form | No hay formularios |
 | SDK de Cloudinary y Sentry | Sin consumidor |
-| Guards de migraciones aditivas y orden (Hospeda) | Se incorporan con la primera migración (F02-01) |
+| Guards de migraciones aditivas y orden (Hospeda) | Sin incorporar. Hay una sola migración y ninguna base en producción. Evaluarlos antes del primer despliegue |
 | Guards de permisos por ruta (Hospeda) | Incorporado: `adminRoute` exige declararlo y una prueba recorre las rutas |
-| Límite de pagos detrás de un adaptador (Hospeda) | Se incorpora con los pagos (F10) |
-| Lighthouse y accesibilidad en CI (Hospeda) | Necesitan páginas reales (F07 y F12) |
+| Lighthouse y accesibilidad en CI (Hospeda) | Para los sitios, necesitan páginas reales (F07 y F12). El panel tiene su control en `e2e/tests/quality.test.ts` |
 | CodeQL y actualización automática de dependencias | Evaluar cuando el CI funcione; CodeQL puede tener costo en un repositorio privado |
 | e2e en CI | Incorporado con el panel. Descarga el navegador en cada ejecución |
 
@@ -173,5 +172,7 @@ No se creó ni modificó nada en ningún servidor. Requiere autorización y reso
 | admin | `apps/admin/Dockerfile`, puerto 4323, healthcheck `/`, necesita `API_URL` |
 | Entorno | Staging aislado; variables cargadas en Coolify como secretos de ejecución |
 | Despliegue | Staging automático desde Git; producción solo con aprobación explícita |
+
+Los pasos del primer despliegue están en `docs/despliegue.md`.
 
 La disponibilidad (`/ready`) conviene monitorearla aparte: usarla como healthcheck reiniciaría la API ante una caída de la base. Falta decidir los dominios y evaluar si compilar en el mismo VPS alcanza en recursos.

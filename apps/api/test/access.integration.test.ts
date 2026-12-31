@@ -8,6 +8,7 @@ import { createPasswordLink } from '../src/auth/password-link.ts';
 import { createTestApi, PASSWORD, readCookies, type TestApi } from './support.ts';
 
 let api: TestApi;
+const DAY = 24 * 60 * 60 * 1000;
 let admin: Awaited<ReturnType<TestApi['createUser']>>;
 
 beforeAll(async () => {
@@ -67,6 +68,33 @@ describe('sign in', () => {
 
         expect(statuses.slice(0, 5)).toEqual([401, 401, 401, 401, 401]);
         expect(statuses.at(-1)).toBe(429);
+    });
+});
+
+describe('attempt limits', () => {
+    it.each([
+        ['request-password-reset', 5, { email: 'nobody@example.com' }],
+        ['reset-password', 10, { token: 'x', newPassword: 'a long new password' }],
+        ['change-password', 5, { currentPassword: 'x', newPassword: 'a long new password' }]
+    ])('of %s are %i for each address', async (operation, limit, body) => {
+        const attempt = (address: string) =>
+            api.request(`/api/auth/${operation}`, {
+                method: 'POST',
+                body,
+                cookie: admin.cookie,
+                headers: { 'x-test-ip': address }
+            });
+        const statuses: number[] = [];
+        for (let sent = 0; sent < limit; sent += 1) {
+            statuses.push((await attempt('192.0.2.50')).status);
+        }
+
+        const rejected = await attempt('192.0.2.50');
+
+        expect(statuses).not.toContain(429);
+        expect(rejected.status).toBe(429);
+        expect(await rejected.json()).toMatchObject({ error: { code: 'rate_limited' } });
+        expect((await attempt('192.0.2.51')).status).not.toBe(429);
     });
 });
 
@@ -162,6 +190,32 @@ describe('session', () => {
         });
 
         expect(response.status).toBe(403);
+    });
+
+    it('lasts seven days and is extended only while it is used', async () => {
+        const user = await api.createUser('user');
+        const mine = eq(sessions.userId, user.id);
+        const daysLeft = async () => {
+            const [session] = await api.db.select().from(sessions).where(mine);
+            return ((session?.expiresAt.getTime() ?? 0) - Date.now()) / DAY;
+        };
+        const age = (days: number) =>
+            api.db
+                .update(sessions)
+                .set({ expiresAt: new Date(Date.now() + (7 - days) * DAY) })
+                .where(mine);
+
+        const initial = await daysLeft();
+        await age(2);
+        const used = await me(user.cookie);
+        const extended = await daysLeft();
+        await age(8);
+        const late = await me(user.cookie);
+
+        expect(initial).toBeCloseTo(7, 1);
+        expect(used.status).toBe(200);
+        expect(extended).toBeCloseTo(7, 1);
+        expect(late.status).toBe(401);
     });
 
     it('ends with sign out', async () => {

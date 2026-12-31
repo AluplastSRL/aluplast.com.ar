@@ -1,4 +1,7 @@
 # Backlog ejecutable — propuesta v0.3
+
+> Backlog inicial, para ubicar los códigos F00 a F14. El avance real está en [progreso.md](progreso.md) y lo que falta en [pendientes.md](pendientes.md).
+
 Cada tarea requiere PR, documentación actualizada, evidencia de pruebas y registro de decisiones. No tocar producción. Las tareas bloqueadas no se implementan con datos inventados.
 
 | ID | Tarea | Depende de | Criterio de aceptación |

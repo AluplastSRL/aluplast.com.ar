@@ -6,7 +6,10 @@ Monorepo de los nuevos sitios de Aluplast: institucional y Design, con administr
 - `docs/31-arranque-y-decisiones.md`: decisiones vigentes y gates. Prevalece ante cualquier conflicto.
 - `docs/progreso.md`: estado actual, pendientes y bloqueos. Leerlo antes de empezar.
 - `docs/auditoria-arranque.md`: contradicciones, riesgos y decisiones D01 a D07.
-- `docs/20-decisiones-pendientes.md` y `docs/25-tareas-claude.md`: pendientes y backlog.
+- `docs/pendientes.md`: todo lo que falta y de quién depende.
+- `docs/pruebas.md`: qué cubre cada nivel y cómo agregar una prueba.
+- `docs/seguridad.md` y `docs/despliegue.md`: protecciones, y pasos del primer despliegue, sin ejecutar.
+- `docs/25-tareas-claude.md`: backlog inicial, para ubicar los códigos F00 a F14.
 - `docs/bootstrap.md`: comandos, variables de entorno y arquitectura técnica.
 - `docs/backend/README.md`: cómo funciona el backend y dónde se cambia cada cosa. Leerlo antes de tocar schemas, base o API.
 - `docs/panel/README.md`: cómo funciona el panel y cómo se le agrega una sección.
