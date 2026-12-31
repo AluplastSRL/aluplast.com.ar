@@ -1,0 +1,82 @@
+import { type ComponentProps, type ReactNode, useId } from 'react';
+
+const CONTROL =
+    'w-full min-h-10 rounded-lg border bg-white px-3 py-2 text-base sm:text-sm disabled:bg-canvas';
+
+interface FieldOptions {
+    readonly label: string;
+    readonly hint?: string;
+    readonly error?: string;
+}
+
+/** Label, hint and error of a control, connected for screen readers. */
+function Field({
+    label,
+    hint,
+    error,
+    children
+}: FieldOptions & {
+    readonly children: (control: {
+        readonly id: string;
+        readonly 'aria-invalid': boolean;
+        readonly 'aria-describedby': string | undefined;
+        readonly className: string;
+    }) => ReactNode;
+}) {
+    const id = useId();
+    const description = error ?? hint;
+    return (
+        <div className="flex flex-col gap-1.5">
+            <label htmlFor={id} className="font-medium text-sm">
+                {label}
+            </label>
+            {children({
+                id,
+                'aria-invalid': error !== undefined,
+                'aria-describedby': description === undefined ? undefined : `${id}-text`,
+                className: `${CONTROL} ${error === undefined ? 'border-field' : 'border-danger'}`
+            })}
+            {description !== undefined && (
+                <p
+                    id={`${id}-text`}
+                    className={`text-sm ${error === undefined ? 'text-muted' : 'text-danger'}`}
+                >
+                    {description}
+                </p>
+            )}
+        </div>
+    );
+}
+
+/** One-line text control. */
+export function TextField({
+    label,
+    hint,
+    error,
+    ...props
+}: FieldOptions & ComponentProps<'input'>) {
+    return (
+        <Field label={label} hint={hint} error={error}>
+            {(control) => <input type="text" {...props} {...control} />}
+        </Field>
+    );
+}
+
+/** Native selector: it works the same with keyboard, mouse and phone. */
+export function SelectField({
+    label,
+    hint,
+    error,
+    children,
+    ...props
+}: FieldOptions & ComponentProps<'select'>) {
+    return (
+        <Field label={label} hint={hint} error={error}>
+            {(control) => (
+                <select {...props} {...control}>
+                    {children}
+                </select>
+            )}
+        </Field>
+    );
+}

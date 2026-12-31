@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test:e2e": "playwright test"
+    "test:e2e": "node run.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
+    "@repo/db": "workspace:*",
+    "@repo/logger": "workspace:*",
     "@repo/testing": "workspace:*",
     "@types/node": "22.20.8",
     "typescript": "6.0.3"

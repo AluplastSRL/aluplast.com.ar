@@ -1,0 +1,27 @@
+import { expect, type Page } from '@playwright/test';
+
+/** Administrator created by `run.ts` for this execution. */
+export const ADMIN = {
+    email: process.env.E2E_ADMIN_EMAIL ?? '',
+    password: process.env.E2E_ADMIN_PASSWORD ?? ''
+};
+
+export const PANEL_URL = 'http://127.0.0.1:4323';
+
+/** Fills the sign-in form that is already open. */
+export async function fillSignIn({
+    page,
+    email,
+    password
+}: {
+    readonly page: Page;
+    readonly email: string;
+    readonly password: string;
+}): Promise<void> {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Ingresar a la administración'
+    );
+    await page.getByLabel('Correo').fill(email);
+    await page.getByLabel('Contraseña').fill(password);
+    await page.getByRole('button', { name: 'Ingresar' }).click();
+}

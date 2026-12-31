@@ -1,5 +1,5 @@
 import { auditEvents, emailOutbox, sessions, verifications } from '@repo/db';
-import type { UserInviteResponse } from '@repo/schemas';
+import type { UserInviteResponse, UserPasswordLinkResponse } from '@repo/schemas';
 
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -272,6 +272,48 @@ describe('invitations', () => {
 });
 
 describe('password recovery', () => {
+    it('lets an administrator share a link with an active user, only once', async () => {
+        const user = await api.createUser('comercial');
+        const path = `/users/${user.id}/password-link`;
+
+        const denied = await post(path, undefined, user.cookie);
+        const response = await post(path);
+        const { passwordUrl } = (await response.json()) as UserPasswordLinkResponse;
+        const token = tokenOf(passwordUrl) ?? 'missing';
+        const current = await api.signIn(user.email);
+        const chosen = await setPassword(token, 'a long new password');
+        const again = await setPassword(token, 'another long password');
+        const events = await api.db
+            .select()
+            .from(auditEvents)
+            .where(eq(auditEvents.entityId, user.id));
+
+        expect([denied.status, response.status, current.status]).toEqual([403, 200, 200]);
+        expect([chosen.status, again.status]).toEqual([200, 400]);
+        expect((await me(user.cookie)).status).toBe(401);
+        expect(events.some((event) => event.actorId === admin.id)).toBe(true);
+        expect(JSON.stringify(events) + api.logs.join()).not.toContain(token);
+    });
+
+    it('shares no link for users who are invited or disabled', async () => {
+        const invited = await post('/users', {
+            name: 'Persona',
+            email: 'sin-clave@example.com',
+            role: 'user'
+        });
+        const { user } = (await invited.json()) as UserInviteResponse;
+        const disabled = await api.createUser('user');
+        await post(`/users/${disabled.id}/disable`);
+
+        const answers = await Promise.all(
+            [user.id, disabled.id, crypto.randomUUID()].map((id) =>
+                post(`/users/${id}/password-link`)
+            )
+        );
+
+        expect(answers.map(({ status }) => status)).toEqual([409, 409, 404]);
+    });
+
     it('queues one email and gives the same answer for unknown addresses', async () => {
         const user = await api.createUser('user');
         const ask = (email: string) =>

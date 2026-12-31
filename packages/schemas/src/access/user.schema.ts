@@ -49,6 +49,12 @@ export const userInviteResponseSchema = z
     .meta({ id: 'UserInviteResponse' });
 export type UserInviteResponse = z.infer<typeof userInviteResponseSchema>;
 
+/** Link for somebody who forgot the password. It is returned only once. */
+export const userPasswordLinkResponseSchema = z
+    .object({ user: userSchema, passwordUrl: z.url(), expiresAt: timestampSchema })
+    .meta({ id: 'UserPasswordLinkResponse' });
+export type UserPasswordLinkResponse = z.infer<typeof userPasswordLinkResponseSchema>;
+
 export const userRoleUpdateSchema = z.strictObject({ role: userRoleSchema });
 export type UserRoleUpdate = z.infer<typeof userRoleUpdateSchema>;
 

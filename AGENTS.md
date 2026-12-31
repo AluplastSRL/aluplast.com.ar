@@ -1,6 +1,6 @@
 # Aluplast: guía del repositorio
 
-Monorepo de los nuevos sitios de Aluplast: institucional y Design, con administración y API compartidas. El backend está construido (schemas, base, permisos y API). Faltan el diseño aprobado, las pantallas, los proveedores externos y el despliegue.
+Monorepo de los nuevos sitios de Aluplast: institucional y Design, con administración y API compartidas. El backend está construido (schemas, base, permisos y API) y el panel está en construcción. Faltan el diseño aprobado, las pantallas públicas, los proveedores externos y el despliegue.
 
 ## Dónde está la información
 - `docs/31-arranque-y-decisiones.md`: decisiones vigentes y gates. Prevalece ante cualquier conflicto.
@@ -9,6 +9,7 @@ Monorepo de los nuevos sitios de Aluplast: institucional y Design, con administr
 - `docs/20-decisiones-pendientes.md` y `docs/25-tareas-claude.md`: pendientes y backlog.
 - `docs/bootstrap.md`: comandos, variables de entorno y arquitectura técnica.
 - `docs/backend/README.md`: cómo funciona el backend y dónde se cambia cada cosa. Leerlo antes de tocar schemas, base o API.
+- `docs/panel/README.md`: cómo funciona el panel y cómo se le agrega una sección.
 - `data/legacy/report.md`: inventario del sitio anterior.
 
 El resto de `docs/` (v0.5) es referencia preliminar. Una propuesta no es una aprobación.
@@ -30,7 +31,7 @@ El resto de `docs/` (v0.5) es referencia preliminar. Una propuesta no es una apr
 | `scripts/legacy-catalog` | Extracción manual del sitio anterior | |
 | `e2e` | Pruebas Playwright | |
 
-Stack aprobado y todavía sin incorporar: React Hook Form, Radix, Cloudinary (multimedia pública), R2 (backups), Brevo (correo transaccional) y Sentry. Se despliega con Docker en Coolify.
+Stack aprobado y todavía sin incorporar: Cloudinary (multimedia pública), R2 (backups), Brevo (correo transaccional) y Sentry. Se despliega con Docker en Coolify.
 
 ## Comandos
 Requiere Node 22 y Docker. La versión de pnpm está fijada en `package.json`.
@@ -82,7 +83,7 @@ Las variables locales son opcionales: copiar el `.env.example` de la app como `.
 - **Producción:** no modificar producción, DNS ni cuentas, ni contratar servicios, sin autorización explícita.
 
 ## Límites de la fase actual
-El backend sigue `docs/33-plan-backend.md`, aprobado: esquema, permisos y API. Requieren aprobación previa el diseño final, el staging y todo cambio de ese plan. Detenerse en los gates G0 a G5 de `docs/31`. Si una contradicción afecta el alcance o los datos, registrarla y pedir una decisión.
+El backend sigue `docs/33-plan-backend.md`, aprobado: esquema, permisos y API. El panel sigue `docs/34-plan-panel.md`, también aprobado. Requieren aprobación previa el diseño final, el staging y todo cambio de esos planes. Detenerse en los gates G0 a G5 de `docs/31`. Si una contradicción afecta el alcance o los datos, registrarla y pedir una decisión.
 
 ## Git
 - Conventional Commits, atómicos y sin líneas de atribución a herramientas o asistentes.

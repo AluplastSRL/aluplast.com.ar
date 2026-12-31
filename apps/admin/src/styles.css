@@ -1,1 +1,44 @@
 @import "tailwindcss";
+
+@theme {
+    --color-brand: #0b4a7c;
+    --color-brand-dark: #083a62;
+    --color-brand-soft: #e8f1f8;
+    --color-danger: #b3261e;
+    --color-danger-dark: #8c1d18;
+    --color-danger-soft: #fdecea;
+    --color-ink: #1b1e21;
+    --color-muted: #5a6168;
+    --color-line: #d9dde1;
+    /* Edge of the controls: 3:1 over white. */
+    --color-field: #868e96;
+    --color-canvas: #f5f6f7;
+}
+
+@layer base {
+    body {
+        background: var(--color-canvas);
+        color: var(--color-ink);
+    }
+
+    button:not(:disabled),
+    select:not(:disabled) {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* biome-ignore-start lint/complexity/noImportantStyles: it has to win over every utility */
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+    /* biome-ignore-end lint/complexity/noImportantStyles: end of the rule */
+}

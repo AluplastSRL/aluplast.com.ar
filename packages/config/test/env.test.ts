@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apiEnvSchema, mediaEnvSchema, parseEnv } from '../src/index.ts';
+import { adminEnvSchema, apiEnvSchema, mediaEnvSchema, parseEnv } from '../src/index.ts';
 
 const required = {
     AUTH_SECRET: 'x'.repeat(32),
@@ -16,6 +16,17 @@ describe('parseEnv', () => {
         const parsed = parseEnv({ schema: apiEnvSchema, source });
 
         expect(parsed).toMatchObject({ PORT: 4324, HOST: '127.0.0.1', LOG_LEVEL: 'info' });
+    });
+
+    it('requires the address of the API in the panel', () => {
+        const parse = (source: Record<string, string>) => () =>
+            parseEnv({ schema: adminEnvSchema, source });
+
+        expect(parse({ API_URL: 'https://api.example.com' })()).toEqual({
+            API_URL: 'https://api.example.com'
+        });
+        expect(parse({})).toThrow('API_URL');
+        expect(parse({ API_URL: 'javascript:alert(1)' })).toThrow('API_URL');
     });
 
     it('reads the recipients as a list and rejects invalid addresses', () => {

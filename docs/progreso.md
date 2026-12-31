@@ -1,5 +1,17 @@
 # Progreso
 
+## 31/12/2026: acceso y usuarios del panel (P1)
+
+- Plan del panel aprobado en `docs/34-plan-panel.md`, con la exportación en PDF dentro de P2.
+- Ingreso, recuperación, contraseña por enlace, cambio de contraseña, menú por permisos y administración de usuarios. Funcionamiento en `docs/panel/README.md`.
+- Ruta nueva en la API para que un administrador genere el enlace de quien olvidó su contraseña.
+- Las pruebas e2e usan una base temporal y se sumaron al CI.
+- Revisión independiente: ningún hallazgo alto y siete medios, todos corregidos, igual que los bajos con efecto. Los principales: foco al cerrar ventanas, páginas fuera de rango, un enlace nuevo en la misma pestaña y cambios de rol o de usuario con el panel abierto.
+- Evidencia: lint, controles, tipos, pruebas, build e integración aprobados. Seis pruebas e2e, una con el recorrido completo de acceso. La imagen Docker del panel arranca y responde.
+- Sin verificar: lector de pantalla real y teléfono real.
+- A confirmar: un administrador puede generar el enlace de contraseña de otro administrador. Queda en la auditoría, pero el otro no recibe aviso.
+- Dependencias de apoyo que no estaban en el plan: `jsdom` y `@testing-library/dom`, solo para pruebas. `zod`, ya usada en el resto, pasa a ser dependencia directa del panel.
+
 ## 31/12/2026: pedidos y recorrido completo (B6 y B7)
 
 - Recepción de pedidos con precio del servidor, copia inmutable y protección contra doble envío. Seguimiento, exportación en CSV, correos pendientes y consulta de auditoría. Funcionamiento en `docs/backend/pedidos.md`.

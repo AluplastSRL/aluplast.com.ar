@@ -9,60 +9,219 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccesoRouteImport } from './routes/_acceso'
+import { Route as PanelRouteImport } from './routes/_panel'
+import { Route as AccesoDefinirContrasenaRouteImport } from './routes/_acceso/definir-contrasena'
+import { Route as AccesoIngresarRouteImport } from './routes/_acceso/ingresar'
+import { Route as AccesoRecuperarRouteImport } from './routes/_acceso/recuperar'
+import { Route as PanelIndexRouteImport } from './routes/_panel/index'
+import { Route as PanelMiCuentaRouteImport } from './routes/_panel/mi-cuenta'
+import { Route as PanelUsuariosRouteImport } from './routes/_panel/usuarios'
 
-const IndexRoute = IndexRouteImport.update({
+const AccesoRoute = AccesoRouteImport.update({
+  id: '/_acceso',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PanelRoute = PanelRouteImport.update({
+  id: '/_panel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccesoDefinirContrasenaRoute = AccesoDefinirContrasenaRouteImport.update({
+  id: '/definir-contrasena',
+  path: '/definir-contrasena',
+  getParentRoute: () => AccesoRoute,
+} as any)
+const AccesoIngresarRoute = AccesoIngresarRouteImport.update({
+  id: '/ingresar',
+  path: '/ingresar',
+  getParentRoute: () => AccesoRoute,
+} as any)
+const AccesoRecuperarRoute = AccesoRecuperarRouteImport.update({
+  id: '/recuperar',
+  path: '/recuperar',
+  getParentRoute: () => AccesoRoute,
+} as any)
+const PanelIndexRoute = PanelIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelMiCuentaRoute = PanelMiCuentaRouteImport.update({
+  id: '/mi-cuenta',
+  path: '/mi-cuenta',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelUsuariosRoute = PanelUsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => PanelRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof PanelIndexRoute
+  '/definir-contrasena': typeof AccesoDefinirContrasenaRoute
+  '/ingresar': typeof AccesoIngresarRoute
+  '/recuperar': typeof AccesoRecuperarRoute
+  '/mi-cuenta': typeof PanelMiCuentaRoute
+  '/usuarios': typeof PanelUsuariosRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof PanelIndexRoute
+  '/definir-contrasena': typeof AccesoDefinirContrasenaRoute
+  '/ingresar': typeof AccesoIngresarRoute
+  '/recuperar': typeof AccesoRecuperarRoute
+  '/mi-cuenta': typeof PanelMiCuentaRoute
+  '/usuarios': typeof PanelUsuariosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_acceso': typeof AccesoRouteWithChildren
+  '/_panel': typeof PanelRouteWithChildren
+  '/_acceso/definir-contrasena': typeof AccesoDefinirContrasenaRoute
+  '/_acceso/ingresar': typeof AccesoIngresarRoute
+  '/_acceso/recuperar': typeof AccesoRecuperarRoute
+  '/_panel/mi-cuenta': typeof PanelMiCuentaRoute
+  '/_panel/usuarios': typeof PanelUsuariosRoute
+  '/_panel/': typeof PanelIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/definir-contrasena'
+    | '/ingresar'
+    | '/recuperar'
+    | '/mi-cuenta'
+    | '/usuarios'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/definir-contrasena'
+    | '/ingresar'
+    | '/recuperar'
+    | '/mi-cuenta'
+    | '/usuarios'
+  id:
+    | '__root__'
+    | '/_acceso'
+    | '/_panel'
+    | '/_acceso/definir-contrasena'
+    | '/_acceso/ingresar'
+    | '/_acceso/recuperar'
+    | '/_panel/mi-cuenta'
+    | '/_panel/usuarios'
+    | '/_panel/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AccesoRoute: typeof AccesoRouteWithChildren
+  PanelRoute: typeof PanelRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_acceso': {
+      id: '/_acceso'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AccesoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_panel': {
+      id: '/_panel'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PanelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_acceso/definir-contrasena': {
+      id: '/_acceso/definir-contrasena'
+      path: '/definir-contrasena'
+      fullPath: '/definir-contrasena'
+      preLoaderRoute: typeof AccesoDefinirContrasenaRouteImport
+      parentRoute: typeof AccesoRoute
+    }
+    '/_acceso/ingresar': {
+      id: '/_acceso/ingresar'
+      path: '/ingresar'
+      fullPath: '/ingresar'
+      preLoaderRoute: typeof AccesoIngresarRouteImport
+      parentRoute: typeof AccesoRoute
+    }
+    '/_acceso/recuperar': {
+      id: '/_acceso/recuperar'
+      path: '/recuperar'
+      fullPath: '/recuperar'
+      preLoaderRoute: typeof AccesoRecuperarRouteImport
+      parentRoute: typeof AccesoRoute
+    }
+    '/_panel/': {
+      id: '/_panel/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PanelIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/mi-cuenta': {
+      id: '/_panel/mi-cuenta'
+      path: '/mi-cuenta'
+      fullPath: '/mi-cuenta'
+      preLoaderRoute: typeof PanelMiCuentaRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/usuarios': {
+      id: '/_panel/usuarios'
+      path: '/usuarios'
+      fullPath: '/usuarios'
+      preLoaderRoute: typeof PanelUsuariosRouteImport
+      parentRoute: typeof PanelRoute
     }
   }
 }
 
+interface AccesoRouteChildren {
+  AccesoDefinirContrasenaRoute: typeof AccesoDefinirContrasenaRoute
+  AccesoIngresarRoute: typeof AccesoIngresarRoute
+  AccesoRecuperarRoute: typeof AccesoRecuperarRoute
+}
+
+const AccesoRouteChildren: AccesoRouteChildren = {
+  AccesoDefinirContrasenaRoute: AccesoDefinirContrasenaRoute,
+  AccesoIngresarRoute: AccesoIngresarRoute,
+  AccesoRecuperarRoute: AccesoRecuperarRoute,
+}
+
+const AccesoRouteWithChildren =
+  AccesoRoute._addFileChildren(AccesoRouteChildren)
+
+interface PanelRouteChildren {
+  PanelMiCuentaRoute: typeof PanelMiCuentaRoute
+  PanelUsuariosRoute: typeof PanelUsuariosRoute
+  PanelIndexRoute: typeof PanelIndexRoute
+}
+
+const PanelRouteChildren: PanelRouteChildren = {
+  PanelMiCuentaRoute: PanelMiCuentaRoute,
+  PanelUsuariosRoute: PanelUsuariosRoute,
+  PanelIndexRoute: PanelIndexRoute,
+}
+
+const PanelRouteWithChildren = PanelRoute._addFileChildren(PanelRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AccesoRoute: AccesoRouteWithChildren,
+  PanelRoute: PanelRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }
