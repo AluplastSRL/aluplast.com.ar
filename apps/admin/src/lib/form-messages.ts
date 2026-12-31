@@ -13,7 +13,9 @@ type Issue = Parameters<z.core.$ZodErrorMap>[0];
 export function describeIssue(issue: Issue): string {
     const isEmpty = issue.input === undefined || issue.input === null || issue.input === '';
     if (isEmpty) return 'Complete este campo.';
+    if (Number.isNaN(issue.input)) return 'Escriba un número.';
     if (issue.code === 'too_small') {
+        if (issue.origin === 'array') return 'Agregue al menos uno.';
         return issue.origin === 'string'
             ? `Use al menos ${issue.minimum} caracteres.`
             : `El mínimo es ${issue.minimum}.`;
@@ -39,7 +41,8 @@ const TRANSLATIONS: Readonly<Record<string, string>> = {
         'Use minúsculas sin acentos, números y guiones, por ejemplo linea-nueva.',
     'Must be a single line': 'Escríbalo en una sola línea.',
     'Must not have control characters': 'Tiene caracteres que no se pueden guardar.',
-    'Must be a #rrggbb color': 'Escriba el color como #1a2b3c.'
+    'Must be a #rrggbb color': 'Escriba el color como #1a2b3c.',
+    'Must not be lower than min': 'No puede ser menor que el mínimo.'
 };
 
 function translate(errors: unknown): unknown {

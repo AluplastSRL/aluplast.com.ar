@@ -31,6 +31,9 @@ import { Route as PanelCatalogoColoresNuevaRouteImport } from './routes/_panel/c
 import { Route as PanelCatalogoLineasIndexRouteImport } from './routes/_panel/catalogo/lineas/index'
 import { Route as PanelCatalogoLineasIdRouteImport } from './routes/_panel/catalogo/lineas/$id'
 import { Route as PanelCatalogoLineasNuevaRouteImport } from './routes/_panel/catalogo/lineas/nueva'
+import { Route as PanelCatalogoProductosIndexRouteImport } from './routes/_panel/catalogo/productos/index'
+import { Route as PanelCatalogoProductosIdRouteImport } from './routes/_panel/catalogo/productos/$id'
+import { Route as PanelCatalogoProductosNuevoRouteImport } from './routes/_panel/catalogo/productos/nuevo'
 
 const AccesoRoute = AccesoRouteImport.update({
   id: '/_acceso',
@@ -150,6 +153,24 @@ const PanelCatalogoLineasNuevaRoute =
     path: '/catalogo/lineas/nueva',
     getParentRoute: () => PanelRoute,
   } as any)
+const PanelCatalogoProductosIndexRoute =
+  PanelCatalogoProductosIndexRouteImport.update({
+    id: '/catalogo/productos/',
+    path: '/catalogo/productos/',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelCatalogoProductosIdRoute =
+  PanelCatalogoProductosIdRouteImport.update({
+    id: '/catalogo/productos/$id',
+    path: '/catalogo/productos/$id',
+    getParentRoute: () => PanelRoute,
+  } as any)
+const PanelCatalogoProductosNuevoRoute =
+  PanelCatalogoProductosNuevoRouteImport.update({
+    id: '/catalogo/productos/nuevo',
+    path: '/catalogo/productos/nuevo',
+    getParentRoute: () => PanelRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PanelIndexRoute
@@ -168,10 +189,13 @@ export interface FileRoutesByFullPath {
   '/catalogo/colores/nueva': typeof PanelCatalogoColoresNuevaRoute
   '/catalogo/lineas/$id': typeof PanelCatalogoLineasIdRoute
   '/catalogo/lineas/nueva': typeof PanelCatalogoLineasNuevaRoute
+  '/catalogo/productos/$id': typeof PanelCatalogoProductosIdRoute
+  '/catalogo/productos/nuevo': typeof PanelCatalogoProductosNuevoRoute
   '/catalogo/atributos/': typeof PanelCatalogoAtributosIndexRoute
   '/catalogo/categorias/': typeof PanelCatalogoCategoriasIndexRoute
   '/catalogo/colores/': typeof PanelCatalogoColoresIndexRoute
   '/catalogo/lineas/': typeof PanelCatalogoLineasIndexRoute
+  '/catalogo/productos/': typeof PanelCatalogoProductosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PanelIndexRoute
@@ -190,10 +214,13 @@ export interface FileRoutesByTo {
   '/catalogo/colores/nueva': typeof PanelCatalogoColoresNuevaRoute
   '/catalogo/lineas/$id': typeof PanelCatalogoLineasIdRoute
   '/catalogo/lineas/nueva': typeof PanelCatalogoLineasNuevaRoute
+  '/catalogo/productos/$id': typeof PanelCatalogoProductosIdRoute
+  '/catalogo/productos/nuevo': typeof PanelCatalogoProductosNuevoRoute
   '/catalogo/atributos': typeof PanelCatalogoAtributosIndexRoute
   '/catalogo/categorias': typeof PanelCatalogoCategoriasIndexRoute
   '/catalogo/colores': typeof PanelCatalogoColoresIndexRoute
   '/catalogo/lineas': typeof PanelCatalogoLineasIndexRoute
+  '/catalogo/productos': typeof PanelCatalogoProductosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -215,10 +242,13 @@ export interface FileRoutesById {
   '/_panel/catalogo/colores/nueva': typeof PanelCatalogoColoresNuevaRoute
   '/_panel/catalogo/lineas/$id': typeof PanelCatalogoLineasIdRoute
   '/_panel/catalogo/lineas/nueva': typeof PanelCatalogoLineasNuevaRoute
+  '/_panel/catalogo/productos/$id': typeof PanelCatalogoProductosIdRoute
+  '/_panel/catalogo/productos/nuevo': typeof PanelCatalogoProductosNuevoRoute
   '/_panel/catalogo/atributos/': typeof PanelCatalogoAtributosIndexRoute
   '/_panel/catalogo/categorias/': typeof PanelCatalogoCategoriasIndexRoute
   '/_panel/catalogo/colores/': typeof PanelCatalogoColoresIndexRoute
   '/_panel/catalogo/lineas/': typeof PanelCatalogoLineasIndexRoute
+  '/_panel/catalogo/productos/': typeof PanelCatalogoProductosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -239,10 +269,13 @@ export interface FileRouteTypes {
     | '/catalogo/colores/nueva'
     | '/catalogo/lineas/$id'
     | '/catalogo/lineas/nueva'
+    | '/catalogo/productos/$id'
+    | '/catalogo/productos/nuevo'
     | '/catalogo/atributos/'
     | '/catalogo/categorias/'
     | '/catalogo/colores/'
     | '/catalogo/lineas/'
+    | '/catalogo/productos/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -261,10 +294,13 @@ export interface FileRouteTypes {
     | '/catalogo/colores/nueva'
     | '/catalogo/lineas/$id'
     | '/catalogo/lineas/nueva'
+    | '/catalogo/productos/$id'
+    | '/catalogo/productos/nuevo'
     | '/catalogo/atributos'
     | '/catalogo/categorias'
     | '/catalogo/colores'
     | '/catalogo/lineas'
+    | '/catalogo/productos'
   id:
     | '__root__'
     | '/_acceso'
@@ -285,10 +321,13 @@ export interface FileRouteTypes {
     | '/_panel/catalogo/colores/nueva'
     | '/_panel/catalogo/lineas/$id'
     | '/_panel/catalogo/lineas/nueva'
+    | '/_panel/catalogo/productos/$id'
+    | '/_panel/catalogo/productos/nuevo'
     | '/_panel/catalogo/atributos/'
     | '/_panel/catalogo/categorias/'
     | '/_panel/catalogo/colores/'
     | '/_panel/catalogo/lineas/'
+    | '/_panel/catalogo/productos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -452,6 +491,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelCatalogoLineasNuevaRouteImport
       parentRoute: typeof PanelRoute
     }
+    '/_panel/catalogo/productos/': {
+      id: '/_panel/catalogo/productos/'
+      path: '/catalogo/productos'
+      fullPath: '/catalogo/productos/'
+      preLoaderRoute: typeof PanelCatalogoProductosIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/catalogo/productos/$id': {
+      id: '/_panel/catalogo/productos/$id'
+      path: '/catalogo/productos/$id'
+      fullPath: '/catalogo/productos/$id'
+      preLoaderRoute: typeof PanelCatalogoProductosIdRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/catalogo/productos/nuevo': {
+      id: '/_panel/catalogo/productos/nuevo'
+      path: '/catalogo/productos/nuevo'
+      fullPath: '/catalogo/productos/nuevo'
+      preLoaderRoute: typeof PanelCatalogoProductosNuevoRouteImport
+      parentRoute: typeof PanelRoute
+    }
   }
 }
 
@@ -484,10 +544,13 @@ interface PanelRouteChildren {
   PanelCatalogoColoresNuevaRoute: typeof PanelCatalogoColoresNuevaRoute
   PanelCatalogoLineasIdRoute: typeof PanelCatalogoLineasIdRoute
   PanelCatalogoLineasNuevaRoute: typeof PanelCatalogoLineasNuevaRoute
+  PanelCatalogoProductosIdRoute: typeof PanelCatalogoProductosIdRoute
+  PanelCatalogoProductosNuevoRoute: typeof PanelCatalogoProductosNuevoRoute
   PanelCatalogoAtributosIndexRoute: typeof PanelCatalogoAtributosIndexRoute
   PanelCatalogoCategoriasIndexRoute: typeof PanelCatalogoCategoriasIndexRoute
   PanelCatalogoColoresIndexRoute: typeof PanelCatalogoColoresIndexRoute
   PanelCatalogoLineasIndexRoute: typeof PanelCatalogoLineasIndexRoute
+  PanelCatalogoProductosIndexRoute: typeof PanelCatalogoProductosIndexRoute
 }
 
 const PanelRouteChildren: PanelRouteChildren = {
@@ -504,10 +567,13 @@ const PanelRouteChildren: PanelRouteChildren = {
   PanelCatalogoColoresNuevaRoute: PanelCatalogoColoresNuevaRoute,
   PanelCatalogoLineasIdRoute: PanelCatalogoLineasIdRoute,
   PanelCatalogoLineasNuevaRoute: PanelCatalogoLineasNuevaRoute,
+  PanelCatalogoProductosIdRoute: PanelCatalogoProductosIdRoute,
+  PanelCatalogoProductosNuevoRoute: PanelCatalogoProductosNuevoRoute,
   PanelCatalogoAtributosIndexRoute: PanelCatalogoAtributosIndexRoute,
   PanelCatalogoCategoriasIndexRoute: PanelCatalogoCategoriasIndexRoute,
   PanelCatalogoColoresIndexRoute: PanelCatalogoColoresIndexRoute,
   PanelCatalogoLineasIndexRoute: PanelCatalogoLineasIndexRoute,
+  PanelCatalogoProductosIndexRoute: PanelCatalogoProductosIndexRoute,
 }
 
 const PanelRouteWithChildren = PanelRoute._addFileChildren(PanelRouteChildren)

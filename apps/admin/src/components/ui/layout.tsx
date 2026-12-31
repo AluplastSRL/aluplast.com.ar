@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { Trash2 } from 'lucide-react';
+import { type ReactNode, useId } from 'react';
+import { IconButton } from './Button.tsx';
 
 interface Children {
     readonly children: ReactNode;
@@ -43,6 +45,42 @@ export function SplitLayout({ children, aside }: Children & { readonly aside: Re
     );
 }
 
+/** Controls that belong together: side by side when they fit. */
+export function FieldRow({ children }: Children) {
+    return (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:*:min-w-0 sm:*:flex-1">
+            {children}
+        </div>
+    );
+}
+
+/** Short options in columns, such as the colors of a product. */
+export function ChoiceGrid({ children }: Children) {
+    return <div className="grid gap-3 sm:grid-cols-2">{children}</div>;
+}
+
+/** One element of a list that is edited in the page, with the button that takes it out. */
+export function RemovableBox({
+    label,
+    onRemove,
+    children
+}: Children & { readonly label: string; readonly onRemove: () => void }) {
+    return (
+        // biome-ignore lint/a11y/useSemanticElements: a fieldset would also disable its content
+        <div
+            role="group"
+            aria-label={label}
+            className="flex flex-col gap-3 rounded-control border border-line p-3"
+        >
+            <div className="flex items-center justify-between gap-2">
+                <p className="font-emphasis text-label">{label}</p>
+                <IconButton label={`Quitar: ${label}`} icon={Trash2} onClick={onRemove} />
+            </div>
+            {children}
+        </div>
+    );
+}
+
 /** White box with an optional title. `isNarrow` suits a short form. */
 export function Card({
     title,
@@ -54,13 +92,17 @@ export function Card({
     readonly action?: ReactNode;
     readonly isNarrow?: boolean;
 }) {
+    const id = useId();
     return (
         <section
+            aria-labelledby={title === undefined ? undefined : id}
             className={`rounded-card border border-line bg-surface p-card ${isNarrow ? 'max-w-form' : ''}`}
         >
             {title !== undefined && (
                 <div className="mb-gap flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-strong text-section">{title}</h2>
+                    <h2 id={id} className="font-strong text-section">
+                        {title}
+                    </h2>
                     {action}
                 </div>
             )}

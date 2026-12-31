@@ -1,11 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { type QueryKey, useMutation, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
-import type { FieldValues } from 'react-hook-form';
 import { ConfirmDialog } from '../../components/ui/Modal.tsx';
 import { useNotify } from '../../components/ui/messages.tsx';
 import { describeError, type ErrorOverrides } from '../../lib/api-error.ts';
-import type { ContentAction, ContentRow } from './content.api.ts';
-import { ACTION_LABELS, type ContentSection, DANGEROUS_ACTIONS } from './content-section.ts';
+import type { ContentAction } from './content.api.ts';
+import { ACTION_LABELS, DANGEROUS_ACTIONS } from './content-section.ts';
 
 const DONE: Readonly<Record<ContentAction, string>> = {
     publish: 'Se publicó',
@@ -21,15 +20,28 @@ const OVERRIDES: Partial<Readonly<Record<ContentAction, ErrorOverrides>>> = {
     purge: { conflict: 'No se puede borrar porque todavía se usa en otra parte.' }
 };
 
+/** What the actions need to know of a kind of content. */
+export interface ActionTarget {
+    readonly api: {
+        readonly key: QueryKey;
+        readonly detailQuery: (input: { readonly id: string }) => { readonly queryKey: QueryKey };
+        readonly run: (input: {
+            readonly id: string;
+            readonly action: ContentAction;
+        }) => Promise<void>;
+    };
+    readonly texts: { readonly one: string; readonly hiding: string };
+}
+
 /**
  * Publishes, archives, deletes and restores. `start` runs the action, or asks first if it
  * hides or removes something. `dialog` has to be in the page.
  */
-export function useContentAction<TRow extends ContentRow, TValues extends FieldValues>({
+export function useContentAction<TRow extends { readonly id: string; readonly name: string }>({
     section,
     onDone
 }: {
-    readonly section: ContentSection<TRow, TValues>;
+    readonly section: ActionTarget;
     readonly onDone?: (action: ContentAction) => void;
 }): {
     readonly start: (input: { readonly action: ContentAction; readonly row: TRow }) => void;

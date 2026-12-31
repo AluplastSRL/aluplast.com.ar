@@ -1,5 +1,16 @@
 # Progreso
 
+## 31/12/2026: panel P4, editor de productos
+
+- Listado con filtros y papelera, y editor por pestañas: general, sitios, líneas y colores, modelos, variantes y precios, archivos, filtros y relacionados. Funcionamiento en `docs/panel/README.md`.
+- **Cambios en la API:** líneas, modelos y variantes nuevos quedan al final y se pueden ordenar. Un relacionado en la papelera puede quedar, pero no agregarse. Un video de YouTube se guarda una sola vez y se puede volver a usar.
+- **Encontrado por el recorrido:** los errores dentro de beneficios, grupos y medidas no se mostraban. Corregido con prueba de regresión.
+- **Revisión independiente:** un hallazgo alto, tres medios y cinco bajos. Corregidos: video de YouTube que no se podía agregar dos veces, `0.125` leído como 125, ventana de edición que pasaba a crear si otra persona borraba lo editado, texto falso sobre los colores de las variantes, cierre de ventanas sin preguntar, aviso confuso al agregar a un sitio y compatibilidad de navegadores.
+- **Queda como está:** dos personas que reemplacen la misma lista en el mismo instante pueden pisarse. Si no es al mismo tiempo, el panel avisa.
+- **A definir:** hoy se puede dejar de ofrecer un color que una variante usa. El panel avisa y la variante lo conserva; la ficha pública no trae el nombre de ese color.
+- Evidencia: lint, controles, tipos, unitarias, build, integración con PostgreSQL y diez pruebas de navegador aprobadas. Capturas revisadas en escritorio y celular.
+- Sin verificar: lector de pantalla real y teléfono real.
+
 ## 31/12/2026: panel P3, base del catálogo y archivos
 
 - Categorías en dos niveles, líneas, colores y telas, atributos con sus opciones, y filtros de cada categoría. Alta, edición, publicación, papelera, orden y subida de imágenes.

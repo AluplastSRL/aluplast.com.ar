@@ -39,11 +39,24 @@ Código en `apps/admin`: TanStack Start, React, Tailwind y Radix. Plan y etapas 
 ## Pruebas
 `pnpm test:e2e` crea una base temporal con un administrador, prueba con las compilaciones de producción y la borra al terminar. No toca la base de desarrollo. Para una sola prueba, con todo compilado: `pnpm --filter @repo/e2e test:e2e panel-access`.
 
-La API permite cinco ingresos por minuto y por dirección. Las pruebas que ingresan muchas veces tienen que reutilizar la sesión.
+La API permite cinco ingresos por minuto y por dirección. Las pruebas del administrador reutilizan la sesión que guarda `session.setup.ts`, con `test.use({ storageState: ADMIN_SESSION })`.
 
 ## Pendiente
 - El logo es el provisorio, reconstruido del sitio anterior.
 - El correo de recuperación no llega hasta conectar Brevo. Mientras tanto, un administrador genera el enlace desde Usuarios.
+
+## Productos
+Código en `features/products`. Un producto se crea con sus datos comunes y después aparecen las demás pestañas. La pestaña abierta está en la dirección.
+- **Tres formas de guardar:** General y cada sitio son formularios con su botón. Líneas, modelos y variantes se guardan de a uno, al momento, con `PartsCard`. Colores, archivos, filtros y relacionados se guardan como lista completa, con `usePartDraft`.
+- **Dos personas a la vez:** antes de reemplazar una lista se mira si otra persona la cambió. Si es así, avisa una vez; guardar de nuevo deja la propia. La comparación la hace el panel justo antes de enviar: dos personas que guarden en el mismo instante todavía pueden pisarse.
+- **Sin guardar:** cada parte lo informa con `useReportUnsaved`. La pestaña lo marca y la página pregunta antes de salir.
+- **Pestañas ocultas:** Filtros, si no hay atributos creados. Quien solo mira tampoco ve las vacías.
+- **Números:** `NumberField` lee `1.500` como mil quinientos y `70,5` o `70.5` como setenta y medio. Lo que no entiende no se guarda, y al salir del campo muestra cómo lo leyó. Los precios se escriben en unidades y viajan en centavos.
+- **Precios:** vacío significa sin precio. Se ven en los sitios solo si el producto tiene marcado «Mostrar el precio». Una variante nueva empieza «A consultar» y con impuestos sin confirmar.
+- **Archivos:** se suben al momento y se asocian al guardar. La primera imagen de la galería es la portada. Un video de YouTube se agrega con su dirección.
+- **Colores en uso:** si se desmarca un color que usa una variante, el panel lo avisa y la variante lo conserva. La API no lo impide.
+- **Errores dentro de una lista:** usar `messageAt`. El `get` de React Hook Form no encuentra nada si empieza desde una lista.
+- **Agregar una pestaña:** crear su componente, sumarla a `TAB_IDS` y a la lista de `ProductPage`, y nombrar sus partes sin guardar con el nombre de la pestaña.
 
 ## Catálogo y base común de contenido
 Código en `features/content` (lo común), `features/catalog` y `features/media`.

@@ -9,6 +9,7 @@ import { IconButton } from './Button.tsx';
 export interface SortableItem {
     readonly id: string;
     readonly label: string;
+    readonly picture?: ReactNode;
     /** Extra data next to the name. */
     readonly detail?: ReactNode;
     /** Buttons of the row, besides the ones that move it. */
@@ -75,7 +76,7 @@ export function SortableList({
 }
 
 function SortableRow({
-    item: { id, label, detail, actions },
+    item: { id, label, picture, detail, actions },
     index,
     total,
     isDisabled,
@@ -103,6 +104,7 @@ function SortableRow({
                     <GripVertical size={18} />
                 </span>
             )}
+            {picture}
             <span className="min-w-0 flex-1 break-words px-1 text-label">
                 {label}
                 {detail !== undefined && <span className="block text-muted">{detail}</span>}

@@ -29,14 +29,23 @@ export function Quote({ children }: { readonly children: string }) {
 /** Address of email, phone or another site. */
 export function ExternalLink({
     href,
+    isNewTab = false,
     children
 }: {
     readonly href: string;
+    /** Keeps the page open, for example while something is being edited. */
+    readonly isNewTab?: boolean;
     readonly children: string;
 }) {
     return (
-        <a href={href} rel="noreferrer" className="break-words text-primary underline">
+        <a
+            href={href}
+            rel="noreferrer"
+            target={isNewTab ? '_blank' : undefined}
+            className="break-words text-primary underline"
+        >
             {children}
+            {isNewTab && <span className="sr-only"> (se abre en otra pestaña)</span>}
         </a>
     );
 }

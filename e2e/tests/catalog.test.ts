@@ -1,17 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
-import { ADMIN, fillSignIn, PANEL_URL } from './support.ts';
+import { ADMIN_SESSION, API_URL, PANEL_URL, PICTURE } from './support.ts';
 
-const API_URL = 'http://127.0.0.1:4324/api/v1';
-
-/** Red picture of one pixel. */
-const PICTURE = {
-    name: 'foto.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
-        'base64'
-    )
-};
+test.use({ storageState: ADMIN_SESSION });
 
 const nameField = (page: Page) => page.getByLabel('Nombre', { exact: true });
 const addressField = (page: Page) => page.getByLabel('Dirección', { exact: true });
@@ -31,7 +21,6 @@ async function addOption({ page, name }: { readonly page: Page; readonly name: s
 test('everything that a product needs is loaded and published', async ({ page, request }) => {
     test.setTimeout(60_000);
     await page.goto(`${PANEL_URL}/catalogo/atributos/`);
-    await fillSignIn({ page, ...ADMIN });
 
     // An attribute with its options, sorted with the keyboard and by dragging.
     await page.getByRole('button', { name: 'Nuevo atributo' }).click();
