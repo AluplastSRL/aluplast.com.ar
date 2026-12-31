@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
 
@@ -28,6 +29,11 @@ function server({
             PORT: String(port),
             MEDIA_MODE: 'local',
             DATABASE_URL,
+            AUTH_SECRET: `${randomUUID()}${randomUUID()}`,
+            API_URL: 'http://127.0.0.1:4324',
+            ADMIN_URL: 'http://127.0.0.1:4323',
+            WEB_URL: 'http://127.0.0.1:4321',
+            DESIGN_URL: 'http://127.0.0.1:4322',
             ASTRO_TELEMETRY_DISABLED: '1',
             NODE_OPTIONS: `--import ${register}`
         }

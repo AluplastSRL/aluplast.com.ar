@@ -1,11 +1,40 @@
 import { z } from 'zod';
 
+const webOrigin = z.url({ protocol: /^https?$/ });
+
 /** Environment of the HTTP API. */
 export const apiEnvSchema = z.object({
     HOST: z.string().min(1).default('127.0.0.1'),
     PORT: z.coerce.number().int().min(1).max(65535).default(4324),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-    LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info')
+    LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+    /** Without a value it behaves as production, which is the strict mode. */
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
+    /** Signs sessions and preview links. Changing it closes every session. */
+    AUTH_SECRET: z.string().min(32),
+    /** Public addresses. They define cookies, links and the allowed origins. */
+    API_URL: webOrigin,
+    ADMIN_URL: webOrigin,
+    WEB_URL: webOrigin,
+    DESIGN_URL: webOrigin,
+    /** Header where the trusted proxy writes the visitor address. Never guess it. */
+    CLIENT_IP_HEADER: z
+        .string()
+        .regex(/^[a-z0-9-]+$/)
+        .optional(),
+    /** Comma-separated addresses that receive the notice of each order. */
+    ORDER_NOTIFICATION_EMAILS: z
+        .string()
+        .default('')
+        .transform((value) =>
+            value
+                .split(',')
+                .map((email) => email.trim())
+                .filter((email) => email !== '')
+        )
+        .pipe(z.array(z.email())),
+    /** Folder of the uploaded files while there is no external storage. */
+    MEDIA_DIRECTORY: z.string().min(1).default('.media')
 });
 
 /** Public media settings consumed by the Astro sites. */

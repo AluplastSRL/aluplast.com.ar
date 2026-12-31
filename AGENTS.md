@@ -30,7 +30,7 @@ El resto de `docs/` (v0.5) es referencia preliminar. Una propuesta no es una apr
 | `scripts/legacy-catalog` | Extracción manual del sitio anterior | |
 | `e2e` | Pruebas Playwright | |
 
-Stack aprobado y todavía sin incorporar: Better Auth, React Hook Form, Radix, Cloudinary (multimedia pública), R2 (backups), Brevo (correo transaccional) y Sentry. Se despliega con Docker en Coolify.
+Stack aprobado y todavía sin incorporar: React Hook Form, Radix, Cloudinary (multimedia pública), R2 (backups), Brevo (correo transaccional) y Sentry. Se despliega con Docker en Coolify.
 
 ## Comandos
 Requiere Node 22 y Docker. La versión de pnpm está fijada en `package.json`.
@@ -40,6 +40,7 @@ pnpm install --frozen-lockfile
 pnpm db:start            # PostgreSQL local
 pnpm db:migrate          # migraciones pendientes
 pnpm db:seed             # datos ficticios, solo local
+pnpm admin:create        # primer administrador del panel
 pnpm dev                 # las cuatro apps
 pnpm lint
 pnpm typecheck

@@ -3,11 +3,19 @@ import { apiEnvSchema, parseEnv } from '@repo/config';
 import { createDbClient } from '@repo/db';
 import { createLogger } from '@repo/logger';
 import { createApp } from './app.ts';
+import { createAuth } from './auth/auth.ts';
+import { createApiConfig } from './core/config.ts';
 
 const env = parseEnv({ schema: apiEnvSchema, source: process.env });
+const config = createApiConfig({ env });
 const logger = createLogger({ level: env.LOG_LEVEL });
 const database = createDbClient({ connectionString: env.DATABASE_URL });
-const app = createApp({ checkDatabase: database.ping, logger });
+const { db } = database;
+const auth = createAuth({ db, config, logger });
+const app = createApp({
+    checkDatabase: database.ping,
+    services: { db, auth, config, logger }
+});
 
 const server = serve({ fetch: app.fetch, hostname: env.HOST, port: env.PORT }, ({ port }) => {
     logger.info({ message: 'API listening', context: { port } });

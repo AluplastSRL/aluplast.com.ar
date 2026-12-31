@@ -15,6 +15,7 @@ export * from './content/branch.schema.ts';
 export * from './content/faq.schema.ts';
 export * from './content/news.schema.ts';
 export * from './content/partner.schema.ts';
+export * from './content/paths.ts';
 export * from './content/preview.schema.ts';
 export * from './content/project.schema.ts';
 export * from './content/redirect.schema.ts';
