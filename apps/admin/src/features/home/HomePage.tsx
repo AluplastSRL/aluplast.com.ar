@@ -1,9 +1,5 @@
-import {
-    type CurrentUserResponse,
-    emailOutboxListResponseSchema,
-    type OrderAdminResponse
-} from '@repo/schemas';
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { CurrentUserResponse, OrderAdminResponse } from '@repo/schemas';
+import { useQuery } from '@tanstack/react-query';
 import { navigationFor } from '../../components/layout/navigation.ts';
 import { Callout } from '../../components/ui/Badge.tsx';
 import { CardGrid, Stack } from '../../components/ui/layout.tsx';
@@ -11,24 +7,10 @@ import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { ShortList } from '../../components/ui/ShortList.tsx';
 import { CardLink, Hint, TextLink } from '../../components/ui/text.tsx';
-import { apiRequest } from '../../lib/api-client.ts';
 import { formatDateTime } from '../../lib/dates.ts';
+import { emailsQuery } from '../emails/emails.api.ts';
 import { type OrderFilters, ordersQuery } from '../orders/orders.api.ts';
 import { ContentDrafts } from './ContentDrafts.tsx';
-
-/** Number of emails that used all their attempts. */
-const failedEmailsQuery = queryOptions({
-    queryKey: ['emails', 'failed'],
-    queryFn: async ({ signal }) => {
-        const { total } = await apiRequest({
-            path: '/api/v1/admin/email-outbox',
-            query: { status: 'failed', pageSize: 1 },
-            schema: emailOutboxListResponseSchema,
-            signal
-        });
-        return total;
-    }
-});
 
 /** What needs attention today, according to the permissions. */
 export function HomePage({ user }: { readonly user: CurrentUserResponse }) {
@@ -105,14 +87,20 @@ function Orders({
     );
 }
 
+const FAILED = { estado: 'failed' } as const;
+
 function FailedEmails() {
-    const { data: total = 0, error } = useQuery(failedEmailsQuery);
+    const { data, error } = useQuery(emailsQuery({ filters: FAILED, pageSize: 1 }));
+    const total = data?.total ?? 0;
     if (total === 0) return <ErrorMessage error={error} />;
     return (
         <Callout tone="warning">
             {total === 1
-                ? 'Hay un correo que no se pudo enviar.'
-                : `Hay ${total} correos que no se pudieron enviar.`}
+                ? 'Hay un correo que no se pudo enviar. '
+                : `Hay ${total} correos que no se pudieron enviar. `}
+            <TextLink to="/correos/" search={FAILED}>
+                Ver correos fallidos
+            </TextLink>
         </Callout>
     );
 }

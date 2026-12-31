@@ -7,6 +7,11 @@ export function Hint({ children }: { readonly children: ReactNode }) {
     return <p className="text-label text-muted">{children}</p>;
 }
 
+/** Title of a part inside a card or a window. */
+export function SubTitle({ children }: { readonly children: ReactNode }) {
+    return <h3 className="mb-1 font-emphasis">{children}</h3>;
+}
+
 /** Value that can be long and has no spaces, such as an email. */
 export function Unbroken({ children }: { readonly children: ReactNode }) {
     return <span className="break-all">{children}</span>;

@@ -6,10 +6,12 @@ import {
     FolderTree,
     Hammer,
     Handshake,
+    History,
     House,
     Layers,
     ListFilter,
     type LucideIcon,
+    Mail,
     MapPin,
     Newspaper,
     Package,
@@ -39,7 +41,9 @@ interface NavigationItem {
         | '/contenido/resenas/'
         | '/sitios/'
         | '/redirecciones/'
-        | '/usuarios/';
+        | '/usuarios/'
+        | '/auditoria/'
+        | '/correos/';
     readonly icon: LucideIcon;
     /** Title of the part of the menu where it goes. `null` means before all of them. */
     readonly group: 'Catálogo' | 'Contenido' | 'Sitios' | 'Sistema' | null;
@@ -167,6 +171,20 @@ const NAVIGATION: readonly NavigationItem[] = [
         icon: Users,
         group: 'Sistema',
         permission: 'users:manage'
+    },
+    {
+        label: 'Auditoría',
+        to: '/auditoria/',
+        icon: History,
+        group: 'Sistema',
+        permission: 'audit:read'
+    },
+    {
+        label: 'Correos',
+        to: '/correos/',
+        icon: Mail,
+        group: 'Sistema',
+        permission: 'emails:manage'
     }
 ];
 
