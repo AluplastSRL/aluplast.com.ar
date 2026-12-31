@@ -1,7 +1,6 @@
 import type { CurrentUserResponse, ProductAdminResponse } from '@repo/schemas';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { z } from 'zod';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card, Row, Stack } from '../../components/ui/layout.tsx';
 import { ErrorState, LoadingState } from '../../components/ui/messages.tsx';
@@ -19,29 +18,13 @@ import { LinesTab } from './LinesTab.tsx';
 import { MediaTab } from './MediaTab.tsx';
 import { ModelsTab } from './ModelsTab.tsx';
 import { PRODUCT_ACTIONS } from './product-actions.ts';
+import type { TabId } from './product-filters.ts';
 import { productQuery } from './products.api.ts';
 import { RelationsTab } from './RelationsTab.tsx';
 import { SiteStatuses } from './SiteStatuses.tsx';
 import { SitesTab } from './SitesTab.tsx';
 import { UnsavedPartsProvider, useUnsavedParts } from './unsaved-parts.tsx';
 import { VariantsTab } from './VariantsTab.tsx';
-
-const TAB_IDS = [
-    'general',
-    'sitios',
-    'lineas',
-    'modelos',
-    'variantes',
-    'archivos',
-    'filtros',
-    'relacionados'
-] as const;
-type TabId = (typeof TAB_IDS)[number];
-
-/** The open tab is in the address, to share it or go back to it. */
-export const productTabSchema = z.object({
-    pestana: z.enum(TAB_IDS).optional().catch(undefined)
-});
 
 const back = <TextLink to="/catalogo/productos/">Volver a productos</TextLink>;
 

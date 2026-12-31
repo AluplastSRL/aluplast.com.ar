@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { FinishesPage, finishFiltersSchema } from '../../../../features/catalog/FinishesPage.tsx';
+import { FinishesPage } from '../../../../features/catalog/FinishesPage.tsx';
+import { finishFiltersSchema } from '../../../../features/catalog/filters.ts';
 import { assertPermission } from '../../../../features/session/session.ts';
 import { pageTitle } from '../../../../lib/page-title.ts';
 

@@ -1,8 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import {
-    CategoriesPage,
-    categoryFiltersSchema
-} from '../../../../features/catalog/CategoriesPage.tsx';
+import { CategoriesPage } from '../../../../features/catalog/CategoriesPage.tsx';
+import { categoryFiltersSchema } from '../../../../features/catalog/filters.ts';
 import { assertPermission } from '../../../../features/session/session.ts';
 import { pageTitle } from '../../../../lib/page-title.ts';
 

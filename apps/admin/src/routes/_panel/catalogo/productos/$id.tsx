@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ProductPage, productTabSchema } from '../../../../features/products/ProductPage.tsx';
+import { ProductPage } from '../../../../features/products/ProductPage.tsx';
+import { productTabSchema } from '../../../../features/products/product-filters.ts';
 import { assertPermission } from '../../../../features/session/session.ts';
 import { pageTitle } from '../../../../lib/page-title.ts';
 

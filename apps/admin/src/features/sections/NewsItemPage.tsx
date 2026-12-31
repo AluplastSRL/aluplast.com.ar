@@ -10,13 +10,8 @@ import { Card, Stack } from '../../components/ui/layout.tsx';
 import { NEWS_KIND_LABELS, SOCIAL_NETWORK_LABELS } from '../../lib/labels.ts';
 import { ContentEditor, type ContentFields } from '../content/ContentEditor.tsx';
 import { NameFields, OPTIONAL_TEXT } from '../content/form-controls.tsx';
-import {
-    DateControl,
-    FixedSelect,
-    MarkdownControl,
-    SeoCard,
-    SiteField
-} from '../content/section-fields.tsx';
+import { MarkdownControl } from '../content/MarkdownControl.tsx';
+import { DateControl, FixedSelect, SeoCard, SiteField } from '../content/section-fields.tsx';
 import { GalleryCard } from './GalleryCard.tsx';
 import type { NewsValues } from './news-form.ts';
 import { pageAddressHint } from './page-texts.ts';

@@ -1,5 +1,14 @@
 # Progreso
 
+## 31/12/2026: límites y compresión de la API, y peso del panel
+
+- **Límites:** uno general por dirección y otro para las exportaciones por usuario, además de los que ya tenían el ingreso y los pedidos. Lista completa en `docs/backend/api.md`.
+- **Compresión:** las respuestas de la API viajan con gzip. Los archivos del panel ya se servían comprimidos.
+- **Peso del panel:** la primera descarga bajó de 445 a 197 KB comprimidos. Seis rutas importaban sus filtros u otros datos desde el archivo de una pantalla, y así arrastraban el editor de textos y otros componentes. Una prueba evita que vuelva a pasar.
+- **Medición de la API** en esta máquina, sin red, con 3000 productos y 60.000 registros de auditoría: listados y búsqueda entre 8 y 35 ms de mediana, última página de auditoría 76 ms, 200 pedidos simultáneos del listado público en 0,8 s. No mide un servidor real ni un producto con muchas variantes.
+- **Revisión independiente:** un hallazgo serio y tres menores, corregidos. El serio: sin `CLIENT_IP_HEADER`, detrás de un proxy, una sola visita podía agotar el límite de todas. Ahora, en producción y sin esa variable, el límite general no se aplica: hay que definirla al desplegar.
+- Evidencia: lint, controles, tipos, unitarias, build, integración con PostgreSQL y veinte pruebas de navegador aprobadas.
+
 ## 31/12/2026: panel P6, auditoría, correos y revisión final
 
 - Con esta etapa quedan hechas las seis del plan del panel.

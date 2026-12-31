@@ -1,4 +1,5 @@
 import { bodyLimit } from 'hono/body-limit';
+import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { createAuthRoutes } from './auth/auth.routes.ts';
@@ -7,6 +8,7 @@ import { requireSession, requireTrustedOrigin } from './auth/middleware.ts';
 import { resolveClientIp } from './core/client-ip.ts';
 import type { AppEnv, AppServices } from './core/context.ts';
 import { ApiError, describeError, fromDatabaseError, notFound } from './core/errors.ts';
+import { rateLimit } from './core/rate-limit.ts';
 import { createRouter } from './core/router.ts';
 import { createAuditRoutes } from './features/audit/audit.routes.ts';
 import { createCatalogRoutes } from './features/catalog/catalog.routes.ts';
@@ -25,6 +27,9 @@ import { createUserRoutes } from './features/users/users.routes.ts';
 export const API_PATH = '/api/v1';
 
 const JSON_LIMIT = 1024 * 1024;
+
+/** Far above normal use of the panel: it only stops floods. */
+const REQUESTS_PER_MINUTE = 1200;
 
 /** Builds the HTTP application. Dependencies are injected to keep it testable. */
 export function createApp({
@@ -90,6 +95,13 @@ export function createApp({
         if (isPanel) return adminCors(c, next);
         return cors({ origin: Object.values(config.siteUrls) })(c, next);
     });
+    // After the origin headers, so the panel can read the answer and explain it.
+    // Behind a proxy that does not say who visits, everybody would share one limit and a
+    // single visitor could close the API to the rest.
+    if (!config.isProduction || config.clientIpHeader !== null) {
+        app.use('/api/*', rateLimit({ limit: REQUESTS_PER_MINUTE, windowMs: 60_000 }));
+    }
+    app.use(`${API_PATH}/*`, compress());
     const jsonLimit = bodyLimit({
         maxSize: JSON_LIMIT,
         onError: () => {

@@ -9,43 +9,22 @@ import {
 } from 'react-hook-form';
 import { SelectField, TextAreaField, TextField } from '../../components/ui/fields.tsx';
 import { Card, Stack } from '../../components/ui/layout.tsx';
-import { MarkdownField } from '../../components/ui/MarkdownField.tsx';
 import { DateField } from '../../components/ui/value-fields.tsx';
 import { ImageField, VideoField } from '../media/ImageField.tsx';
 import { OPTIONAL_TEXT } from './form-controls.tsx';
 import type { OrderGroup } from './OrderDialog.tsx';
 
-interface ControlledField<TValues extends FieldValues> {
+/** Where a field of a form is. */
+export interface ControlledField<TValues extends FieldValues> {
     readonly control: Control<TValues>;
     readonly name: Path<TValues>;
 }
 
-type FieldOf<TField extends (props: never) => unknown> = Omit<
+/** What a field accepts besides what the form controls. */
+export type FieldOf<TField extends (props: never) => unknown> = Omit<
     Parameters<TField>[0],
     'value' | 'error' | 'onChange'
 >;
-
-/** Long text of a form. */
-export function MarkdownControl<TValues extends FieldValues>({
-    control,
-    name,
-    ...props
-}: ControlledField<TValues> & FieldOf<typeof MarkdownField>) {
-    return (
-        <Controller
-            control={control}
-            name={name}
-            render={({ field, fieldState }) => (
-                <MarkdownField
-                    {...props}
-                    value={field.value ?? null}
-                    error={fieldState.error?.message}
-                    onChange={field.onChange}
-                />
-            )}
-        />
-    );
-}
 
 /** Picture of a form. */
 export function ImageControl<TValues extends FieldValues>({

@@ -3,12 +3,10 @@ import {
     type ProductAdminListItem,
     PUBLICATION_STATUSES,
     SITE_LABELS,
-    SITES,
-    siteSchema
+    SITES
 } from '@repo/schemas';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { z } from 'zod';
 import { ActionsMenu } from '../../components/ui/ActionsMenu.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import type { Column } from '../../components/ui/DataTable.tsx';
@@ -25,20 +23,10 @@ import { contentFilterFields, toContentQuery } from '../content/content.api.ts';
 import { ACTION_LABELS, DANGEROUS_ACTIONS } from '../content/content-section.ts';
 import { useContentAction } from '../content/use-content-action.tsx';
 import { PRODUCT_ACTIONS } from './product-actions.ts';
+import { type ProductFilters, productFiltersSchema } from './product-filters.ts';
 import { categoryOptions } from './product-parts.ts';
 import { productsQuery } from './products.api.ts';
 import { SiteStatuses } from './SiteStatuses.tsx';
-
-const id = z.uuid().optional().catch(undefined);
-
-/** Filters of the list, as they appear in the address. */
-export const productFiltersSchema = z.object({
-    ...contentFilterFields,
-    sitio: siteSchema.optional().catch(undefined),
-    categoria: id,
-    linea: id
-});
-type ProductFilters = z.infer<typeof productFiltersSchema>;
 
 const COLUMNS: readonly Column<ProductAdminListItem>[] = [
     {
@@ -136,7 +124,11 @@ export function ProductsPage({
                     <SelectField
                         label="Categoría"
                         value={categoryId ?? ''}
-                        onChange={({ target }) => onFilter({ categoria: id.parse(target.value) })}
+                        onChange={({ target }) =>
+                            onFilter({
+                                categoria: productFiltersSchema.shape.categoria.parse(target.value)
+                            })
+                        }
                     >
                         <option value="">Todas</option>
                         {SITES.filter((value) => site === undefined || value === site).map(
@@ -157,7 +149,11 @@ export function ProductsPage({
                     <SelectField
                         label="Línea"
                         value={lineId ?? ''}
-                        onChange={({ target }) => onFilter({ linea: id.parse(target.value) })}
+                        onChange={({ target }) =>
+                            onFilter({
+                                linea: productFiltersSchema.shape.linea.parse(target.value)
+                            })
+                        }
                     >
                         <option value="">Todas</option>
                         {lines.data?.map((line) => (
