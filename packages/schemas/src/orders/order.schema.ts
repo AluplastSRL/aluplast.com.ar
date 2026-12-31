@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
     emailSchema,
+    freeText,
     idSchema,
     nameSchema,
     phoneSchema,
@@ -61,7 +62,7 @@ export const orderItemInsertSchema = z.strictObject({
     variantId: idSchema.nullable().optional(),
     quantity: z.int().min(1).max(9999),
     configuration: orderItemConfigurationSchema.optional(),
-    notes: z.string().trim().min(1).max(1000).nullable().optional()
+    notes: freeText({ max: 1000 }).nullable().optional()
 });
 export type OrderItemInsert = z.infer<typeof orderItemInsertSchema>;
 
@@ -72,7 +73,7 @@ export const orderInsertSchema = z
         idempotencyKey: z.uuid(),
         customer: orderCustomerSchema,
         items: z.array(orderItemInsertSchema).min(1).max(50),
-        message: z.string().trim().min(1).max(3000).nullable().optional(),
+        message: freeText({ max: 3000 }).nullable().optional(),
         /** Hidden field: people leave it empty and automated senders fill it. */
         website: z.string().max(200).optional()
     })
@@ -160,7 +161,7 @@ export const orderEventSchema = z.object({
 });
 export type OrderEvent = z.infer<typeof orderEventSchema>;
 
-const noteSchema = z.string().trim().min(1).max(2000);
+const noteSchema = freeText({ max: 2000 });
 
 export const orderAssignSchema = z.strictObject({ assigneeId: idSchema });
 export type OrderAssign = z.infer<typeof orderAssignSchema>;

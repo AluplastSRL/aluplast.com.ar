@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema, timestampFields, timestampSchema } from '../common/fields.ts';
+import { freeText, idSchema, timestampFields, timestampSchema } from '../common/fields.ts';
 import {
     asUpdate,
     idParamsSchema,
@@ -27,7 +27,7 @@ export const redirectSchema = z.object({
     fromPath: redirectSourcePathSchema,
     toPath: redirectTargetPathSchema,
     origin: redirectOriginSchema,
-    note: z.string().trim().min(1).max(500).nullable(),
+    note: freeText({ max: 500 }).nullable(),
     ...timestampFields
 });
 export type Redirect = z.infer<typeof redirectSchema>;

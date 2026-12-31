@@ -1,5 +1,13 @@
 # Progreso
 
+## 31/12/2026: catálogo y archivos en la API (B4)
+
+- Rutas del panel y públicas de categorías, líneas, terminaciones, atributos, productos y archivos, con papelera, redirecciones, filtros, vista previa y auditoría. Funcionamiento en `docs/backend/api.md`.
+- Evidencia: 60 pruebas de integración de la API con PostgreSQL y 17 unitarias. Lint, tipos, build y controles aprobados.
+- Revisión independiente: tres hallazgos altos y cuatro medios, todos corregidos. Los principales: fotos de una línea oculta que seguían como portada, dirección de subida que podía reemplazar un archivo ya confirmado y bloqueo cruzado al relacionar dos productos a la vez.
+- Al restaurar, lo que fue público vuelve archivado y no como borrador: así un cambio de URL posterior deja su 301.
+- Los archivos se guardan en una carpeta local. En producción la subida responde 503 hasta conectar Cloudinary.
+
 ## 31/12/2026: acceso, usuarios y permisos (B3)
 
 - Better Auth 1.7.32 dentro de la API, administración de usuarios, invitaciones, permisos por ruta, formato común de errores y comando `pnpm admin:create`. Funcionamiento en `docs/backend/acceso-y-permisos.md`.

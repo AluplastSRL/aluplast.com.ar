@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { singleLine } from './fields.ts';
+import { freeText, singleLine } from './fields.ts';
 
 export const MEASURE_UNITS = ['mm', 'cm', 'm', 'kg', 'deg'] as const;
 export const measureUnitSchema = z.enum(MEASURE_UNITS);
@@ -49,6 +49,6 @@ export type SpecificationGroup = z.infer<typeof specificationGroupSchema>;
 /** Commercial highlight. Some published features have text but no title. */
 export const featureSchema = z.strictObject({
     title: singleLine({ max: 200 }).nullable(),
-    text: z.string().trim().min(1).max(2000)
+    text: freeText({ max: 2000 })
 });
 export type Feature = z.infer<typeof featureSchema>;

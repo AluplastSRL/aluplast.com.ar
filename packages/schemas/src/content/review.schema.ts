@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+    freeText,
     idSchema,
     nameSchema,
     positionSchema,
@@ -24,7 +25,7 @@ export const reviewSchema = z.object({
     source: reviewSourceSchema,
     authorName: nameSchema,
     rating: z.int().min(1).max(5),
-    text: z.string().trim().min(1).max(4000).nullable(),
+    text: freeText({ max: 4000 }).nullable(),
     reviewedAt: timestampSchema.nullable(),
     sourceUrl: webUrlSchema.nullable(),
     branchId: idSchema.nullable(),

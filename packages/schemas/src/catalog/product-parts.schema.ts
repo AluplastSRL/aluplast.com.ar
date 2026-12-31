@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+    freeText,
     idSchema,
     markdownSchema,
     nameSchema,
@@ -49,7 +50,7 @@ export const productModelSchema = z.object({
     code: singleLine({ max: 60 }).nullable(),
     name: nameSchema,
     measures: z.array(measureSchema).max(30),
-    notes: z.string().trim().min(1).max(1000).nullable(),
+    notes: freeText({ max: 1000 }).nullable(),
     position: positionSchema
 });
 export type ProductModel = z.infer<typeof productModelSchema>;

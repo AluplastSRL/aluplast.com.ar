@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { accounts, users } from '@repo/db';
 import { createTestDatabase } from '@repo/db/testing';
 import { createLogger } from '@repo/logger';
@@ -34,7 +37,8 @@ export async function createTestApi({
 }: {
     readonly config?: Partial<ApiConfig>;
 } = {}) {
-    const config = { ...testConfig, ...overrides };
+    const mediaDirectory = mkdtempSync(path.join(tmpdir(), 'aluplast-media-'));
+    const config = { ...testConfig, mediaDirectory, ...overrides };
     const database = await createTestDatabase();
     const { db } = database;
     const logs: string[] = [];
@@ -45,10 +49,10 @@ export async function createTestApi({
     let addresses = 0;
 
     /** Sends a request. Every one comes from a new address unless a header says otherwise. */
-    const request = async (path: string, options: RequestOptions = {}): Promise<Response> => {
+    const request = async (route: string, options: RequestOptions = {}): Promise<Response> => {
         const { method = 'GET', body, cookie, headers } = options;
         addresses += 1;
-        return app.request(`${config.apiUrl}${path}`, {
+        return app.request(`${config.apiUrl}${route}`, {
             method,
             headers: {
                 origin: config.adminUrl,
@@ -83,6 +87,11 @@ export async function createTestApi({
         return { ...user, cookie };
     };
 
+    const drop = async (): Promise<void> => {
+        rmSync(mediaDirectory, { recursive: true, force: true });
+        await database.drop();
+    };
+
     return {
         app,
         services,
@@ -93,9 +102,31 @@ export async function createTestApi({
         request,
         signIn,
         createUser,
-        drop: database.drop
+        drop
     };
 }
+
+/** One-pixel PNG, valid for the upload checks. */
+export const PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64'
+);
+
+/** Client of the panel for one user: sends JSON, checks the status and reads the answer. */
+export function createPanel({ api, cookie }: { readonly api: TestApi; readonly cookie: string }) {
+    return async <T>(method: string, path: string, body?: unknown, status = 200): Promise<T> => {
+        const response = await api.request(`/api/v1/admin${path}`, { method, body, cookie });
+        const data = (await response.json()) as T;
+        if (response.status !== status) {
+            throw new Error(
+                `${method} ${path}: ${response.status} ${JSON.stringify(data)} ${api.logs.at(-1)}`
+            );
+        }
+        return data;
+    };
+}
+
+export type Panel = ReturnType<typeof createPanel>;
 
 export type TestApi = Awaited<ReturnType<typeof createTestApi>>;
 

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+    freeText,
     idSchema,
     markdownSchema,
     nameSchema,
@@ -25,7 +26,7 @@ import {
 import { mediaAdminResponseSchema, mediaPublicSchema } from '../media/media.schema.ts';
 
 /** Excerpt of an article or full text of a post, which can be long. */
-const newsSummarySchema = z.string().trim().min(1).max(5000);
+const newsSummarySchema = freeText({ max: 5000 });
 
 /**
  * Own article, with its page, or social network post, which only links to the network.

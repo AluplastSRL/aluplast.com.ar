@@ -6,8 +6,14 @@ import { AUTH_PATH } from './auth/auth.ts';
 import { requireSession, requireTrustedOrigin } from './auth/middleware.ts';
 import { resolveClientIp } from './core/client-ip.ts';
 import type { AppEnv, AppServices } from './core/context.ts';
-import { ApiError, fromDatabaseError, notFound } from './core/errors.ts';
+import { ApiError, describeError, fromDatabaseError, notFound } from './core/errors.ts';
 import { createRouter } from './core/router.ts';
+import { createCatalogRoutes } from './features/catalog/catalog.routes.ts';
+import { createPublicCatalogRoutes } from './features/catalog/public-catalog.routes.ts';
+import { createLocalMediaRoutes, createMediaRoutes } from './features/media/media.routes.ts';
+import { createLocalStorage, createUnavailableStorage } from './features/media/storage.ts';
+import { createPreviewRoutes } from './features/previews/previews.routes.ts';
+import { createProductRoutes } from './features/products/products.routes.ts';
 import { createUserRoutes } from './features/users/users.routes.ts';
 
 export const API_PATH = '/api/v1';
@@ -33,10 +39,9 @@ export function createApp({
                   ? new ApiError({ code: 'validation_failed', message: 'Malformed request' })
                   : fromDatabaseError({ error });
         if (known !== null) return c.json(known.toResponse(), known.status);
-        // Only the type is logged: messages of the database can contain personal data.
         logger.error({
             message: 'Unexpected error',
-            context: { requestId: c.get('requestId'), error: error.name }
+            context: { requestId: c.get('requestId'), ...describeError({ error }) }
         });
         const internal = new ApiError({ code: 'internal', message: 'Unexpected error' });
         return c.json(internal.toResponse(), internal.status);
@@ -64,30 +69,52 @@ export function createApp({
         await next();
         c.header('X-Request-Id', requestId);
     });
-    app.use('/api/*', secureHeaders());
+    app.use('/api/*', async (c, next) => {
+        // The sites show these files from another origin; everything else stays closed.
+        const isFile = c.req.path.startsWith(`${API_PATH}/local-media/`);
+        const policy = isFile ? 'cross-origin' : 'same-origin';
+        return secureHeaders({ crossOriginResourcePolicy: policy })(c, next);
+    });
     const adminCors = cors({ origin: config.adminUrl, credentials: true });
     app.use(`${AUTH_PATH}/*`, adminCors);
     app.use(`${API_PATH}/*`, async (c, next) => {
-        if (c.req.path.startsWith(`${API_PATH}/admin/`)) return adminCors(c, next);
+        const isPanel = ['/admin/', '/local-uploads/'].some((path) =>
+            c.req.path.startsWith(`${API_PATH}${path}`)
+        );
+        if (isPanel) return adminCors(c, next);
         return cors({ origin: Object.values(config.siteUrls) })(c, next);
     });
-    app.use(
-        '/api/*',
-        bodyLimit({
-            maxSize: JSON_LIMIT,
-            onError: () => {
-                throw new ApiError({ code: 'payload_too_large', message: 'The body is too large' });
-            }
-        })
-    );
-
+    const jsonLimit = bodyLimit({
+        maxSize: JSON_LIMIT,
+        onError: () => {
+            throw new ApiError({ code: 'payload_too_large', message: 'The body is too large' });
+        }
+    });
+    app.use('/api/*', async (c, next) => {
+        // Files are limited while they are received, by the size of their signed address.
+        const isUpload = c.req.path.startsWith(`${API_PATH}/local-uploads/`);
+        return isUpload ? next() : jsonLimit(c, next);
+    });
     app.route('/', createAuthRoutes({ services }));
     app.use(
         `${API_PATH}/admin/*`,
         requireTrustedOrigin({ origins: [config.adminUrl] }),
         requireSession({ auth })
     );
-    app.route(API_PATH, createUserRoutes({ services }));
+    const storage = config.isProduction
+        ? createUnavailableStorage()
+        : createLocalStorage({ config });
+    for (const router of [
+        createUserRoutes({ services }),
+        createCatalogRoutes({ services }),
+        createProductRoutes({ services }),
+        createMediaRoutes({ services, storage }),
+        createPreviewRoutes({ services }),
+        createPublicCatalogRoutes({ services }),
+        ...(config.isProduction ? [] : [createLocalMediaRoutes({ services })])
+    ]) {
+        app.route(API_PATH, router);
+    }
 
     app.openAPIRegistry.registerComponent('securitySchemes', 'session', {
         type: 'apiKey',
