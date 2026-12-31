@@ -1,0 +1,18 @@
+# Backend: mapa general
+
+Punto de entrada para personas y agentes. El alcance y las decisiones están en `docs/33-plan-backend.md`.
+
+| Tema | Archivo | Código |
+|---|---|---|
+| Enums, schemas, tipos y permisos | [schemas.md](schemas.md) | `packages/schemas` |
+
+## Recorrido de un dato
+1. `packages/schemas` define la forma y las reglas.
+2. `packages/db` guarda filas con esa misma forma.
+3. `apps/api` valida la entrada con el schema, aplica permisos y responde con el schema público o el del panel.
+4. Los sitios y el panel importan los tipos desde `@repo/schemas`.
+
+## Reglas transversales
+- Un valor comercial desconocido es `null`. Nunca se reemplaza por cero, vacío ni un valor supuesto.
+- Las respuestas públicas tienen su propio schema. No se devuelve una fila de la base.
+- Las fechas son texto ISO 8601 en UTC. El dinero son centavos enteros con moneda.
