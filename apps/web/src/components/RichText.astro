@@ -1,0 +1,15 @@
+---
+import { readRichText } from '../lib/rich-text.ts';
+import RichNodes from './RichNodes.astro';
+
+/** Long text written in the panel, with its format. `title` avoids repeating the page one. */
+interface Props {
+    markdown: string;
+    level?: 2 | 3;
+    title?: string;
+}
+
+const { markdown, level = 2, title } = Astro.props;
+---
+
+<div class="rich-text"><RichNodes nodes={readRichText({ markdown, level, title })} /></div>

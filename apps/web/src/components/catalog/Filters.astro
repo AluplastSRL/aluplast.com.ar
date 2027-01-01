@@ -1,0 +1,89 @@
+---
+import type { Facet } from '@repo/schemas';
+import type { CatalogQuery } from '../../lib/catalog-query.ts';
+import type { NavigationLink } from '../../lib/navigation.ts';
+
+/** Sections of the catalog and filters of the list. Without JavaScript they use the button. */
+interface Props {
+    sections: readonly (NavigationLink & { readonly total: number; readonly isCurrent: boolean })[];
+    facets: readonly Facet[];
+    query: CatalogQuery;
+    path: string;
+}
+
+const { sections, facets, query, path } = Astro.props;
+const isChecked = (key: string, value: string) =>
+    key === 'line' ? query.line === value : (query.attributes[key]?.includes(value) ?? false);
+---
+
+<div class="flex flex-col gap-6">
+    {
+        sections.length > 0 && (
+            <nav aria-labelledby="secciones">
+                <h2 id="secciones" class="pb-1.5 font-title">
+                    Categorías
+                </h2>
+                <ul>
+                    {sections.map(({ name, href, total, isCurrent }) => (
+                        <li>
+                            <a
+                                {href}
+                                aria-current={isCurrent ? 'page' : undefined}
+                                class="flex min-h-11 items-center justify-between gap-3 aria-[current]:font-title"
+                            >
+                                {name}
+                                <span class="text-note text-muted">{total}</span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+        )
+    }
+    {
+        facets.length > 0 && (
+            <form action={path} data-filters class="flex flex-col gap-6">
+                {query.q !== null && <input type="hidden" name="q" value={query.q} />}
+                {facets.map(({ key, name, values }) => (
+                    <fieldset class="min-w-0">
+                        <legend class="pb-1.5 font-title">{name}</legend>
+                        <div class="-mx-2 max-h-84 overflow-y-auto px-2">
+                            {key === 'line' && (
+                                <label class="flex min-h-11 items-center gap-2.5">
+                                    <input
+                                        id="line"
+                                        type="radio"
+                                        name="line"
+                                        value=""
+                                        checked={query.line === null}
+                                        autocomplete="off"
+                                        class="size-5 flex-none accent-accent"
+                                    />
+                                    Todas
+                                </label>
+                            )}
+                            {values.map((item) => (
+                                <label class="flex min-h-11 items-center gap-2.5">
+                                    <input
+                                        id={`${key}-${item.value}`}
+                                        type={key === 'line' ? 'radio' : 'checkbox'}
+                                        name={key}
+                                        value={item.value}
+                                        checked={isChecked(key, item.value)}
+                                        autocomplete="off"
+                                        class="size-5 flex-none accent-accent"
+                                    />
+                                    <span class="grow">{item.name}</span>
+                                    <span class="text-note text-muted">{item.count}</span>
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
+                ))}
+                <button data-apply class="min-h-11.5 rounded-pill border-2 px-5 font-strong">
+                    Aplicar filtros
+                </button>
+            </form>
+        )
+    }
+</div>

@@ -9,8 +9,9 @@ import Partners from '../components/home/Partners.astro';
 import Projects from '../components/home/Projects.astro';
 import Reviews from '../components/home/Reviews.astro';
 import TrackRecord from '../components/home/TrackRecord.astro';
-import Message from '../components/Message.astro';
+import Unavailable from '../components/Unavailable.astro';
 import Page from '../layouts/Page.astro';
+import { markUnavailable } from '../lib/api.ts';
 import { getSiteUrls } from '../lib/env.ts';
 import { loadHome } from '../lib/home.ts';
 import { findMedia, loadSite } from '../lib/site.ts';
@@ -22,9 +23,7 @@ const home = site.isAvailable ? await loadHome({ categories: site.categories }) 
 const { hero, design_banner: banner, factory_video: video, track_record, home_seo } = site.contents;
 const mediaOf = (id: string | null | undefined) => findMedia({ media: site.media, id });
 if (!site.isAvailable) {
-    // A search engine comes back later instead of saving an incomplete page.
-    Astro.response.status = 503;
-    Astro.response.headers.set('Retry-After', '60');
+    markUnavailable({ response: Astro.response });
 }
 ---
 
@@ -65,9 +64,7 @@ if (!site.isAvailable) {
                 {home.partners.length > 0 && <Partners partners={home.partners} />}
             </>
         ) : (
-            <Message title="Volvemos en unos minutos">
-                El sitio no está disponible en este momento. Intente de nuevo más tarde.
-            </Message>
+            <Unavailable />
         )
     }
 </Page>

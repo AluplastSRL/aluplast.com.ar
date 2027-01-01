@@ -1,0 +1,26 @@
+---
+import CatalogPage from '../../components/catalog/CatalogPage.astro';
+import { markUnavailable } from '../../lib/api.ts';
+import { loadCatalog } from '../../lib/catalog.ts';
+import { readCatalogQuery } from '../../lib/catalog-query.ts';
+import { loadSite } from '../../lib/site.ts';
+
+const site = await loadSite();
+const category = site.categories.find(({ slug }) => slug === Astro.params.slug) ?? null;
+if (site.isAvailable && category === null) return new Response(null, { status: 404 });
+if (!site.isAvailable) markUnavailable({ response: Astro.response });
+const catalog = site.isAvailable
+    ? await loadCatalog({ url: Astro.url, category, response: Astro.response })
+    : { list: null, query: readCatalogQuery({ params: Astro.url.searchParams }) };
+if ('redirectTo' in catalog) return Astro.redirect(catalog.redirectTo);
+const parent = site.categories.find(({ id }) => id === category?.parentId);
+const picture = category?.cover ?? parent?.cover ?? null;
+---
+
+<CatalogPage
+    {site}
+    {category}
+    list={catalog.list}
+    query={catalog.query}
+    picture={picture?.kind === 'image' ? picture : null}
+/>

@@ -1,0 +1,22 @@
+---
+import CatalogPage from '../../components/catalog/CatalogPage.astro';
+import { markUnavailable } from '../../lib/api.ts';
+import { loadCatalog } from '../../lib/catalog.ts';
+import { findMedia, loadSite } from '../../lib/site.ts';
+
+const [site, catalog] = await Promise.all([
+    loadSite(),
+    loadCatalog({ url: Astro.url, category: null, response: Astro.response })
+]);
+if ('redirectTo' in catalog) return Astro.redirect(catalog.redirectTo);
+if (!site.isAvailable) markUnavailable({ response: Astro.response });
+const picture = findMedia({ media: site.media, id: site.contents.hero?.imageMediaId });
+---
+
+<CatalogPage
+    {site}
+    category={null}
+    list={site.isAvailable ? catalog.list : null}
+    query={catalog.query}
+    picture={picture?.kind === 'image' ? picture : null}
+/>

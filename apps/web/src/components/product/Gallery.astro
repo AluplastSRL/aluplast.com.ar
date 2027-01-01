@@ -1,0 +1,59 @@
+---
+import type { ProductFiles } from '../../lib/product-view.ts';
+import Picture from '../Picture.astro';
+
+/** Pictures of a product. Without JavaScript, the small ones open the file. */
+interface Props {
+    pictures: ProductFiles['pictures'];
+    name: string;
+}
+
+const { pictures, name } = Astro.props;
+const [first] = pictures;
+const altOf = (text: string | null) => text ?? name;
+---
+
+{
+    first ? (
+        <div>
+            <div class="relative aspect-square overflow-clip rounded-card border border-line bg-surface">
+                <Picture
+                    media={first.media}
+                    alt={altOf(first.media.altText)}
+                    isPriority
+                    class="main absolute inset-0 size-full object-contain"
+                />
+            </div>
+            {pictures.length > 1 && (
+                <ul class="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-5">
+                    {pictures.map(({ media, lineIds }, index) => (
+                        <li data-lines={lineIds?.join(' ')}>
+                            <a
+                                href={media.url}
+                                data-picture
+                                data-alt={altOf(media.altText)}
+                                aria-label={`Ver la foto ${index + 1} de ${pictures.length}`}
+                                aria-current={index === 0 ? 'true' : undefined}
+                                class="thumb block overflow-clip rounded-thumb border border-line bg-surface"
+                            >
+                                <Picture {media} alt="" class="aspect-square w-full object-cover" />
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    ) : (
+        <p class="flex aspect-video items-center justify-center rounded-card border border-line bg-surface text-muted">
+            Foto no disponible
+        </p>
+    )
+}
+
+<style>
+    .thumb[aria-current="true"] {
+        box-shadow:
+            0 0 0 2px var(--color-canvas),
+            0 0 0 5px var(--color-accent);
+    }
+</style>

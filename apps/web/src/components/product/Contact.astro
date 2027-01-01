@@ -1,0 +1,67 @@
+---
+import type { ProductPublicResponse } from '@repo/schemas';
+import { whatsappHref } from '../../lib/contact.ts';
+import { formatMoney } from '../../lib/format.ts';
+import { inquiryMessage } from '../../lib/inquiry.ts';
+import { PATHS } from '../../lib/navigation.ts';
+import { AVAILABILITY_NAMES, nameVariant } from '../../lib/product-view.ts';
+import ButtonLink from '../ButtonLink.astro';
+import Icon from '../Icon.astro';
+
+/** Combinations with their price, if it is public, and the way to ask for the product. */
+interface Props {
+    product: ProductPublicResponse;
+    whatsapp: string | null;
+}
+
+const { product, whatsapp } = Astro.props;
+const { variants } = product;
+const taxes = (included: boolean | null) =>
+    included === null ? '' : included ? ' (impuestos incluidos)' : ' (más impuestos)';
+---
+
+<div class="flex flex-col gap-4 rounded-card border border-line bg-surface p-[clamp(1.25rem,2vw,1.75rem)]">
+    {
+        variants.length > 0 && (
+            <div>
+                <h2 class="mb-1 font-title">Combinaciones</h2>
+                <ul>
+                    {variants.map((variant) => (
+                        <li class="flex flex-wrap justify-between gap-x-5 border-b border-line py-2.5">
+                            <span>{nameVariant({ variant, product })}</span>
+                            <span class="font-strong">
+                                {variant.price && variant.availability === 'available'
+                                    ? `${formatMoney({ money: variant.price })}${taxes(variant.taxIncluded)}`
+                                    : AVAILABILITY_NAMES[variant.availability]}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        )
+    }
+    {
+        whatsapp ? (
+            <div data-inquiry={product.name} data-address={whatsappHref({ phone: whatsapp })} class="grid">
+                <ButtonLink
+                    href={whatsappHref({
+                        phone: whatsapp,
+                        message: inquiryMessage({ product: product.name, choices: [] })
+                    })}
+                >
+                    <Icon name="whatsapp" />
+                    Consultar por WhatsApp
+                </ButtonLink>
+            </div>
+        ) : (
+            <ButtonLink href={PATHS.contact}>Consultar</ButtonLink>
+        )
+    }
+    <p class="text-label text-muted">
+        {
+            product.requiresMeasures
+                ? 'Se fabrica a medida: indique ancho, alto y cantidad en su consulta.'
+                : 'Un asesor le responde con precio y plazos.'
+        }
+    </p>
+</div>

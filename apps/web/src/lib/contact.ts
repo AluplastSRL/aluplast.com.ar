@@ -10,9 +10,16 @@ export const NETWORK_NAMES: Readonly<Record<SocialNetwork, string>> = {
 /** Digits of a phone without the trunk zero, which is not part of an international number. */
 const digitsOf = (phone: string): string => phone.replace(/\D/g, '').replace(/^(549?)0/, '$1');
 
-/** Address that opens a conversation in WhatsApp. */
-export function whatsappHref({ phone }: { readonly phone: string }): string {
-    return `https://wa.me/${digitsOf(phone)}`;
+/** Address that opens a conversation in WhatsApp, with the message already written if given. */
+export function whatsappHref({
+    phone,
+    message
+}: {
+    readonly phone: string;
+    readonly message?: string;
+}): string {
+    const address = `https://wa.me/${digitsOf(phone)}`;
+    return message === undefined ? address : `${address}?text=${encodeURIComponent(message)}`;
 }
 
 /** Address that calls a phone. A number with country code carries its plus sign. */

@@ -1,0 +1,48 @@
+---
+import { buildPagePath, type ProductCard } from '@repo/schemas';
+import { formatMoney } from '../lib/format.ts';
+import Picture from './Picture.astro';
+
+/** Product of a list. The whole card leads to its page. */
+interface Props {
+    product: ProductCard;
+    /** Level of its name among the titles of the page. */
+    level?: 2 | 3;
+}
+
+const { product, level = 2 } = Astro.props;
+const { name, slug, cover, lines, priceFrom } = product;
+const Name = level === 2 ? 'h2' : 'h3';
+const isPicture = cover?.kind === 'image';
+---
+
+<article
+    class="zooms relative flex h-full flex-col overflow-clip rounded-card border border-line bg-surface"
+>
+    <div class="relative flex aspect-square items-center justify-center overflow-clip bg-canvas">
+        {
+            isPicture ? (
+                <Picture media={cover} alt="" class="absolute inset-0 size-full object-cover" />
+            ) : (
+                <span class="text-note text-muted">Sin foto</span>
+            )
+        }
+    </div>
+    <div class="flex grow flex-col gap-1 p-4 sm:px-5">
+        <Name class="text-body leading-tight font-title sm:text-large">
+            <a href={buildPagePath({ kind: 'product', slug })} class="after:absolute after:inset-0">
+                {name}
+            </a>
+        </Name>
+        {
+            lines.length > 0 && (
+                <p class="text-note text-muted">{lines.map((line) => line.name).join(', ')}</p>
+            )
+        }
+        {
+            priceFrom && (
+                <p class="mt-auto pt-2 font-strong">Desde {formatMoney({ money: priceFrom })}</p>
+            )
+        }
+    </div>
+</article>

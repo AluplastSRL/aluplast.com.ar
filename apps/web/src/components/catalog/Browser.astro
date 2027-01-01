@@ -1,0 +1,88 @@
+---
+import type { ProductPublicListResponse } from '@repo/schemas';
+import type { CatalogQuery } from '../../lib/catalog-query.ts';
+import type { NavigationLink } from '../../lib/navigation.ts';
+import Filters from './Filters.astro';
+import Results from './Results.astro';
+
+/** List of products with its filters. With JavaScript, filtering does not reload the page. */
+interface Props {
+    sections: readonly (NavigationLink & { readonly total: number; readonly isCurrent: boolean })[];
+    list: ProductPublicListResponse;
+    query: CatalogQuery;
+    path: string;
+}
+
+const { sections, list, query, path } = Astro.props;
+const hasFilters = sections.length > 0 || list.facets.length > 0;
+---
+
+<catalog-browser class="page-width block pt-3 pb-section">
+    {/* It stays while the list is replaced, so screen readers say the new number. */}
+    <p role="status" class="sr-only"></p>
+    <div
+        class:list={[
+            'grid grid-cols-1 items-start gap-[clamp(1.25rem,3vw,2.75rem)]',
+            hasFilters && 'lg:grid-cols-[16.5rem_minmax(0,1fr)]'
+        ]}
+    >
+        {
+            hasFilters && (
+                <div>
+                    <button
+                        type="button"
+                        data-toggle
+                        aria-expanded="false"
+                        aria-controls="filtros"
+                        class="toggle min-h-12.5 w-full rounded-pill border-2 bg-surface px-7 font-strong lg:hidden"
+                    >
+                        Categorías y filtros
+                    </button>
+                    <div
+                        id="filtros"
+                        data-part="filters"
+                        class="panel rounded-card border border-line bg-surface p-6"
+                    >
+                        <Filters {sections} facets={list.facets} {query} {path} />
+                    </div>
+                </div>
+            )
+        }
+        <div data-part="results" class="results"><Results {list} {query} {path} /></div>
+    </div>
+</catalog-browser>
+
+<style>
+    .toggle,
+    catalog-browser[data-ready] :global([data-apply]) {
+        display: none;
+    }
+
+    @media (width < 64rem) {
+        catalog-browser[data-ready] .toggle {
+            display: block;
+        }
+
+        catalog-browser[data-ready] .panel {
+            display: none;
+        }
+
+        catalog-browser[data-ready] .toggle[aria-expanded="true"] + .panel {
+            display: block;
+            margin-top: 0.75rem;
+        }
+    }
+
+    .results {
+        transition: opacity 0.2s;
+    }
+
+    catalog-browser[aria-busy="true"] .results {
+        opacity: 0.5;
+    }
+</style>
+
+<script>
+    import { defineCatalogBrowser } from '../../scripts/catalog-browser.ts';
+    defineCatalogBrowser();
+</script>

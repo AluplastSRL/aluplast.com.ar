@@ -1,0 +1,139 @@
+---
+import type { ProductPublicResponse } from '@repo/schemas';
+import { groupFinishes, TIER_NAMES } from '../../lib/product-view.ts';
+
+/** Lines, colors and fabrics of a product. What is chosen goes in the message to the company. */
+interface Props {
+    product: Pick<ProductPublicResponse, 'lines' | 'finishes'>;
+}
+
+const { lines, finishes } = Astro.props.product;
+const groups = groupFinishes({ finishes }).map((group) => {
+    const options = group.series.flatMap((series) => series.options);
+    const [first] = options;
+    const isFixed = options.length === 1 && (first?.lineIds === null || lines.length <= 1);
+    return { ...group, only: isFixed ? first : undefined };
+});
+---
+
+{
+    lines.length === 1 && (
+        <p class="text-large">
+            <strong class="font-title">Línea:</strong> {lines[0]?.name}
+            {lines[0]?.tier && ` (${TIER_NAMES[lines[0].tier].toLowerCase()})`}
+        </p>
+    )
+}
+{
+    lines.length > 1 && (
+        <fieldset class="min-w-0" data-choice="Línea">
+            <legend class="pb-2.5 text-large">
+                <strong class="font-title">Línea:</strong> <span data-chosen>elija una</span>
+            </legend>
+            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {lines.map(({ id, name, tier }) => (
+                    <label class="box relative flex min-h-16 flex-col justify-center rounded-card border-2 border-line bg-surface px-4 py-2.5">
+                        <input
+                            type="radio"
+                            name="linea"
+                            value={id}
+                            data-name={name}
+                            autocomplete="off"
+                            class="absolute inset-0 appearance-none rounded-card"
+                        />
+                        <span class="font-title">{name}</span>
+                        {tier && <span class="text-note">{TIER_NAMES[tier]}</span>}
+                    </label>
+                ))}
+            </div>
+        </fieldset>
+    )
+}
+{
+    groups.map(({ kind, title, series, only }) => only ? (
+        <p class="text-large">
+            <strong class="font-title">{title}:</strong> {only.finish.name}
+        </p>
+    ) : (
+        <fieldset class="min-w-0" data-choice={title}>
+            <legend class="pb-2.5 text-large">
+                <strong class="font-title">{title}:</strong>{' '}
+                <span data-chosen>{kind === 'fabric' ? 'elija una' : 'elija uno'}</span>
+            </legend>
+            <div class="grid gap-4">
+                {series.map(({ name: seriesName, options }) => (
+                    <div data-series>
+                        {seriesName && <p class="mb-2 text-note text-muted">{seriesName}</p>}
+                        <div class="flex flex-wrap gap-3">
+                            {options.map(({ finish, lineIds }) => {
+                                const picture =
+                                    finish.swatch?.kind === 'image' ? finish.swatch.url : null;
+                                const hasSample = picture !== null || finish.colorHex !== null;
+                                return (
+                                    <label
+                                        title={finish.name}
+                                        data-lines={lineIds?.join(' ')}
+                                        class:list={[
+                                            'box relative inline-flex items-center justify-center overflow-clip rounded-pill border border-navy-field bg-surface',
+                                            hasSample ? 'size-11.5' : 'min-h-11.5 px-4'
+                                        ]}
+                                        style={finish.colorHex && `background:${finish.colorHex}`}
+                                    >
+                                        {picture && (
+                                            <img
+                                                src={picture}
+                                                alt=""
+                                                loading="lazy"
+                                                class="size-full scale-150 object-cover"
+                                            />
+                                        )}
+                                        <input
+                                            type="radio"
+                                            name={kind}
+                                            value={finish.id}
+                                            data-name={finish.name}
+                                            autocomplete="off"
+                                            class="absolute inset-0 appearance-none rounded-pill"
+                                        />
+                                        <span class:list={[hasSample && 'sr-only']}>
+                                            {finish.name}
+                                        </span>
+                                    </label>
+                                );
+                            })}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </fieldset>
+    ))
+}
+{
+    (lines.length > 1 || groups.some(({ only }) => !only)) && (
+        <noscript>
+            <p class="text-label text-muted">Indique en su mensaje la opción que prefiere.</p>
+        </noscript>
+    )
+}
+
+<style>
+    .box:has(:checked) {
+        border-color: var(--color-accent);
+        box-shadow:
+            0 0 0 3px var(--color-canvas),
+            0 0 0 6px var(--color-accent);
+    }
+
+    .box:has(:focus-visible) {
+        outline: 3px solid var(--color-ink);
+        outline-offset: 7px;
+    }
+
+    .box :focus-visible {
+        outline: none;
+    }
+
+    .box[hidden] {
+        display: none;
+    }
+</style>

@@ -1,0 +1,57 @@
+---
+import type { ProductPublicResponse } from '@repo/schemas';
+import { formatMeasure } from '../../lib/format.ts';
+import { notesCoverMeasures } from '../../lib/product-view.ts';
+import SectionTitle from '../SectionTitle.astro';
+
+/** Measures and models of a product, as they were loaded. */
+interface Props {
+    product: Pick<ProductPublicResponse, 'specifications' | 'models'>;
+}
+
+const { specifications, models } = Astro.props.product;
+---
+
+<section class="page-width pt-section" aria-labelledby="medidas">
+    <SectionTitle id="medidas">{models.length > 0 ? 'Modelos y medidas' : 'Medidas'}</SectionTitle>
+    <div class="mt-7 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {
+            models.map(({ code, name, measures, notes }) => (
+                <div class="rounded-card border border-line bg-surface p-6">
+                    <h3 class="text-large leading-tight font-title">{name}</h3>
+                    {code && !name.includes(code) && (
+                        <p class="text-note text-muted">Código {code}</p>
+                    )}
+                    {!notesCoverMeasures({ notes, measures }) && (
+                        <dl class="mt-3">
+                            {measures.map((measure) => (
+                                <div class="flex justify-between gap-5 border-t border-line py-2">
+                                    <dt class="text-muted">{measure.label}</dt>
+                                    <dd class="text-right font-strong">
+                                        {formatMeasure({ measure })}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                    )}
+                    {notes && <p class="mt-2 whitespace-pre-line text-muted">{notes}</p>}
+                </div>
+            ))
+        }
+        {
+            specifications.map(({ title, measures }) => (
+                <div class="rounded-card border border-line bg-surface p-6">
+                    {title && <h3 class="text-large leading-tight font-title">{title}</h3>}
+                    <dl class:list={[title && 'mt-3']}>
+                        {measures.map((measure) => (
+                            <div class="flex justify-between gap-5 border-t border-line py-2">
+                                <dt class="text-muted">{measure.label}</dt>
+                                <dd class="text-right font-strong">{formatMeasure({ measure })}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
+            ))
+        }
+    </div>
+</section>

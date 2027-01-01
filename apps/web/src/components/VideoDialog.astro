@@ -1,0 +1,52 @@
+---
+import type { MediaPublic } from '@repo/schemas';
+import Icon from './Icon.astro';
+
+/** Link to a video, given in the slot, that opens it in a window of the page. */
+interface Props {
+    video: MediaPublic;
+    title: string;
+    label: string;
+    class?: string;
+}
+
+const { video, title, label, class: className } = Astro.props;
+---
+
+<video-dialog
+    data-embed={video.url}
+    data-player={video.provider === 'youtube' ? 'frame' : 'file'}
+    data-name={title}
+>
+    <a href={video.url} aria-label={label} class={className}><slot /></a>
+    <dialog aria-label={title} class="on-dark window">
+        <form method="dialog" class="mb-3 flex justify-end">
+            <button aria-label="Cerrar el video" class="round-button"><Icon name="close" /></button>
+        </form>
+        <div data-frame class="aspect-video"></div>
+    </dialog>
+</video-dialog>
+
+<style>
+    .window {
+        width: min(70rem, 100% - 2rem);
+        margin: auto;
+        background: transparent;
+        color: var(--color-on-dark);
+    }
+
+    .window::backdrop {
+        background: var(--color-veil-strong);
+    }
+
+    .window :global(:is(iframe, video)) {
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+</style>
+
+<script>
+    import { defineVideoDialog } from '../scripts/video-dialog.ts';
+    defineVideoDialog();
+</script>
