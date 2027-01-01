@@ -17,6 +17,8 @@ export interface SiteData {
     readonly branches: readonly BranchPublicResponse[];
     /** False if the API did not answer: the page is incomplete and must not be indexed. */
     readonly isAvailable: boolean;
+    /** False if anything of the above is missing: what there is can be shown, with a 503. */
+    readonly isComplete: boolean;
 }
 
 /** Loads what every page of the site needs. */
@@ -31,7 +33,8 @@ export async function loadSite(): Promise<SiteData> {
         media: contents?.media ?? [],
         categories: categories?.items ?? [],
         branches: branches?.items ?? [],
-        isAvailable: contents !== null && categories !== null
+        isAvailable: contents !== null && categories !== null,
+        isComplete: contents !== null && categories !== null && branches !== null
     };
 }
 

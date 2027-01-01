@@ -1,0 +1,85 @@
+---
+import BranchList from '../components/BranchList.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import Icon from '../components/Icon.astro';
+import PageBanner from '../components/PageBanner.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import Unavailable from '../components/Unavailable.astro';
+import Page from '../layouts/Page.astro';
+import { markUnavailable } from '../lib/api.ts';
+import { NETWORK_NAMES, phoneHref, whatsappHref } from '../lib/contact.ts';
+import { mapHref } from '../lib/content.ts';
+import { PATHS } from '../lib/navigation.ts';
+import { loadSite } from '../lib/site.ts';
+
+const site = await loadSite();
+if (!site.isComplete) markUnavailable({ response: Astro.response });
+const { contact } = site.contents;
+const map =
+    contact?.address &&
+    mapHref({ mapsUrl: null, latitude: null, longitude: null, address: contact.address });
+const ways = [
+    ...(contact?.phone
+        ? [{ name: 'Teléfono', text: contact.phone, href: phoneHref({ phone: contact.phone }) }]
+        : []),
+    ...(contact?.email
+        ? [{ name: 'Correo', text: contact.email, href: `mailto:${contact.email}` }]
+        : []),
+    ...(contact?.address && map ? [{ name: 'Dirección', text: contact.address, href: map }] : []),
+    ...(contact?.socialLinks ?? []).map(({ network, url }) => ({
+        name: NETWORK_NAMES[network],
+        text: 'Ver el perfil',
+        href: url
+    }))
+];
+---
+
+<Page title="Contacto | Aluplast" {site}>
+    {
+        site.isAvailable ? (
+            <>
+                <PageBanner title="Contacto">
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        {contact?.whatsapp && (
+                            <ButtonLink href={whatsappHref({ phone: contact.whatsapp })}>
+                                <Icon name="whatsapp" />
+                                Escribir por WhatsApp
+                            </ButtonLink>
+                        )}
+                        <ButtonLink href={PATHS.order} look="light">
+                            Pedir un presupuesto
+                        </ButtonLink>
+                    </div>
+                </PageBanner>
+                <div class="page-width pt-6 pb-section">
+                    {ways.length > 0 && (
+                        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {ways.map(({ name, text, href }) => (
+                                <li class="relative rounded-card border border-line bg-surface p-6">
+                                    <h2 class="text-note text-muted">{name}</h2>
+                                    <a
+                                        {href}
+                                        aria-label={`${name}: ${text}`}
+                                        class="mt-1 block text-large font-strong wrap-anywhere after:absolute after:inset-0"
+                                    >
+                                        {text}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {site.branches.length > 0 && (
+                        <section aria-labelledby="sucursales" class="pt-section">
+                            <div class="mb-6">
+                                <SectionTitle id="sucursales">Fábrica y sucursales</SectionTitle>
+                            </div>
+                            <BranchList branches={site.branches} level={3} />
+                        </section>
+                    )}
+                </div>
+            </>
+        ) : (
+            <Unavailable />
+        )
+    }
+</Page>

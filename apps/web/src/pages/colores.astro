@@ -1,0 +1,77 @@
+---
+import { finishPublicListResponseSchema } from '@repo/schemas';
+import PageBanner from '../components/PageBanner.astro';
+import Picture from '../components/Picture.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import Unavailable from '../components/Unavailable.astro';
+import Page from '../layouts/Page.astro';
+import { markUnavailable, readSite } from '../lib/api.ts';
+import { groupFinishes } from '../lib/product-view.ts';
+import { loadSite } from '../lib/site.ts';
+
+const TITLES = { structure: 'Estructura', fabric: 'Telas' } as const;
+
+const [site, list] = await Promise.all([
+    loadSite(),
+    readSite({ path: '/finishes', schema: finishPublicListResponseSchema })
+]);
+if (list === null || !site.isComplete) markUnavailable({ response: Astro.response });
+const groups = groupFinishes({
+    finishes: (list?.items ?? []).map((finish) => ({ finish, lineId: null }))
+});
+---
+
+<Page title="Colores | Aluplast" {site}>
+    {
+        list ? (
+            <>
+                <PageBanner title="Colores" />
+                <div class="page-width flex flex-col gap-section pt-6 pb-section">
+                    {groups.length === 0 && (
+                        <p class="text-large">Todavía no hay colores publicados.</p>
+                    )}
+                    {groups.map(({ kind, series }) => (
+                        <section aria-labelledby={kind}>
+                            <SectionTitle id={kind}>{TITLES[kind]}</SectionTitle>
+                            <ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                                {series.flatMap(({ name, options }) =>
+                                    options.map(({ finish }) => (
+                                        <li class="overflow-clip rounded-card border border-line bg-surface">
+                                            {finish.swatch?.kind === 'image' ? (
+                                                <div class="aspect-4/3 overflow-clip">
+                                                    {/* The samples come with an empty border. */}
+                                                    <Picture
+                                                        media={finish.swatch}
+                                                        alt=""
+                                                        class="size-full scale-150 object-cover"
+                                                    />
+                                                </div>
+                                            ) : (
+                                                finish.colorHex && (
+                                                    <div
+                                                        class="aspect-4/3"
+                                                        style={`background:${finish.colorHex}`}
+                                                    />
+                                                )
+                                            )}
+                                            <div class="p-4">
+                                                <h3 class="font-title">{finish.name}</h3>
+                                                {[...(name ? [name] : []), ...finish.details].map(
+                                                    (detail) => (
+                                                        <p class="text-note text-muted">{detail}</p>
+                                                    )
+                                                )}
+                                            </div>
+                                        </li>
+                                    ))
+                                )}
+                            </ul>
+                        </section>
+                    ))}
+                </div>
+            </>
+        ) : (
+            <Unavailable />
+        )
+    }
+</Page>

@@ -1,0 +1,63 @@
+---
+import { buildPagePath, type NewsItemPublicResponse } from '@repo/schemas';
+import { excerptOf, newsAction, summaryOf } from '../lib/content.ts';
+import { formatDate } from '../lib/format-date.ts';
+import { firstImage } from '../lib/home-selection.ts';
+import Icon from './Icon.astro';
+import Picture from './Picture.astro';
+
+/** News item of a list: the own ones open their page, and the posts open the social network. */
+interface Props {
+    item: NewsItemPublicResponse;
+}
+
+const { item } = Astro.props;
+const { title, slug, category, publishedAt } = item;
+const image = firstImage(item.media);
+const excerpt =
+    item.kind === 'article'
+        ? excerptOf(item.summary, item.body)
+        : excerptOf(summaryOf({ title, summary: item.summary }));
+const href =
+    item.kind === 'article' && slug !== null
+        ? buildPagePath({ kind: 'news', slug })
+        : item.externalUrl;
+---
+
+<article
+    class="zooms relative flex h-full flex-col overflow-clip rounded-card border border-line bg-surface"
+>
+    {
+        image && (
+            <div class="relative aspect-video overflow-clip">
+                <Picture media={image} alt="" class="absolute inset-0 size-full object-cover" />
+            </div>
+        )
+    }
+    <div class="flex grow flex-col gap-2.5 p-[clamp(1.25rem,2vw,1.75rem)]">
+        <p class="flex flex-wrap gap-x-3 text-note text-muted">
+            {publishedAt && <time datetime={publishedAt}>{formatDate({ date: publishedAt })}</time>}
+            {category && <span>{category}</span>}
+        </p>
+        <h2 class="line-clamp-4 text-card leading-tight font-title wrap-anywhere">
+            {
+                href ? (
+                    <a {href} class="after:absolute after:inset-0">
+                        {title}
+                    </a>
+                ) : (
+                    title
+                )
+            }
+        </h2>
+        {excerpt && <p class="line-clamp-4 text-muted wrap-anywhere">{excerpt}</p>}
+        {
+            href && (
+                <p class="mt-auto inline-flex items-center gap-2 pt-2 font-strong">
+                    {newsAction(item)}
+                    <Icon name="next" />
+                </p>
+            )
+        }
+    </div>
+</article>

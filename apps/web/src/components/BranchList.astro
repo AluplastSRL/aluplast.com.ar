@@ -1,0 +1,34 @@
+---
+import { type BranchPublicResponse, buildPagePath } from '@repo/schemas';
+import BranchContact from './BranchContact.astro';
+import Picture from './Picture.astro';
+
+/** Factory and showrooms, each one with its page. */
+interface Props {
+    branches: readonly BranchPublicResponse[];
+    level?: 2 | 3;
+}
+
+const { branches, level = 2 } = Astro.props;
+const Name = level === 2 ? 'h2' : 'h3';
+---
+
+<ul class="grid gap-5.5 sm:grid-cols-2 xl:grid-cols-3">
+    {
+        branches.map((branch) => (
+            <li class="flex flex-col overflow-clip rounded-card border border-line bg-surface">
+                {branch.cover?.kind === 'image' && (
+                    <Picture media={branch.cover} alt="" class="aspect-video w-full object-cover" />
+                )}
+                <div class="p-[clamp(1.25rem,2vw,1.75rem)]">
+                    <Name class="mb-2 text-card leading-tight font-title">
+                        <a href={buildPagePath({ kind: 'branch', slug: branch.slug })}>
+                            {branch.name}
+                        </a>
+                    </Name>
+                    <BranchContact {branch} />
+                </div>
+            </li>
+        ))
+    }
+</ul>

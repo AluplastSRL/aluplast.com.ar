@@ -9,6 +9,7 @@ export const PATHS = {
     projects: `/${PAGE_SEGMENTS.project}/`,
     services: `/${PAGE_SEGMENTS.service}/`,
     news: `/${PAGE_SEGMENTS.news}/`,
+    branches: `/${PAGE_SEGMENTS.branch}/`,
     about: '/nosotros/',
     contact: '/contacto/',
     order: '/pedido/'
@@ -39,6 +40,7 @@ export const COMPANY_LINKS: readonly NavigationLink[] = [
     { name: 'Proyectos', href: PATHS.projects },
     { name: 'Noticias', href: PATHS.news },
     { name: 'Colores', href: PATHS.finishes },
+    { name: 'Sucursales', href: PATHS.branches },
     { name: 'Contacto', href: PATHS.contact }
 ];
 
