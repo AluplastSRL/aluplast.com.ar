@@ -1,0 +1,83 @@
+---
+import logo from '../assets/aluplast-white.png';
+import { mainLinks, PATHS } from '../lib/navigation.ts';
+import ButtonLink from './ButtonLink.astro';
+import Icon from './Icon.astro';
+
+/** Main menu. Over the cover of the home it starts transparent, where the browser allows it. */
+interface Props {
+    designUrl: string;
+    isOverCover: boolean;
+}
+
+const { designUrl, isOverCover } = Astro.props;
+const links = mainLinks({ designUrl });
+const current = (href: string) =>
+    href !== PATHS.home && Astro.url.pathname.startsWith(href) ? 'page' : undefined;
+---
+
+<header
+    class:list={[
+        'on-dark sticky top-0 z-20 bg-night text-on-dark',
+        isOverCover && 'darkens -mb-header'
+    ]}
+>
+    <div class="page-width flex h-header items-center justify-between gap-3">
+        <a href={PATHS.home} class="block">
+            <img
+                src={logo.src}
+                width={logo.width}
+                height={logo.height}
+                alt="Aluplast Aberturas, inicio"
+                class="h-auto w-[clamp(8.375rem,14vw,12.75rem)]"
+            />
+        </a>
+        <nav aria-label="Principal" class="hidden gap-[clamp(1rem,2vw,1.875rem)] xl:flex">
+            {
+                links.map(({ name, href }) => (
+                    <a {href} aria-current={current(href)} class="underlined py-2.5 font-emphasis">
+                        {name}
+                    </a>
+                ))
+            }
+        </nav>
+        <div class="flex items-center gap-2">
+            <ButtonLink href={PATHS.order} size="small">Mi pedido</ButtonLink>
+            <button
+                type="button"
+                popovertarget="menu"
+                class="inline-flex min-h-11.5 items-center gap-2 rounded-pill border border-current bg-veil px-3.5 text-label font-strong xl:hidden"
+            >
+                <Icon name="menu" />Menú
+            </button>
+        </div>
+    </div>
+    <div
+        id="menu"
+        popover
+        class="inset-y-0 right-0 left-auto m-0 h-full max-h-none w-[min(22rem,100%)] bg-night p-gutter text-on-dark shadow-card backdrop:bg-veil"
+    >
+        <div class="flex justify-end">
+            <button
+                type="button"
+                popovertarget="menu"
+                popovertargetaction="hide"
+                aria-label="Cerrar el menú"
+                class="round-button"><Icon name="close" /></button
+            >
+        </div>
+        <nav aria-label="Menú" class="mt-4 flex flex-col">
+            {
+                links.map(({ name, href }) => (
+                    <a
+                        {href}
+                        aria-current={current(href)}
+                        class="border-b border-navy-line py-3.5 text-large font-emphasis"
+                    >
+                        {name}
+                    </a>
+                ))
+            }
+        </nav>
+    </div>
+</header>

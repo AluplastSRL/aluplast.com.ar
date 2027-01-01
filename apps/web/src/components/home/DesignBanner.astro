@@ -1,0 +1,64 @@
+---
+import type { MediaPublic, SiteContentData } from '@repo/schemas';
+import logo from '../../assets/aluplast-design.png';
+import anniversary from '../../assets/seal-50-years.png';
+import award from '../../assets/seal-buen-diseno.png';
+import { PATHS } from '../../lib/navigation.ts';
+import ButtonLink from '../ButtonLink.astro';
+import Icon from '../Icon.astro';
+import Picture from '../Picture.astro';
+
+/** Presents the Design site. */
+interface Props {
+    content: SiteContentData['design_banner'];
+    image: MediaPublic | null;
+    designUrl: string;
+}
+
+const { content, image, designUrl } = Astro.props;
+const link = content.link ?? { label: 'Conocer Aluplast Design', href: designUrl };
+const seals = [
+    { image: anniversary, alt: '50 años de trayectoria' },
+    { image: award, alt: 'Sello Buen Diseño argentino' }
+];
+---
+
+<section class="tall on-dark relative flex items-center overflow-clip bg-night text-on-dark">
+    <div class="backdrop drifts">{image && <Picture media={image} alt="" />}</div>
+    <div class="backdrop-veil" aria-hidden="true"></div>
+    <div class="page-width relative flex items-center justify-between gap-8 py-20">
+        <div class="reveals max-w-155">
+            <img
+                src={logo.src}
+                width={logo.width}
+                height={logo.height}
+                alt="Aluplast Design"
+                loading="lazy"
+                class="mb-7 h-auto w-50"
+            />
+            <h2 class="text-statement leading-[1.05] font-light tracking-tight text-balance">
+                {content.title}
+            </h2>
+            {content.text && <p class="mt-4.5 max-w-[42ch] text-large">{content.text}</p>}
+            <div class="mt-7 flex flex-wrap gap-3">
+                <ButtonLink href={link.href} look="light">{link.label}<Icon name="next" /></ButtonLink>
+                <ButtonLink href={new URL(PATHS.catalog, designUrl).href} look="outline">
+                    Ver colecciones
+                </ButtonLink>
+            </div>
+        </div>
+        <div class="reveals hidden flex-col items-center gap-6.5 md:flex">
+            {
+                seals.map((seal) => (
+                    <img
+                        src={seal.image.src}
+                        width={seal.image.width}
+                        height={seal.image.height}
+                        alt={seal.alt}
+                        loading="lazy"
+                    />
+                ))
+            }
+        </div>
+    </div>
+</section>

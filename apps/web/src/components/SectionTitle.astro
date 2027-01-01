@@ -1,0 +1,10 @@
+---
+/** Title of a section of the page. */
+interface Props {
+    id?: string;
+}
+---
+
+<h2 id={Astro.props.id} class="text-section leading-[1.1] font-title tracking-tight text-balance">
+    <slot />
+</h2>

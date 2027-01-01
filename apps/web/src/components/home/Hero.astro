@@ -1,0 +1,75 @@
+---
+import type { MediaPublic, SiteContentData } from '@repo/schemas';
+import { PATHS } from '../../lib/navigation.ts';
+import ButtonLink from '../ButtonLink.astro';
+import Curve from '../Curve.astro';
+import Icon from '../Icon.astro';
+import Picture from '../Picture.astro';
+
+/** Cover of the home: its picture and, when there is one, a silent video over it. */
+interface Props {
+    content: SiteContentData['hero'] | undefined;
+    image: MediaPublic | null;
+    video: MediaPublic | null;
+}
+
+const { content, image, video } = Astro.props;
+const main = content?.primaryLink ?? { label: 'Solicitar presupuesto', href: PATHS.order };
+const second = content?.secondaryLink ?? { label: 'Ver catálogo', href: PATHS.catalog };
+/** A YouTube video cannot be a background: it brings its own controls. */
+const background = video?.kind === 'video' && video.provider !== 'youtube' ? video : null;
+---
+
+<section class="on-dark relative h-svh min-h-145 overflow-clip bg-night text-on-dark">
+    <div class="backdrop">
+        {image && <Picture media={image} alt="" isPriority />}
+    </div>
+    {
+        background && (
+            <cover-video class="backdrop">
+                <video src={background.url} muted loop playsinline preload="none" aria-hidden="true" />
+            </cover-video>
+        )
+    }
+    <div class="backdrop-veil" aria-hidden="true"></div>
+    <div
+        class="page-width relative flex h-full flex-col justify-end pt-header pb-[clamp(4rem,8vw,7rem)]"
+    >
+        <h1
+            class="enters max-w-[14ch] text-display leading-[0.98] font-title tracking-[-0.035em] text-balance"
+        >
+            {content?.title ?? 'Aberturas de aluminio y PVC'}
+        </h1>
+        {
+            content?.subtitle && (
+                <p class="enters mt-5.5 max-w-[44ch] text-large">{content.subtitle}</p>
+            )
+        }
+        <div class="enters mt-7.5 flex flex-wrap items-center gap-3">
+            <ButtonLink href={main.href}>{main.label}</ButtonLink>
+            <ButtonLink href={second.href} look="outline">
+                {second.label}<Icon name="next" />
+            </ButtonLink>
+            {
+                background && (
+                    <button
+                        type="button"
+                        data-cover-toggle
+                        aria-label="Pausar el video de fondo"
+                        class="round-button sm:ml-auto"
+                        hidden
+                    >
+                        <span data-when="playing"><Icon name="pause" /></span>
+                        <span data-when="paused" hidden><Icon name="play" /></span>
+                    </button>
+                )
+            }
+        </div>
+    </div>
+    <Curve class="absolute bottom-0 left-0 text-canvas" />
+</section>
+
+<script>
+    import { defineCoverVideo } from '../../scripts/cover-video.ts';
+    defineCoverVideo();
+</script>

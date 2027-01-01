@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const SITES = [
-    { name: 'web', port: 4321, heading: 'Aluplast (sitio institucional)' },
+    { name: 'web', port: 4321, heading: 'Portada de ejemplo' },
     { name: 'design', port: 4322, heading: 'Aluplast Design' },
     { name: 'admin', port: 4323, heading: 'Ingresar a la administración' }
 ] as const;

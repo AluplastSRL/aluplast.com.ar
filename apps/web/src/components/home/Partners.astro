@@ -1,0 +1,105 @@
+---
+import type { PartnerPublicResponse } from '@repo/schemas';
+import { partnerStrips } from '../../lib/partner-strips.ts';
+import Picture from '../Picture.astro';
+import SectionTitle from '../SectionTitle.astro';
+
+/** Logos of the companies that trust Aluplast, in two strips that move in opposite ways. */
+interface Props {
+    partners: readonly PartnerPublicResponse[];
+}
+
+const { partners } = Astro.props;
+const { isMoving, strips } = partnerStrips({ partners });
+const names = partners.flatMap(({ name }) => (name === null ? [] : [name]));
+---
+
+<section aria-labelledby="empresas" class="pt-section pb-[clamp(2.5rem,5vw,4.5rem)]">
+    <partner-strip class="block" data-moving={isMoving || undefined}>
+        <div class="reveals page-width mb-8 flex flex-wrap items-end justify-between gap-4">
+            <SectionTitle id="empresas">Empresas que confían en Aluplast</SectionTitle>
+            {
+                isMoving && (
+                    <button type="button" data-toggle class="toggle underlined py-2.5 font-strong">
+                        Pausar el movimiento
+                    </button>
+                )
+            }
+        </div>
+        {names.length > 0 && <p class="sr-only">{names.join(', ')}</p>}
+        <div class="grid grid-cols-1 gap-6" aria-hidden="true">
+            {
+                strips.map((strip) => (
+                    <div class="strip">
+                        {[strip, ...(isMoving ? [strip] : [])].map((logos) => (
+                            <div class="logos">
+                                {logos.map(({ logo }) => (
+                                    <Picture
+                                        media={logo}
+                                        alt=""
+                                        class="size-33 flex-none rounded-pill bg-surface object-contain"
+                                    />
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                ))
+            }
+        </div>
+    </partner-strip>
+</section>
+
+<style>
+    .logos {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1.75rem;
+        padding-inline: var(--spacing-gutter);
+    }
+
+    .logos + .logos,
+    .toggle {
+        display: none;
+    }
+
+    /* Only with the script: without it nothing could stop the movement. */
+    @media (prefers-reduced-motion: no-preference) {
+        [data-ready] .toggle {
+            display: block;
+        }
+
+        [data-ready] .strip {
+            display: flex;
+            overflow: clip;
+        }
+
+        [data-ready] .logos {
+            display: flex;
+            flex: none;
+            flex-wrap: nowrap;
+            padding-inline: 0 1.75rem;
+            animation: pass 70s linear infinite;
+        }
+
+        [data-ready] .strip:nth-child(2) .logos {
+            animation-direction: reverse;
+        }
+
+        [data-ready] .strip:hover .logos,
+        [data-paused] .logos {
+            animation-play-state: paused;
+        }
+    }
+
+    @keyframes pass {
+        to {
+            transform: translateX(-100%);
+        }
+    }
+</style>
+
+<script>
+    import { definePartnerStrip } from '../../scripts/partner-strip.ts';
+    definePartnerStrip();
+</script>

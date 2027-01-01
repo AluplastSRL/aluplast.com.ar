@@ -1,0 +1,13 @@
+---
+import Message from '../components/Message.astro';
+import Page from '../layouts/Page.astro';
+import { loadSite } from '../lib/site.ts';
+
+const site = await loadSite();
+---
+
+<Page title="Página no encontrada | Aluplast" {site}>
+    <Message title="No encontramos esta página">
+        Puede que la dirección haya cambiado o que la página ya no exista.
+    </Message>
+</Page>

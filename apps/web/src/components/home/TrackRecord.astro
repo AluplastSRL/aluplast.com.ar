@@ -1,0 +1,28 @@
+---
+import type { SiteContentData } from '@repo/schemas';
+
+/** Figures of the company. */
+interface Props {
+    content: SiteContentData['track_record'];
+}
+
+const { title, figures } = Astro.props.content;
+---
+
+{
+    figures.length > 0 && (
+        <section aria-label={title ?? 'Trayectoria'} class="bg-navy text-on-dark">
+            <div class="page-width py-[clamp(2.5rem,4.6vw,4.25rem)]">
+                {title && <h2 class="mb-8 text-section leading-[1.1] font-title">{title}</h2>}
+                <dl class="grid gap-[clamp(1.25rem,3vw,3rem)] md:grid-cols-3">
+                    {figures.map(({ value, label }) => (
+                        <div class="reveals flex flex-col-reverse justify-end">
+                            <dt class="mt-1.5 text-body">{label}</dt>
+                            <dd class="text-statement leading-none font-title tracking-tight">{value}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </div>
+        </section>
+    )
+}
