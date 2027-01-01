@@ -1,6 +1,6 @@
 # Aluplast: guía del repositorio
 
-Monorepo de los nuevos sitios de Aluplast: institucional y Design, con administración y API compartidas. El backend (schemas, base, permisos y API) y el panel están construidos. De los sitios públicos están el inicio y el catálogo del institucional. Faltan las demás pantallas, los proveedores externos y el despliegue.
+Monorepo de los nuevos sitios de Aluplast: institucional y Design, con administración y API compartidas. El backend (schemas, base, permisos y API) y el panel están construidos. De los sitios públicos están las pantallas del institucional. Faltan el sitio Design, los proveedores externos y el despliegue.
 
 ## Dónde está la información
 - `docs/31-arranque-y-decisiones.md`: decisiones vigentes y gates. Prevalece ante cualquier conflicto.

@@ -1,6 +1,6 @@
 # Plan de los sitios públicos
 
-Fecha: 01/01/2027. El responsable del proyecto pidió construir los sitios a partir de la cuarta versión de los bocetos: queda tomada como dirección visual. Este plan, sus etapas y las decisiones abiertas están **propuestos**, no aprobados, salvo S1 y S2.
+Fecha: 01/01/2027. El responsable del proyecto pidió construir los sitios a partir de la cuarta versión de los bocetos: queda tomada como dirección visual. Este plan, sus etapas y las decisiones abiertas están **propuestos**, no aprobados, salvo S1 a S4.
 
 Bocetos: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5, lienzo privado. Funcionamiento de lo construido: [sitios/README.md](sitios/README.md).
 
@@ -10,8 +10,8 @@ Bocetos: https://claude.ai/artifact/RL7qjB6WwbzFy4LNTq1ej5, lienzo privado. Func
 |---|---|---|
 | S1 | Base del sitio institucional (estilos, menú, pie, conexión con la API) e Inicio | Construida |
 | S2 | Catálogo con buscador y filtros, categorías y ficha de producto | Construida |
-| S3 | «Mi pedido»: agregar desde la ficha, cambiar cantidades, datos y envío | Propuesta |
-| S4 | Proyectos, noticias, servicios, sucursales, colores, nosotros y contacto | Propuesta |
+| S3 | «Mi pedido»: agregar desde la ficha, cambiar cantidades, datos y envío | Construida |
+| S4 | Proyectos, noticias, servicios, sucursales, colores, nosotros y contacto | Construida |
 | S5 | Sitio Design: inicio, catálogo, configurador, materiales y pedido | Propuesta |
 | S6 | Redirecciones, mapa del sitio, datos estructurados, vista previa, accesibilidad y rendimiento | Propuesta |
 
