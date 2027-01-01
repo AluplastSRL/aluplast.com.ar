@@ -85,7 +85,9 @@ Cada app tiene un `.env.example` sin secretos. Para cambiar un valor local, copi
 | App | Variable | Valor local | Obligatoria |
 |---|---|---|---|
 | web | `HOST` / `PORT` | `127.0.0.1` / `4321` | No |
-| web | `API_URL`, `DESIGN_URL` | `http://localhost` y su puerto | Sí. En desarrollo se completan si faltan |
+| web | `API_URL`, `DESIGN_URL`, `WEB_URL` | `http://localhost` y su puerto | Sí. En desarrollo se completan si faltan |
+| web | `ALLOW_INDEXING` | `false` | No. Con `true`, los buscadores pueden mostrar el sitio |
+| web | `API_CACHE_SECONDS` | `0` | No (predeterminado `60`, y `0` en desarrollo) |
 | design | `HOST` / `PORT` | `127.0.0.1` / `4322` | No |
 | design | `MEDIA_MODE` | `local` | No (predeterminado `local`) |
 | design | `CLOUDINARY_CLOUD_NAME` | sin valor | Solo con `MEDIA_MODE=cloudinary` |
@@ -168,7 +170,7 @@ No se creó ni modificó nada en ningún servidor. Requiere autorización y reso
 |---|---|
 | Base de datos | PostgreSQL 17 administrado por Coolify, sin puerto público, volumen propio |
 | api | Build por Dockerfile `apps/api/Dockerfile`, contexto raíz, puerto 4324, healthcheck `/health` |
-| web | `apps/web/Dockerfile`, puerto 4321, healthcheck `/health/`, necesita `API_URL` y `DESIGN_URL` |
+| web | `apps/web/Dockerfile`, puerto 4321, healthcheck `/health/`, necesita `API_URL`, `DESIGN_URL` y `WEB_URL` |
 | design | `apps/design/Dockerfile`, puerto 4322, healthcheck `/` |
 | admin | `apps/admin/Dockerfile`, puerto 4323, healthcheck `/`, necesita `API_URL` |
 | Entorno | Staging aislado; variables cargadas en Coolify como secretos de ejecución |

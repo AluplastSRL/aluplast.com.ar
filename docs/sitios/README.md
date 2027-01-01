@@ -17,6 +17,8 @@ Por ahora, solo el institucional (`apps/web`). El plan y lo que falta decidir es
 - `readSite` pide el contenido público, lo valida con `@repo/schemas` y devuelve `null` si falla. El error queda en el registro.
 - **Una sección sin contenido no se muestra.** No se completa con textos supuestos.
 - Si faltan los textos del sitio o las categorías, el inicio responde 503 con un aviso, para que un buscador no guarde una página incompleta.
+- **Copia de las respuestas:** el sitio guarda en memoria lo que dice la API durante `API_CACHE_SECONDS` (60). Un cambio en el panel tarda hasta un minuto en verse. Si la API falla, sigue usando la última respuesta buena hasta una hora. Lo que alguien busca no se guarda.
+- Las páginas salen comprimidas con gzip, salvo en desarrollo.
 - `/health/` dice que el proceso vive y tiene sus variables. No depende de la API.
 
 ## Dependencias
@@ -34,7 +36,7 @@ Una librería que usa el servidor va en `dependencies`, no en `devDependencies`:
 | Noticias | Las cuatro últimas | No se muestra |
 | Video de la fábrica | Bloque «Video de la fábrica». El reproductor se pide al tocarlo | No se muestra |
 | Trayectoria | Bloque «Trayectoria» | No se muestra |
-| Preguntas | Todas las publicadas | No se muestra |
+| Preguntas | Las que no son de una categoría | No se muestra |
 | Empresas | Todos los logos. Se mueven a partir de 16 | No se muestra |
 
 ## Catálogo
@@ -79,8 +81,22 @@ Una librería que usa el servidor va en `dependencies`, no en `devDependencies`:
 ## Textos con formato
 Usar siempre `RichText.astro`. `lib/rich-text.ts` lee el Markdown y lo pasa a piezas propias, que Astro escribe escapadas: no hay HTML del texto en la página. Un enlace que no sea interno, `http`, `https`, `mailto` o `tel` queda como texto. No usar `set:html`.
 
+## Buscadores
+- **Título y descripción:** los del panel. Si faltan, `lib/page-meta.ts` los arma con lo cargado, y los de las páginas fijas están en `lib/page-texts.ts`. Un texto de menos de 50 caracteres no se usa como descripción.
+- **Indexación:** solo con `ALLOW_INDEXING=true`. Aun así quedan afuera el pedido, las páginas con error y las listas filtradas.
+- **Dirección canónica:** `WEB_URL` más la ruta. Del resto de la dirección solo queda el número de página.
+- **Datos estructurados:** `lib/structured-data.ts`, con `JsonLd.astro`. Empresa y sitio en el inicio, ruta en cada página interna, producto, sucursal, noticia y preguntas. Solo dicen lo que está cargado. Un producto no lleva oferta: el precio es de referencia y no se vende en línea. Por eso Search Console puede avisar que falta `offers`, y el producto no tendrá resultado enriquecido: es lo esperado, no hay que inventar una oferta.
+- `/sitemap.xml` y `/robots.txt` salen de la API y de la configuración.
+- **Redirecciones:** si una página no existe, `middleware.ts` busca la dirección en las cargadas en el panel y responde 301. Sirve también para las que terminan en `.html`.
+- **Preguntas por categoría:** si el tema de una pregunta es el nombre de una categoría, aparece en esa categoría y no en el inicio.
+
 ## Estilos y movimiento
-- Los colores, tamaños y formas se cambian en `theme.css`. Las escalas de Tailwind están quitadas: solo existen esos nombres.
+- Colores, tamaños, espacios, tiempos y niveles se cambian en `theme.css`. Las escalas de Tailwind están quitadas: solo existen esos nombres. `test/styles.test.ts` rechaza un valor escrito a mano en un componente.
+- Un título trae su alto, su espaciado y su peso: alcanza con `text-section`.
+- `global.css` tiene lo que se repite: `card` (caja), `split` y sus variantes (dos columnas), `shade` (velo bajo un texto sobre una foto), `cover` (comienzo de página que pasa por detrás del menú).
+- `motion.css` tiene todo el movimiento: `reveals` y `uncovers` (aparecer), `drifts` (foto que se mueve más lento que la página), `zooms`, `lifts`, `advances` (flecha), `unfolds` (preguntas) y el paso de una página a otra.
+- La clase `js` del documento reserva el lugar de lo que necesita JavaScript antes de dibujar, para que nada salte. Si un archivo no carga, se quita y la página funciona sin él.
+- `Picture.astro` recibe `sizes`, el ancho que ocupa. Con Cloudinary el navegador elige el tamaño; con las fotos locales hay uno solo.
 - El rojo es para la acción principal. El azul marino, para la trayectoria, el pie y las noticias sin foto.
 - El movimiento es un agregado: sin él la página está completa. Se desactiva si el sistema pide menos movimiento, y lo que se mueve solo se puede pausar.
 - Sin JavaScript, las categorías son una lista que se desplaza y los enlaces funcionan.
