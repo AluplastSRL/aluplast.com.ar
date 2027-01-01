@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/** Field of a form with its name over it. */
+interface Props extends HTMLAttributes<'input'> {
+    label: string;
+}
+
+const { label, ...input } = Astro.props;
+---
+
+<label class="block text-label">
+    <span>{label}</span>
+    <input {...input} class="field mt-1.5 min-h-12.5 px-4.5" />
+</label>

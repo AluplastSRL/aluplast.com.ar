@@ -42,13 +42,19 @@ const current = (href: string) =>
             }
         </nav>
         <div class="flex items-center gap-2">
-            <ButtonLink href={PATHS.order} size="small">Mi pedido</ButtonLink>
+            <ButtonLink href={PATHS.order} size="small">
+                Mi pedido
+                <order-count
+                    hidden
+                    class="min-w-6 rounded-pill bg-surface px-1.5 text-center text-note text-ink [&[hidden]]:hidden"
+                />
+            </ButtonLink>
             <button
                 type="button"
                 popovertarget="menu"
                 class="inline-flex min-h-11.5 items-center gap-2 rounded-pill border border-current bg-veil px-3.5 text-label font-strong xl:hidden"
             >
-                <Icon name="menu" />Menú
+                <Icon name="menu" /><span class="max-sm:sr-only">Menú</span>
             </button>
         </div>
     </div>
@@ -81,3 +87,8 @@ const current = (href: string) =>
         </nav>
     </div>
 </header>
+
+<script>
+    import { defineOrderCount } from '../scripts/order-store.ts';
+    defineOrderCount();
+</script>

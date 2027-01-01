@@ -174,6 +174,39 @@ test('a product is found with the filters and asked for with what was chosen', a
     await expect(page.getByRole('radio', { name: 'Rojo dos' })).toBeHidden();
     await expect(page.getByRole('group', { name: 'Color: elija uno' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ventana del recorrido' })).toBeVisible();
+
+    // A color of a single line asks for that line before going to the order.
+    await send({
+        request,
+        path: `${path}/variants`,
+        data: {
+            name: 'Combinación de la dos',
+            productLineId: lineOf(high.id),
+            availability: 'available',
+            finishIds: []
+        }
+    });
+    await page.reload();
+    const add = page.getByRole('button', { name: 'Agregar al pedido' });
+    await page.getByRole('radio', { name: 'Rojo dos' }).check();
+    await add.click();
+    await expect(page.getByText('Elija también la línea')).toBeVisible();
+
+    // A combination brings its line, and what it does not define is still chosen.
+    await page.getByRole('radio', { name: /Combinación de la dos/ }).check();
+    await expect(page.getByRole('radio', { name: /Línea Dos/ })).toBeDisabled();
+    await expect(page.getByRole('radio', { name: 'Rojo dos' })).toBeChecked();
+    await add.click();
+    await expect(page.getByText('Agregado a su pedido.')).toBeVisible();
+    await page.getByRole('link', { name: 'Ver mi pedido y enviarlo' }).click();
+    await expect(page.getByText('Combinación de la dos, Rojo dos')).toBeVisible();
+    await page.getByRole('button', { name: 'Continuar con sus datos' }).click();
+    await page.getByLabel('Nombre y apellido').fill('Visita del recorrido');
+    await page.getByLabel('Correo electrónico').fill('recorrido@example.com');
+    await page.getByLabel('Teléfono').fill('3455550100');
+    await page.getByLabel('Localidad').fill('Concordia');
+    await page.getByRole('button', { name: 'Enviar el pedido' }).click();
+    await expect(page.getByRole('heading', { name: 'Pedido enviado' })).toBeVisible();
 });
 
 test('the catalog answers well to addresses that make no sense', async ({ page, request }) => {

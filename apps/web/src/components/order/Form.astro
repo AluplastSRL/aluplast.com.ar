@@ -1,0 +1,44 @@
+---
+import Field from './Field.astro';
+
+/** Details of who asks. They are sent to the API and never kept in the browser. */
+---
+
+<form id="datos" class="mt-5 grid gap-5 sm:grid-cols-2">
+    <Field label="Nombre y apellido" name="name" autocomplete="name" required maxlength={200} />
+    <Field label="Empresa (opcional)" name="companyName" autocomplete="organization" maxlength={200} />
+    <Field
+        label="Correo electrónico"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        maxlength={254}
+    />
+    <Field
+        label="Teléfono"
+        name="phone"
+        type="tel"
+        autocomplete="tel"
+        required
+        maxlength={30}
+        pattern="\s*\+?(?:[ \(\).\/\-]*\d){6,}[ \(\).\/\-]*"
+        title="Al menos seis números, con el código de área"
+    />
+    <Field
+        label="Localidad"
+        name="locality"
+        autocomplete="address-level2"
+        required
+        maxlength={200}
+    />
+    <label class="block text-label sm:col-span-2">
+        <span>Mensaje (opcional)</span>
+        <textarea name="message" rows="4" maxlength="3000" class="field mt-1.5 px-4.5 py-3"
+        ></textarea>
+    </label>
+    {/* People do not see it: whatever fills it is not a person. */}
+    <div class="absolute -left-[999rem]" aria-hidden="true">
+        <label>Sitio web<input name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
+</form>
