@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, type Page } from '@playwright/test';
-import { ADMIN_SESSION, API_URL, PANEL_URL, PICTURE, test } from './support.ts';
+import { ADMIN_SESSION, API_URL, PANEL_URL, PICTURE, send, test } from './support.ts';
 
 test.use({ storageState: ADMIN_SESSION });
 
@@ -258,6 +258,20 @@ test('the other sections are loaded and published', async ({ page, request }) =>
     await expect(home.getByRole('region', { name: 'Empresas que confían' })).toBeVisible();
     await expect(home.locator('partner-strip')).not.toHaveAttribute('data-moving');
     await expect(home.getByRole('button', { name: 'Pausar el movimiento' })).toHaveCount(0);
+    // With many, they move and can be stopped.
+    const [{ logo }] = partners.items;
+    for (let count = 0; count < 15; count += 1) {
+        const data = { name: `Empresa ${count}`, logoMediaId: logo.id };
+        const { id } = await send({ request, path: 'partners', data });
+        await send({ request, path: `partners/${id}/publish` });
+    }
+    await home.reload();
+    await home.getByRole('button', { name: 'Pausar el movimiento' }).click();
+    await expect(home.getByRole('button', { name: 'Reanudar el movimiento' })).toBeVisible();
+    await expect(home.locator('partner-strip .logos').first()).toHaveCSS(
+        'animation-play-state',
+        'paused'
+    );
     await home.close();
 
     // A question that stays as a draft is announced in the home page.

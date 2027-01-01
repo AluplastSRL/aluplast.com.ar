@@ -1,8 +1,11 @@
 ---
+import type { MediaPublic } from '@repo/schemas';
+import font from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { getSiteUrls } from '../lib/env.ts';
-import type { SiteData } from '../lib/site.ts';
+import { canonicalUrl, isFiltered } from '../lib/addresses.ts';
+import { getSiteSettings } from '../lib/env.ts';
+import { findMedia, type SiteData } from '../lib/site.ts';
 import '../styles/global.css';
 
 /** Frame of every page of the site. */
@@ -10,11 +13,31 @@ interface Props {
     title: string;
     description?: string | null;
     site: SiteData;
-    /** True if the page starts with a dark picture that goes behind the menu. */
-    isOverCover?: boolean;
+    /** Picture for who shares the page. Without it, the one of the cover of the site. */
+    image?: MediaPublic | null;
+    kind?: 'website' | 'article';
+    /** Number of page, in a list that has several. */
+    page?: number;
+    /** True if search engines must not show it, such as the order of a visitor. */
+    isHidden?: boolean;
 }
 
-const { title, description, site, isOverCover = false } = Astro.props;
+const {
+    title,
+    description,
+    site,
+    image,
+    kind = 'website',
+    page = 1,
+    isHidden = false
+} = Astro.props;
+const { designUrl, webUrl, isIndexable } = getSiteSettings();
+// A page that failed or a part of a list has no address of its own.
+const isListed = !isHidden && Astro.response.status === 200 && !isFiltered({ url: Astro.url });
+const canonical = isListed ? canonicalUrl({ path: Astro.url.pathname, page, webUrl }) : null;
+const cover = findMedia({ media: site.media, id: site.contents.hero?.imageMediaId });
+const shared = [image, cover].find((file) => file?.kind === 'image') ?? null;
+const robots = isIndexable && isListed ? 'index, follow, max-image-preview:large' : 'noindex, follow';
 ---
 
 <!doctype html>
@@ -22,20 +45,51 @@ const { title, description, site, isOverCover = false } = Astro.props;
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {/* Until the launch: the published site is still the previous one. */}
-        <meta name="robots" content="noindex, nofollow" />
+        <meta name="robots" content={robots} />
+        {
+            /* Known before the first paint, so what needs JavaScript takes its place from the start.
+            If a script cannot be loaded, the page goes back to work without them. */
+        }
+        <script is:inline>
+            document.documentElement.classList.add('js');
+            addEventListener(
+                'error',
+                ({ target }) => {
+                    if (target instanceof HTMLScriptElement) {
+                        document.documentElement.classList.remove('js');
+                    }
+                },
+                true
+            );
+        </script>
+        <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
         <link rel="icon" type="image/png" href="/favicon.png" />
         <title>{title}</title>
         {description && <meta name="description" content={description} />}
+        {canonical && <link rel="canonical" href={canonical} />}
+        <meta property="og:site_name" content="Aluplast" />
+        <meta property="og:locale" content="es_AR" />
+        <meta property="og:type" content={kind} />
+        <meta property="og:title" content={title} />
+        {description && <meta property="og:description" content={description} />}
+        {canonical && <meta property="og:url" content={canonical} />}
+        {shared && <meta property="og:image" content={shared.url} />}
+        {shared?.altText && <meta property="og:image:alt" content={shared.altText} />}
+        <meta name="twitter:card" content={shared ? 'summary_large_image' : 'summary'} />
     </head>
     <body>
         <a
             href="#contenido"
-            class="fixed top-2 left-2 z-30 -translate-y-20 rounded-pill bg-surface px-5 py-3 font-strong focus:translate-y-0"
+            class="fixed top-2 left-2 z-(--layer-skip) -translate-y-20 rounded-pill bg-surface px-5 py-3 font-strong focus:translate-y-0"
             >Ir al contenido</a
         >
-        <Header designUrl={getSiteUrls().designUrl} {isOverCover} />
+        <Header {designUrl} />
         <main id="contenido" tabindex="-1" class="outline-none"><slot /></main>
         <Footer {site} />
     </body>
 </html>
+
+<script>
+    import { markOpenedPhoto } from '../scripts/photo-transition.ts';
+    markOpenedPhoto();
+</script>

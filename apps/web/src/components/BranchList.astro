@@ -3,7 +3,7 @@ import { type BranchPublicResponse, buildPagePath } from '@repo/schemas';
 import BranchContact from './BranchContact.astro';
 import Picture from './Picture.astro';
 
-/** Factory and showrooms, each one with its page. */
+/** The factory first and apart, and the showrooms as a list. Each one has its page. */
 interface Props {
     branches: readonly BranchPublicResponse[];
     level?: 2 | 3;
@@ -11,24 +11,52 @@ interface Props {
 
 const { branches, level = 2 } = Astro.props;
 const Name = level === 2 ? 'h2' : 'h3';
+const factories = branches.filter(({ kind }) => kind === 'factory');
+const showrooms = branches.filter(({ kind }) => kind !== 'factory');
+const hrefOf = ({ slug }: BranchPublicResponse) => buildPagePath({ kind: 'branch', slug });
 ---
 
-<ul class="grid gap-5.5 sm:grid-cols-2 xl:grid-cols-3">
+<div class:list={[factories.length > 0 && showrooms.length > 0 && 'split split-text']}>
     {
-        branches.map((branch) => (
-            <li class="flex flex-col overflow-clip rounded-card border border-line bg-surface">
-                {branch.cover?.kind === 'image' && (
-                    <Picture media={branch.cover} alt="" class="aspect-video w-full object-cover" />
-                )}
-                <div class="p-[clamp(1.25rem,2vw,1.75rem)]">
-                    <Name class="mb-2 text-card leading-tight font-title">
-                        <a href={buildPagePath({ kind: 'branch', slug: branch.slug })}>
-                            {branch.name}
-                        </a>
-                    </Name>
-                    <BranchContact {branch} />
-                </div>
-            </li>
-        ))
+        factories.length > 0 && (
+            <ul class="grid gap-cards lg:sticky lg:top-28">
+                {factories.map((branch) => (
+                    <li class="on-dark overflow-clip rounded-card bg-navy text-on-dark">
+                        {branch.cover?.kind === 'image' && (
+                            <Picture
+                                media={branch.cover}
+                                alt=""
+                                sizes="(min-width: 64rem) 40vw, 100vw"
+                                class="aspect-video w-full object-cover"
+                            />
+                        )}
+                        <div class="p-inset">
+                            <Name class="mb-3 text-name">
+                                <a href={hrefOf(branch)} class="underlined">
+                                    {branch.name}
+                                </a>
+                            </Name>
+                            <BranchContact {branch} isOnDark />
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        )
     }
-</ul>
+    {
+        showrooms.length > 0 && (
+            <ul class="border-b border-line">
+                {showrooms.map((branch) => (
+                    <li class="grid gap-x-8 gap-y-2 border-t border-line py-5 sm:grid-cols-2">
+                        <Name class="text-card">
+                            <a href={hrefOf(branch)} class="underlined">
+                                {branch.name}
+                            </a>
+                        </Name>
+                        <BranchContact {branch} />
+                    </li>
+                ))}
+            </ul>
+        )
+    }
+</div>

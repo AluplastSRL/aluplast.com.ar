@@ -71,17 +71,22 @@ describe('partnerStrips', () => {
     it('keeps a few logos still, without repeating them', () => {
         const few = partners(15);
 
-        expect(partnerStrips({ partners: few })).toEqual({ isMoving: false, strips: [few] });
+        expect(partnerStrips({ partners: few })).toEqual({
+            isMoving: false,
+            strips: [few],
+            copies: 1
+        });
     });
 
-    it('repeats the logos until each strip fills a wide screen', () => {
+    it('has enough copies to fill a wide screen while one of them leaves it', () => {
         for (const length of [16, 17, 36, 60]) {
-            const { isMoving, strips } = partnerStrips({ partners: partners(length) });
+            const { isMoving, strips, copies } = partnerStrips({ partners: partners(length) });
 
             expect(isMoving).toBe(true);
             expect(strips).toHaveLength(2);
-            expect(Math.min(...strips.map((strip) => strip.length))).toBeGreaterThanOrEqual(24);
-            expect(new Set(strips.flat().map(({ id }) => id)).size).toBe(length);
+            const shortest = Math.min(...strips.map((strip) => strip.length));
+            expect(shortest * (copies - 1)).toBeGreaterThanOrEqual(24);
+            expect(strips.flat()).toHaveLength(length);
         }
     });
 });

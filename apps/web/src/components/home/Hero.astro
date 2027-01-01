@@ -20,10 +20,8 @@ const second = content?.secondaryLink ?? { label: 'Ver catálogo', href: PATHS.c
 const background = video?.kind === 'video' && video.provider !== 'youtube' ? video : null;
 ---
 
-<section class="on-dark relative h-svh min-h-145 overflow-clip bg-night text-on-dark">
-    <div class="backdrop">
-        {image && <Picture media={image} alt="" isPriority />}
-    </div>
+<section class="cover on-dark relative flex min-h-svh flex-col justify-end overflow-clip bg-night text-on-dark">
+    <div class="backdrop drifts">{image && <Picture media={image} alt="" isPriority />}</div>
     {
         background && (
             <cover-video class="backdrop">
@@ -33,16 +31,16 @@ const background = video?.kind === 'video' && video.provider !== 'youtube' ? vid
     }
     <div class="backdrop-veil" aria-hidden="true"></div>
     <div
-        class="page-width relative flex h-full flex-col justify-end pt-header pb-[clamp(4rem,8vw,7rem)]"
+        class="page-width relative pt-band pb-section"
     >
         <h1
-            class="enters max-w-[14ch] text-display leading-[0.98] font-title tracking-[-0.035em] text-balance"
+            class="settles max-w-title text-display text-balance"
         >
             {content?.title ?? 'Aberturas de aluminio y PVC'}
         </h1>
         {
             content?.subtitle && (
-                <p class="enters mt-5.5 max-w-[44ch] text-large">{content.subtitle}</p>
+                <p class="enters mt-5.5 max-w-lead text-large">{content.subtitle}</p>
             )
         }
         <div class="enters mt-7.5 flex flex-wrap items-center gap-3">

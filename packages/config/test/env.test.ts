@@ -36,10 +36,29 @@ describe('parseEnv', () => {
     });
 
     it('requires the addresses that the institutional site uses', () => {
-        const source = { API_URL: 'https://api.example.com', DESIGN_URL: 'https://d.example.com' };
+        const source = {
+            API_URL: 'https://api.example.com',
+            DESIGN_URL: 'https://d.example.com',
+            WEB_URL: 'https://www.example.com'
+        };
 
-        expect(parseEnv({ schema: webEnvSchema, source })).toEqual(source);
-        expect(() => parseEnv({ schema: webEnvSchema, source: {} })).toThrow('API_URL, DESIGN_URL');
+        expect(parseEnv({ schema: webEnvSchema, source })).toEqual({
+            ...source,
+            ALLOW_INDEXING: false,
+            API_CACHE_SECONDS: 60
+        });
+        expect(() => parseEnv({ schema: webEnvSchema, source: {} })).toThrow(
+            'API_URL, DESIGN_URL, WEB_URL'
+        );
+    });
+
+    it('takes out the final slash of an address and rejects a path', () => {
+        const parse = (API_URL: string) =>
+            parseEnv({ schema: adminEnvSchema, source: { API_URL } }).API_URL;
+
+        expect(parse('https://api.example.com/')).toBe('https://api.example.com');
+        expect(() => parse('https://example.com/api')).toThrow('API_URL');
+        expect(() => parse('https://user:pass@example.com')).toThrow('API_URL');
     });
 
     it('reads the recipients as a list and rejects invalid addresses', () => {

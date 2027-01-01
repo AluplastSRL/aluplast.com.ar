@@ -5,12 +5,18 @@
 @import "./motion.css";
 
 @layer base {
+    html {
+        font-size: var(--size-root);
+        /* What gets the focus or is linked never ends up under the menu. */
+        scroll-padding-block: calc(var(--spacing-header) + 1rem) 1rem;
+    }
+
     body {
         background: var(--color-canvas);
         color: var(--color-ink);
         font-family: var(--font-sans);
         font-size: var(--text-body);
-        line-height: 1.5;
+        line-height: 1.6;
         -webkit-font-smoothing: antialiased;
         overflow-x: clip;
     }
@@ -65,8 +71,75 @@
         background: linear-gradient(90deg, var(--color-veil-strong), var(--color-veil));
     }
 
+    /* Dark layer from the bottom, where the text over a picture goes. */
+    .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            to top,
+            var(--color-veil-strong),
+            var(--color-veil-middle) 42%,
+            transparent 88%
+        );
+    }
+
     .tall {
-        min-height: clamp(33.75rem, 84vh, 48.75rem);
+        min-height: var(--spacing-tall);
+    }
+
+    /* Start of a page that goes behind the menu, which is transparent over it. */
+    .cover {
+        padding-top: var(--spacing-header);
+    }
+
+    body:has(.cover) .site-header {
+        margin-bottom: calc(-1 * var(--spacing-header));
+    }
+
+    /* Box of the site: products, news, forms. */
+    .card {
+        overflow: clip;
+        border: 1px solid var(--color-line);
+        border-radius: var(--radius-card);
+        background: var(--color-surface);
+    }
+
+    /* Two columns on a wide screen, and one under the other on a phone. */
+    .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        gap: var(--spacing-columns);
+    }
+
+    @media (min-width: 64rem) {
+        .split {
+            grid-template-columns: var(--split, minmax(0, 1fr) minmax(0, 1fr));
+        }
+
+        .split-media {
+            --split: minmax(0, 6fr) minmax(0, 5fr);
+        }
+
+        .split-text {
+            --split: minmax(0, 5fr) minmax(0, 7fr);
+        }
+
+        .split-intro {
+            --split: minmax(0, 4fr) minmax(0, 8fr);
+        }
+
+        .split-aside {
+            --split: minmax(0, 1fr) 22rem;
+        }
+
+        .split-whole {
+            --split: minmax(0, 1fr);
+        }
+
+        .split-filters {
+            --split: 16.5rem minmax(0, 1fr);
+        }
     }
 
     .round-button {
@@ -112,10 +185,11 @@
     /* Line that grows under a link. */
     .underlined {
         background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 2px no-repeat;
-        transition: background-size 0.35s;
+        transition: background-size var(--time-calm) var(--ease-out-soft);
     }
 
-    .underlined:hover {
+    .underlined:hover,
+    .underlined[aria-current] {
         background-size: 100% 2px;
         text-decoration: none;
     }

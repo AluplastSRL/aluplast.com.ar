@@ -19,6 +19,10 @@ export function formatMeasure({ measure }: { readonly measure: Measure }): strin
         : `${list.format(measure.values.map((value) => number.format(value)))}${unit}`;
 }
 
+/** Names one after the other: `Puertas, Ventanas y Postigos`. */
+export const formatList = ({ items }: { readonly items: readonly string[] }): string =>
+    list.format(items);
+
 /** Price, without cents when it has none. */
 export function formatMoney({ money }: { readonly money: Money }): string {
     return new Intl.NumberFormat('es-AR', {

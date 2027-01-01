@@ -1,5 +1,6 @@
 import { inquiryMessage } from '../lib/inquiry.ts';
 import { addLine, MAX_LINES, type OrderLine, toMillimetres } from '../lib/order.ts';
+import { acceptsMovement } from './movement.ts';
 import { readOrder, saveOrder } from './order-store.ts';
 
 /** Gallery and options of a product: what is chosen changes the photos and the message. */
@@ -30,8 +31,12 @@ class ProductView extends HTMLElement {
     #show(link: HTMLAnchorElement): void {
         const main = this.querySelector<HTMLImageElement>('.main');
         if (!main) return;
+        const small = link.querySelector('img');
+        const isOther = main.src !== link.href;
+        main.srcset = small?.srcset ?? '';
         main.src = link.href;
         main.alt = link.dataset.alt ?? '';
+        if (isOther && acceptsMovement()) main.animate([{ opacity: 0.2 }, { opacity: 1 }], 300);
         for (const other of this.querySelectorAll('[data-picture]')) {
             if (other === link) other.setAttribute('aria-current', 'true');
             else other.removeAttribute('aria-current');

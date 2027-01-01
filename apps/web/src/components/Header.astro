@@ -4,35 +4,29 @@ import { mainLinks, PATHS } from '../lib/navigation.ts';
 import ButtonLink from './ButtonLink.astro';
 import Icon from './Icon.astro';
 
-/** Main menu. Over the cover of the home it starts transparent, where the browser allows it. */
+/** Main menu. Over a cover it starts transparent, where the browser allows it. */
 interface Props {
     designUrl: string;
-    isOverCover: boolean;
 }
 
-const { designUrl, isOverCover } = Astro.props;
+const { designUrl } = Astro.props;
 const links = mainLinks({ designUrl });
 const current = (href: string) =>
     href !== PATHS.home && Astro.url.pathname.startsWith(href) ? 'page' : undefined;
 ---
 
-<header
-    class:list={[
-        'on-dark sticky top-0 z-20 bg-night text-on-dark',
-        isOverCover && 'darkens -mb-header'
-    ]}
->
+<header class="site-header on-dark sticky top-0 z-(--layer-header) bg-night text-on-dark">
     <div class="page-width flex h-header items-center justify-between gap-3">
-        <a href={PATHS.home} class="block">
+        <a href={PATHS.home} class="block min-w-0">
             <img
                 src={logo.src}
                 width={logo.width}
                 height={logo.height}
                 alt="Aluplast Aberturas, inicio"
-                class="h-auto w-[clamp(8.375rem,14vw,12.75rem)]"
+                class="h-auto w-logo"
             />
         </a>
-        <nav aria-label="Principal" class="hidden gap-[clamp(1rem,2vw,1.875rem)] xl:flex">
+        <nav aria-label="Principal" class="hidden gap-inset xl:flex">
             {
                 links.map(({ name, href }) => (
                     <a {href} aria-current={current(href)} class="underlined py-2.5 font-emphasis">
@@ -41,7 +35,7 @@ const current = (href: string) =>
                 ))
             }
         </nav>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-none items-center gap-2">
             <ButtonLink href={PATHS.order} size="small">
                 Mi pedido
                 <order-count
@@ -61,7 +55,7 @@ const current = (href: string) =>
     <div
         id="menu"
         popover
-        class="inset-y-0 right-0 left-auto m-0 h-full max-h-none w-[min(22rem,100%)] bg-night p-gutter text-on-dark shadow-card backdrop:bg-veil"
+        class="inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full max-w-88 bg-night p-gutter text-on-dark shadow-card backdrop:bg-veil"
     >
         <div class="flex justify-end">
             <button

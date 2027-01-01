@@ -1,12 +1,27 @@
 import { z } from 'zod';
 
-const webOrigin = z.url({ protocol: /^https?$/ });
+/** Address of an application, without a path. A final slash is accepted and taken out. */
+const webOrigin = z
+    .url({ protocol: /^https?$/ })
+    .refine((value) => new URL(value).href === `${new URL(value).origin}/`, {
+        message: 'Must be an address without a path'
+    })
+    .transform((value) => new URL(value).origin);
 
 /** Environment of the panel server. The browser receives this address. */
 export const adminEnvSchema = z.object({ API_URL: webOrigin });
 
 /** Environment of the institutional site. Its pages link to the Design site. */
-export const webEnvSchema = z.object({ API_URL: webOrigin, DESIGN_URL: webOrigin });
+export const webEnvSchema = z.object({
+    API_URL: webOrigin,
+    DESIGN_URL: webOrigin,
+    /** Public address of the site, which search engines and social networks see. */
+    WEB_URL: webOrigin,
+    /** Only the published site allows it. Any other copy asks not to appear in search engines. */
+    ALLOW_INDEXING: z.stringbool().default(false),
+    /** Seconds that the site keeps the answers of the API. With 0 it always asks. */
+    API_CACHE_SECONDS: z.coerce.number().int().min(0).max(3600).default(60)
+});
 
 /** Environment of the HTTP API. */
 export const apiEnvSchema = z.object({

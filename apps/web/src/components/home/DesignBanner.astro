@@ -36,10 +36,10 @@ const seals = [
                 loading="lazy"
                 class="mb-7 h-auto w-50"
             />
-            <h2 class="text-statement leading-[1.05] font-light tracking-tight text-balance">
+            <h2 class="text-statement font-light text-balance">
                 {content.title}
             </h2>
-            {content.text && <p class="mt-4.5 max-w-[42ch] text-large">{content.text}</p>}
+            {content.text && <p class="mt-4.5 max-w-lead text-large">{content.text}</p>}
             <div class="mt-7 flex flex-wrap gap-3">
                 <ButtonLink href={link.href} look="light">{link.label}<Icon name="next" /></ButtonLink>
                 <ButtonLink href={new URL(PATHS.catalog, designUrl).href} look="outline">

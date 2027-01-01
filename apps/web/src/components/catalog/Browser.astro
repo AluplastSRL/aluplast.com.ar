@@ -22,8 +22,8 @@ const hasFilters = sections.length > 0 || list.facets.length > 0;
     <p role="status" class="sr-only"></p>
     <div
         class:list={[
-            'grid grid-cols-1 items-start gap-[clamp(1.25rem,3vw,2.75rem)]',
-            hasFilters && 'lg:grid-cols-[16.5rem_minmax(0,1fr)]'
+            'split',
+            hasFilters ? 'split-filters' : 'split-whole'
         ]}
     >
         {
@@ -41,7 +41,7 @@ const hasFilters = sections.length > 0 || list.facets.length > 0;
                     <div
                         id="filtros"
                         data-part="filters"
-                        class="panel rounded-card border border-line bg-surface p-6"
+                        class="panel card p-6"
                     >
                         <Filters {sections} facets={list.facets} {query} {path} />
                     </div>
@@ -54,27 +54,27 @@ const hasFilters = sections.length > 0 || list.facets.length > 0;
 
 <style>
     .toggle,
-    catalog-browser[data-ready] :global([data-apply]) {
+    :global(.js) catalog-browser :global([data-apply]) {
         display: none;
     }
 
     @media (width < 64rem) {
-        catalog-browser[data-ready] .toggle {
+        :global(.js) .toggle {
             display: block;
         }
 
-        catalog-browser[data-ready] .panel {
+        :global(.js) .panel {
             display: none;
         }
 
-        catalog-browser[data-ready] .toggle[aria-expanded="true"] + .panel {
+        :global(.js) .toggle[aria-expanded="true"] + .panel {
             display: block;
             margin-top: 0.75rem;
         }
     }
 
     .results {
-        transition: opacity 0.2s;
+        transition: opacity var(--time-quick);
     }
 
     catalog-browser[aria-busy="true"] .results {

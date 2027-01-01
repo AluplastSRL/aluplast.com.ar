@@ -1,5 +1,8 @@
 ---
+import { getSiteSettings } from '../lib/env.ts';
 import { type NavigationLink, PATHS } from '../lib/navigation.ts';
+import { breadcrumbData } from '../lib/structured-data.ts';
+import JsonLd from './JsonLd.astro';
 
 /** Where the page is inside the site. */
 interface Props {
@@ -8,12 +11,17 @@ interface Props {
 }
 
 const { links = [], current } = Astro.props;
+const previous = [{ name: 'Inicio', href: PATHS.home }, ...links];
+const data = breadcrumbData({
+    links: [...previous, { name: current, href: Astro.url.pathname }],
+    webUrl: getSiteSettings().webUrl
+});
 ---
 
 <nav aria-label="Ruta" class="text-note">
     <ol class="flex flex-wrap gap-x-2">
         {
-            [{ name: 'Inicio', href: PATHS.home }, ...links].map(({ name, href }) => (
+            previous.map(({ name, href }) => (
                 <li class="flex gap-x-2">
                     <a {href} class="py-1">
                         {name}
@@ -27,3 +35,4 @@ const { links = [], current } = Astro.props;
         <li aria-current="page" class="py-1">{current}</li>
     </ol>
 </nav>
+<JsonLd {data} />

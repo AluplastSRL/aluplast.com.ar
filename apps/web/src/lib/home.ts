@@ -1,7 +1,6 @@
 import {
     type CategoryPublicResponse,
     type FaqPublicResponse,
-    faqPublicListResponseSchema,
     type MediaPublic,
     type NewsItemPublicResponse,
     newsItemPublicListResponseSchema,
@@ -14,6 +13,7 @@ import {
     reviewPublicListResponseSchema
 } from '@repo/schemas';
 import { readSite } from './api.ts';
+import { loadFaqs } from './faqs.ts';
 import { selectCategories, selectProjects } from './home-selection.ts';
 
 const MAX_REVIEWS = 3;
@@ -65,7 +65,7 @@ export async function loadHome({
         projectsAt('pageSize=12'),
         readSite({ path: '/reviews', schema: reviewPublicListResponseSchema }),
         readSite({ path: '/news?pageSize=4', schema: newsItemPublicListResponseSchema }),
-        readSite({ path: '/faqs', schema: faqPublicListResponseSchema }),
+        loadFaqs({ categories, category: null }),
         readSite({ path: '/partners', schema: partnerPublicListResponseSchema })
     ]);
     return {
@@ -76,7 +76,7 @@ export async function loadHome({
         }),
         reviews: (reviews?.items ?? []).filter(({ text }) => text !== null).slice(0, MAX_REVIEWS),
         news: news?.items ?? [],
-        faqs: faqs?.items ?? [],
+        faqs,
         partners: partners?.items ?? []
     };
 }

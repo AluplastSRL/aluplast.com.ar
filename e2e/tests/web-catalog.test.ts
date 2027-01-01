@@ -80,6 +80,9 @@ test('a product is found with the filters and asked for with what was chosen', a
     await page.goto(`${WEB_URL}/catalogo/recorrido/`);
     const count = page.locator('[data-count]');
     await expect(count).toHaveText('2 productos');
+    const boxOf = (part: string) => page.locator(`[data-part="${part}"]`).boundingBox();
+    const [filters, results] = [await boxOf('filters'), await boxOf('results')];
+    expect(results?.x).toBeGreaterThan((filters?.x ?? 0) + (filters?.width ?? 0));
     await page.evaluate(() => document.body.setAttribute('data-same-page', ''));
     await page.getByRole('radio', { name: /Línea Dos/ }).check();
     await expect(count).toHaveText('1 producto');

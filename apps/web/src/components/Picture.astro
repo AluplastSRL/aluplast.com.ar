@@ -1,4 +1,5 @@
 ---
+import { responsiveImage } from '@repo/media';
 import type { MediaPublic } from '@repo/schemas';
 
 /** Picture loaded in the panel. Without `alt`, it uses the description written there. */
@@ -6,14 +7,19 @@ interface Props {
     media: MediaPublic;
     alt?: string;
     isPriority?: boolean;
+    /** Width it takes in the page, so the browser asks for the right size. */
+    sizes?: string;
     class?: string;
 }
 
-const { media, alt, isPriority = false, class: className } = Astro.props;
+const { media, alt, isPriority = false, sizes = '100vw', class: className } = Astro.props;
+const { src, srcset } = responsiveImage({ url: media.url, width: media.width });
 ---
 
 <img
-    src={media.url}
+    {src}
+    {srcset}
+    sizes={srcset && sizes}
     alt={alt ?? media.altText ?? ''}
     width={media.width ?? undefined}
     height={media.height ?? undefined}

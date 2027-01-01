@@ -21,13 +21,13 @@ const STARS = 5;
         <div class="grid gap-5 md:grid-cols-3">
             {
                 reviews.map(({ authorName, rating, text, reviewedAt, sourceUrl }) => (
-                    <figure class="reveals flex min-h-57 flex-col gap-6.5 rounded-card bg-canvas p-[clamp(1.375rem,2.2vw,2rem)]">
+                    <figure class="reveals flex min-h-57 flex-col gap-6.5 rounded-card bg-canvas p-inset">
                         <blockquote
-                            class:list={['text-large leading-[1.45]', sourceUrl && 'line-clamp-8']}
+                            class:list={['text-large', sourceUrl && 'line-clamp-8']}
                         >
                             {text}
                         </blockquote>
-                        <figcaption class="mt-auto leading-[1.35]">
+                        <figcaption class="mt-auto leading-tight">
                             <strong class="block font-strong">{authorName}</strong>
                             <span class="text-label text-muted">
                                 <span role="img" aria-label={`${rating} de ${STARS} estrellas`}>

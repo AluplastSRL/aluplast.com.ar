@@ -1,0 +1,13 @@
+---
+import { serialize, type StructuredData } from '../lib/structured-data.ts';
+
+/** Description of the page for search engines. It is not seen. */
+interface Props {
+    data: StructuredData;
+}
+
+// Read here: the compiler does not see the properties that are only used in `set:html`.
+const text = serialize(Astro.props.data);
+---
+
+<script is:inline type="application/ld+json" set:html={text} />

@@ -22,16 +22,16 @@ const title = content.title ?? 'La fábrica por dentro';
             <div class="backdrop-veil" aria-hidden="true" />
             <div class="reveals page-width relative flex flex-wrap items-center justify-between gap-9 py-20">
                 <div class="max-w-155">
-                    <h2 class="text-statement leading-[1.1] font-title tracking-tight text-balance">
+                    <h2 class="text-statement text-balance">
                         {title}
                     </h2>
-                    {content.text && <p class="mt-4 max-w-[42ch] text-large">{content.text}</p>}
+                    {content.text && <p class="mt-4 max-w-lead text-large">{content.text}</p>}
                 </div>
                 <VideoDialog
                     {video}
                     {title}
                     label={`Ver el video: ${title}`}
-                    class="lifts flex size-[clamp(5.75rem,9vw,8.25rem)] items-center justify-center rounded-pill bg-action text-on-action"
+                    class="lifts flex size-play items-center justify-center rounded-pill bg-action text-on-action"
                 >
                     <Icon name="play" size={38} />
                 </VideoDialog>

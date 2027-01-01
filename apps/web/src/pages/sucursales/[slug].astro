@@ -1,13 +1,17 @@
 ---
-import { branchPublicResponseSchema, defaultSeo } from '@repo/schemas';
+import { branchPublicResponseSchema } from '@repo/schemas';
 import BranchContact from '../../components/BranchContact.astro';
 import PageBanner from '../../components/PageBanner.astro';
 import RichText from '../../components/RichText.astro';
+import JsonLd from '../../components/JsonLd.astro';
 import Unavailable from '../../components/Unavailable.astro';
 import Page from '../../layouts/Page.astro';
 import { markUnavailable, requestSite } from '../../lib/api.ts';
+import { getSiteSettings } from '../../lib/env.ts';
 import { PATHS } from '../../lib/navigation.ts';
+import { branchMeta, pageTitle } from '../../lib/page-meta.ts';
 import { loadSite } from '../../lib/site.ts';
+import { branchData } from '../../lib/structured-data.ts';
 
 const [site, answer] = await Promise.all([
     loadSite(),
@@ -21,14 +25,10 @@ if (answer.status === 'missing' || answer.status === 'invalid') {
 }
 const branch = answer.status === 'ok' ? answer.data : null;
 if (branch === null || !site.isComplete) markUnavailable({ response: Astro.response });
-const seo = defaultSeo({ name: branch?.name ?? 'Sucursal', texts: [branch?.description] });
+const meta = branch ? branchMeta({ branch }) : { title: pageTitle({ name: 'Sucursal' }) };
 ---
 
-<Page
-    title={`${branch?.seoTitle ?? seo.title} | Aluplast`}
-    description={branch?.seoDescription ?? seo.description}
-    {site}
->
+<Page {...meta} {site} image={branch?.cover}>
     {
         branch ? (
             <>
@@ -41,7 +41,7 @@ const seo = defaultSeo({ name: branch?.name ?? 'Sucursal', texts: [branch?.descr
                         {branch.locality}, {branch.province}
                     </p>
                 </PageBanner>
-                <div class="page-width grid grid-cols-1 items-start gap-[clamp(2rem,5vw,5rem)] pt-6 pb-section lg:grid-cols-2">
+                <div class="page-width split pt-band pb-section">
                     <div class="text-large">
                         <BranchContact {branch} />
                     </div>
@@ -54,4 +54,5 @@ const seo = defaultSeo({ name: branch?.name ?? 'Sucursal', texts: [branch?.descr
             <Unavailable />
         )
     }
+    {branch && <JsonLd data={branchData({ branch, webUrl: getSiteSettings().webUrl })} />}
 </Page>

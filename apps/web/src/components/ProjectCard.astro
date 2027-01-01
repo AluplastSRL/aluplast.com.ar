@@ -7,33 +7,38 @@ import Picture from './Picture.astro';
 interface Props {
     project: ProjectPublicResponse;
     level?: 2 | 3;
+    /** Proportion of the card, when its list does not set it. */
+    shape?: string;
 }
 
-const { project, level = 2 } = Astro.props;
+const { project, level = 2, shape = 'aspect-4/3' } = Astro.props;
 const Name = level === 2 ? 'h2' : 'h3';
 const image = firstImage(project.media);
 const place = [project.location, project.year].filter((text) => text !== null).join(', ');
 ---
 
 <article
+    data-opens-photo
     class:list={[
-        'zooms on-dark relative flex aspect-4/3 h-full w-full items-end overflow-clip rounded-card text-on-dark',
+        'zooms on-dark relative flex h-full w-full items-end overflow-clip rounded-card text-on-dark',
+        shape,
         image ? 'bg-night' : 'bg-navy'
     ]}
 >
     {
         image && (
             <>
-                <Picture media={image} alt="" class="absolute inset-0 size-full object-cover" />
-                <div
-                    aria-hidden="true"
-                    class="absolute inset-0 bg-linear-to-t from-veil-strong to-transparent to-60%"
-                />
+                <Picture
+                    media={image}
+                    alt=""
+                    sizes="(min-width: 64rem) 45vw, (min-width: 40rem) 50vw, 100vw"
+                    class="absolute inset-0 size-full object-cover" />
+                <div aria-hidden="true" class="shade" />
             </>
         )
     }
-    <div class="relative p-[clamp(1.125rem,2vw,1.625rem)]">
-        <Name class="text-card leading-tight font-title">
+    <div class="relative p-inset">
+        <Name class="text-card">
             <a
                 href={buildPagePath({ kind: 'project', slug: project.slug })}
                 class="after:absolute after:inset-0"

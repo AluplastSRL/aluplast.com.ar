@@ -15,3 +15,7 @@ export function distanceTo({
     const distance = wrapIndex({ index: index - active, total });
     return distance > total / 2 ? distance - total : distance;
 }
+
+/** Where a card of the carousel is seen, from its distance to the active one. */
+export const placeOf = ({ distance }: { readonly distance: number }): 'active' | 'near' | 'far' =>
+    (['active', 'near'] as const)[Math.abs(distance)] ?? 'far';

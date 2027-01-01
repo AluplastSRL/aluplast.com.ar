@@ -35,7 +35,7 @@ const measures = [
 ] as const;
 ---
 
-<form data-add-form class="flex flex-col gap-5 rounded-card border border-line bg-surface p-[clamp(1.25rem,2vw,1.75rem)]">
+<form data-add-form class="card flex flex-col gap-5 p-inset">
     {
         variants.length > 0 && (
             <fieldset class="min-w-0">
@@ -142,7 +142,7 @@ const measures = [
             }
         </p>
         <button class="main-button">Agregar al pedido</button>
-        <p role="status" data-added class="empty:hidden"></p>
+        <p role="status" data-added class="answers font-strong empty:hidden"></p>
         <a href={PATHS.order} data-go-order hidden class="font-strong underline">
             Ver mi pedido y enviarlo
         </a>

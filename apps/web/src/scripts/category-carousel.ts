@@ -1,4 +1,4 @@
-import { distanceTo, wrapIndex } from './carousel-position.ts';
+import { distanceTo, placeOf, wrapIndex } from './carousel-position.ts';
 
 const SWIPE_PX = 40;
 
@@ -53,7 +53,6 @@ class CategoryCarousel extends HTMLElement {
             if (Math.abs(moved) > SWIPE_PX) this.#show(this.#active + (moved < 0 ? 1 : -1));
         });
 
-        this.dataset.ready = '';
         this.#show(0);
     }
 
@@ -63,7 +62,7 @@ class CategoryCarousel extends HTMLElement {
         for (const [position, card] of this.#cards.entries()) {
             const distance = distanceTo({ index: position, active: this.#active, total });
             card.style.setProperty('--distance', String(distance));
-            card.dataset.place = ['active', 'near'][Math.abs(distance)] ?? 'far';
+            card.dataset.place = placeOf({ distance });
             card.tabIndex = distance === 0 ? 0 : -1;
             card.ariaHidden = String(distance !== 0);
         }

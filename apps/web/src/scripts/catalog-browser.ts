@@ -1,4 +1,5 @@
 import { formAddress } from './form-address.ts';
+import { acceptsMovement } from './movement.ts';
 
 /**
  * Filters the products without reloading the page. The server builds the same page as always and
@@ -35,7 +36,6 @@ class CatalogBrowser extends HTMLElement {
             },
             { signal }
         );
-        this.dataset.ready = '';
     }
 
     disconnectedCallback(): void {
@@ -57,13 +57,44 @@ class CatalogBrowser extends HTMLElement {
             if (!response.ok) throw new Error('Unexpected answer');
             const page = new DOMParser().parseFromString(await response.text(), 'text/html');
             if (request.signal.aborted) return;
-            this.#replace(page);
+            await this.#rearrange(() => this.#replace(page));
             history.pushState(null, '', response.url);
             this.#loaded = location.pathname + location.search;
             this.ariaBusy = null;
         } catch {
             if (!request.signal.aborted) location.assign(address);
         }
+    }
+
+    #movement: ViewTransition | null = null;
+
+    /** Makes a change in the list. Each product that stays moves to its new place. */
+    async #rearrange(change: () => void): Promise<void> {
+        if (typeof document.startViewTransition !== 'function' || !acceptsMovement()) {
+            change();
+            return;
+        }
+        const name = (prefix: string | null): void => {
+            for (const card of this.querySelectorAll<HTMLElement>('[data-opens-photo]')) {
+                card.style.viewTransitionName =
+                    prefix === null ? '' : `${prefix}${card.dataset.opensPhoto}`;
+            }
+        };
+        name('product-');
+        const transition = document.startViewTransition(() => {
+            change();
+            name('product-');
+        });
+        // A hidden window skips the movement, and the change is made all the same.
+        transition.ready.catch(() => undefined);
+        this.#movement = transition;
+        transition.finished
+            .finally(() => {
+                // Another change may have started meanwhile, and it needs the names.
+                if (this.#movement === transition) name(null);
+            })
+            .catch(() => undefined);
+        await transition.updateCallbackDone;
     }
 
     /** Puts the new parts in place, keeping the focus and the position of each list. */

@@ -9,14 +9,19 @@ import { markUnavailable } from '../../lib/api.ts';
 import { loadList, pageHref } from '../../lib/content.ts';
 import { firstImage } from '../../lib/home-selection.ts';
 import { PATHS } from '../../lib/navigation.ts';
+import { pageTitle } from '../../lib/page-meta.ts';
+import { PAGE_TEXTS } from '../../lib/page-texts.ts';
 import { loadSite } from '../../lib/site.ts';
+
+/** With the first one in two columns, they fill four rows of three. */
+const PAGE_SIZE = 11;
 
 const [site, result] = await Promise.all([
     loadSite(),
     loadList({
         url: Astro.url,
         path: '/news',
-        pageSize: 12,
+        pageSize: PAGE_SIZE,
         schema: newsItemPublicListResponseSchema,
         response: Astro.response
     })
@@ -25,21 +30,22 @@ if ('redirectTo' in result) return Astro.redirect(result.redirectTo);
 const { list, page, pages } = result;
 if (!site.isComplete) markUnavailable({ response: Astro.response });
 const picture = list?.items.map(({ media }) => firstImage(media)).find((image) => image !== null);
+const text = PAGE_TEXTS.news;
 ---
 
-<Page title="Noticias | Aluplast" {site}>
+<Page title={pageTitle({ name: text.seoTitle, page })} description={text.description} {site} {page}>
     {
         list ? (
             <>
-                <PageBanner title="Noticias" {picture}>
-                    <p class="mt-3 text-large">Últimas publicaciones de Aluplast y de sus redes</p>
+                <PageBanner title={text.title} {picture}>
+                    <p class="mt-3 max-w-lead text-large">{text.introduction}</p>
                 </PageBanner>
-                <div class="page-width pt-6 pb-section">
+                <div class="page-width pt-band pb-section">
                     {list.items.length > 0 ? (
-                        <ul class="grid gap-5.5 sm:grid-cols-2 lg:grid-cols-3">
-                            {list.items.map((item) => (
-                                <li class="min-w-0">
-                                    <NewsCard {item} />
+                        <ul class="grid gap-cards sm:grid-cols-2 lg:grid-cols-3">
+                            {list.items.map((item, index) => (
+                                <li class:list={['min-w-0', index === 0 && 'sm:col-span-2']}>
+                                    <NewsCard {item} isFeatured={index === 0} />
                                 </li>
                             ))}
                         </ul>
