@@ -2,7 +2,7 @@
 const SUMMARY_LENGTH = 160;
 
 /** Reads Markdown as the plain text that a visitor sees. */
-function toPlainText(markdown: string): string {
+export function toPlainText({ markdown }: { readonly markdown: string }): string {
     return markdown
         .replace(/!?\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, '$1')
         .replace(/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/gm, '')
@@ -34,6 +34,8 @@ export function defaultSeo({
     /** From the preferred one to the last one. */
     readonly texts: readonly (string | null | undefined)[];
 }): { readonly title: string; readonly description: string | null } {
-    const plain = texts.map((text) => toPlainText(text ?? '')).find((text) => text !== '');
+    const plain = texts
+        .map((text) => toPlainText({ markdown: text ?? '' }))
+        .find((text) => text !== '');
     return { title: name.trim(), description: plain === undefined ? null : shorten(plain) };
 }
