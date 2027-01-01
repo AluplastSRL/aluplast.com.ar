@@ -31,6 +31,12 @@ describe('defaultSeo', () => {
         expect(description).toMatch(/palabra…$/);
     });
 
+    it('skips a text that says nothing', () => {
+        expect(defaultSeo({ name: 'a', texts: ['!!', '**-**', 'Puerta'] }).description).toBe(
+            'Puerta'
+        );
+    });
+
     it('has no description when nothing was written', () => {
         expect(defaultSeo({ name: 'a', texts: [null, undefined, ''] }).description).toBeNull();
     });

@@ -13,7 +13,8 @@ import { redirectOriginSchema, siteSchema } from '../enums.ts';
 export const redirectSourcePathSchema = z
     .string()
     .max(500)
-    .regex(/^\/(?![/\\])[^\s?#\\]*$/, 'Must be a path without query');
+    .regex(/^\/(?![/\\])[^\s?#\\]*$/, 'Must be a path without query')
+    .refine((path) => !/%(?:2f|5c|3f|23)/i.test(path), { message: 'Must not hide a separator' });
 
 /** New path: no `.html` and always with a trailing slash. */
 export const redirectTargetPathSchema = redirectSourcePathSchema

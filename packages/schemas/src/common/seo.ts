@@ -23,8 +23,9 @@ function shorten(text: string): string {
 }
 
 /**
- * Metadata of a page when nobody wrote it: its name and the beginning of the first text that is
- * not empty. The panel shows it and the sites have to use it, so both always say the same.
+ * Metadata of a page when nobody wrote it: its name and the beginning of the first text with
+ * any word. The panel shows it and the sites have to use it, so both say the same. The site only
+ * replaces a description that is too short to explain the page.
  */
 export function defaultSeo({
     name,
@@ -36,6 +37,6 @@ export function defaultSeo({
 }): { readonly title: string; readonly description: string | null } {
     const plain = texts
         .map((text) => toPlainText({ markdown: text ?? '' }))
-        .find((text) => text !== '');
+        .find((text) => /\p{L}{3}/u.test(text));
     return { title: name.trim(), description: plain === undefined ? null : shorten(plain) };
 }
