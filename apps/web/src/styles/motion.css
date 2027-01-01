@@ -1,0 +1,78 @@
+/*
+ * Movement of the site. Everything here is decoration: the page is complete without it, in a
+ * browser that does not support it and for who asked the system for less movement.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    .zooms {
+        overflow: clip;
+    }
+
+    .zooms img {
+        transition: transform 0.9s var(--ease-out-soft);
+    }
+
+    .zooms:hover img,
+    .zooms:focus-visible img {
+        transform: scale(1.07);
+    }
+
+    .lifts {
+        transition:
+            transform 0.25s,
+            box-shadow 0.25s;
+    }
+
+    .lifts:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-button);
+    }
+
+    .enters {
+        animation: enter 0.9s var(--ease-out-soft) both;
+    }
+
+    @supports (animation-timeline: view()) {
+        .reveals {
+            animation: enter linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 60%;
+        }
+
+        /* Taller than its section, so it can move slower than the page. */
+        .drifts > img {
+            height: 126%;
+            margin-top: -6%;
+            animation: drift linear both;
+            animation-timeline: view();
+        }
+
+        .darkens {
+            animation: darken linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 260px;
+        }
+    }
+}
+
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translateY(34px);
+    }
+}
+
+@keyframes drift {
+    from {
+        transform: translateY(-9%);
+    }
+
+    to {
+        transform: translateY(5%);
+    }
+}
+
+@keyframes darken {
+    from {
+        background-color: transparent;
+    }
+}

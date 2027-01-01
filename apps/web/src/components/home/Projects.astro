@@ -1,0 +1,126 @@
+---
+import { buildPagePath, type ProjectPublicResponse } from '@repo/schemas';
+import { firstImage } from '../../lib/home-selection.ts';
+import { PATHS } from '../../lib/navigation.ts';
+import Icon from '../Icon.astro';
+import Picture from '../Picture.astro';
+import SectionTitle from '../SectionTitle.astro';
+
+/** Featured projects: a large picture and the small ones that change it. */
+interface Props {
+    projects: readonly ProjectPublicResponse[];
+}
+
+const items = Astro.props.projects.flatMap(({ title, slug, media }) => {
+    const image = firstImage(media);
+    return image === null ? [] : [{ title, href: buildPagePath({ kind: 'project', slug }), image }];
+});
+const [first] = items;
+---
+
+<section aria-labelledby="proyectos" class="pt-section">
+    <div class="reveals page-width mb-8 flex flex-wrap items-end justify-between gap-5">
+        <SectionTitle id="proyectos">Proyectos destacados</SectionTitle>
+        <a href={PATHS.projects} class="underlined py-2.5 font-strong">Ver más obras</a>
+    </div>
+    <project-gallery
+        class="tall on-dark relative flex flex-col justify-end overflow-clip bg-night text-on-dark"
+    >
+        <div class="backdrop">
+            {
+                items.map(({ image }, index) => (
+                    <img
+                        src={index === 0 ? image.url : undefined}
+                        data-src={index === 0 ? undefined : image.url}
+                        alt=""
+                        loading="lazy"
+                        data-picture
+                        data-active={index === 0 || undefined}
+                        class="picture"
+                    />
+                ))
+            }
+        </div>
+        <div class="shade" aria-hidden="true"></div>
+        <div class="page-width relative flex flex-wrap items-end justify-between gap-4.5 pb-6.5">
+            <p aria-live="polite" class="max-w-[18ch] text-statement leading-[1.1] font-title tracking-tight">
+                <a href={first?.href} data-title class="underlined">{first?.title}</a>
+            </p>
+            {
+                items.length > 1 && (
+                    <div class="controls gap-3">
+                        <button type="button" data-step="-1" aria-label="Obra anterior" class="round-button">
+                            <Icon name="previous" />
+                        </button>
+                        <button type="button" data-step="1" aria-label="Obra siguiente" class="round-button">
+                            <Icon name="next" />
+                        </button>
+                    </div>
+                )
+            }
+        </div>
+        {
+            items.length > 1 && (
+                <ul class="controls page-width relative gap-3 overflow-x-auto pt-1.5 pb-[clamp(1.875rem,3.6vw,3.25rem)]">
+                    {items.map(({ title, href, image }, index) => (
+                        <li class="flex-none">
+                            <button
+                                type="button"
+                                data-thumb={title}
+                                data-href={href}
+                                aria-label={title}
+                                aria-pressed={index === 0 ? 'true' : 'false'}
+                                class="thumb zooms block aspect-3/2 w-[clamp(6.5rem,9.4vw,8.5rem)] overflow-clip rounded-thumb"
+                            >
+                                <Picture media={image} alt="" class="size-full object-cover" />
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )
+        }
+    </project-gallery>
+</section>
+
+<style>
+    .picture {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.9s;
+    }
+
+    .picture[data-active] {
+        opacity: 1;
+    }
+
+    .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(transparent 35%, var(--color-veil-strong));
+    }
+
+    .controls {
+        display: none;
+        scrollbar-width: none;
+    }
+
+    project-gallery[data-ready] .controls {
+        display: flex;
+    }
+
+    .thumb[aria-pressed="true"] {
+        box-shadow: 0 0 0 3px var(--color-on-dark);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .picture {
+            transition: none;
+        }
+    }
+</style>
+
+<script>
+    import { defineProjectGallery } from '../../scripts/project-gallery.ts';
+    defineProjectGallery();
+</script>

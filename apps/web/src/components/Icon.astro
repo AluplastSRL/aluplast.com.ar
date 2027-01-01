@@ -1,0 +1,33 @@
+---
+/** Icons of the site, drawn with the color of the text around them. */
+const SHAPES = {
+    whatsapp:
+        'M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.2-1.1-1 1a6 6 0 0 1-2.4-2.4l1-1-1.1-2.200Z',
+    menu: 'M4 7h16M4 12h16M4 17h16',
+    close: 'm6 6 12 12M18 6 6 18',
+    previous: 'M19 12H5m6-6-6 6 6 6',
+    next: 'M5 12h14m-6-6 6 6-6 6',
+    play: 'M8 5v14l11-7Z',
+    pause: 'M8 5v14M16 5v14'
+} as const;
+
+interface Props {
+    name: keyof typeof SHAPES;
+    size?: number;
+}
+
+const { name, size = 20 } = Astro.props;
+---
+
+<svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill={name === 'play' ? 'currentColor' : 'none'}
+    stroke="currentColor"
+    stroke-width={name === 'pause' ? 4 : 1.8}
+    stroke-linecap={name === 'pause' ? 'butt' : 'round'}
+    stroke-linejoin="round"
+    aria-hidden="true"
+    class="flex-none"><path d={SHAPES[name]}></path></svg
+>

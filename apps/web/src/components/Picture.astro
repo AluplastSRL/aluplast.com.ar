@@ -1,0 +1,24 @@
+---
+import type { MediaPublic } from '@repo/schemas';
+
+/** Picture loaded in the panel. Without `alt`, it uses the description written there. */
+interface Props {
+    media: MediaPublic;
+    alt?: string;
+    isPriority?: boolean;
+    class?: string;
+}
+
+const { media, alt, isPriority = false, class: className } = Astro.props;
+---
+
+<img
+    src={media.url}
+    alt={alt ?? media.altText ?? ''}
+    width={media.width ?? undefined}
+    height={media.height ?? undefined}
+    loading={isPriority ? 'eager' : 'lazy'}
+    fetchpriority={isPriority ? 'high' : undefined}
+    decoding="async"
+    class={className}
+/>

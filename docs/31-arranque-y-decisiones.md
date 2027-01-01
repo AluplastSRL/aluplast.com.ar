@@ -1,7 +1,11 @@
 # Registro vigente de arranque — 29/12/2026
 
+## Sitios públicos, 01/01/2027
+- El responsable pidió construirlos a partir de la cuarta versión de los bocetos, que queda como dirección visual. Cumple la parte visual de G3.
+- Se empezó por el inicio institucional. Etapas y decisiones abiertas en `docs/35-plan-sitios.md`, propuesto.
+
 ## Decisiones del backend, 31/12/2026
-Detalle en `docs/33-plan-backend.md`, aprobado: cubre el esquema, los permisos y la API que G3 pedía. El diseño visual de G3 sigue pendiente.
+Detalle en `docs/33-plan-backend.md`, aprobado: cubre el esquema, los permisos y la API que G3 pedía. El diseño visual de G3 se resolvió el 01/01/2027.
 - Un producto se carga una vez y se publica en uno o en los dos sitios.
 - El pedido pasa por nuevo, en seguimiento y cerrado, con vendedor asignado, resultado, notas e historial. Reemplaza «marcar atendido».
 - Los cambios sobre contenido publicado salen al guardar. Un usuario de contenidos puede archivar y enviar a la papelera; restaurar y borrar definitivamente es solo de administradores.
@@ -41,7 +45,7 @@ Organización GitHub del cliente; dos apps Astro con paquetes compartidos; esque
 ## Pendientes y gates
 G0: auditoría de documentos, conflictos, permisos y repositorio; no bloquear extracción por dudas de diseño. G1: inventario completo o excepciones explícitas, matriz de variantes y precios, fuentes y revisión humana; antes de congelar esquema de catálogo. G2: bootstrap local reproducible, lint/typecheck/build/tests verdes sin servicios reales; antes de staging. G3: aprobación visual, esquema/API y reglas comerciales; antes de implementar catálogo y pedido. G4: credenciales sandbox, QA, restauración y aceptación; antes de producción. G5: autorización explícita de corte y rollback, correo intacto.
 
-G2 está cumplido en local y en el CI de GitHub. De G3 está hecho el esquema y la API; falta la aprobación visual.
+G2 está cumplido en local y en el CI de GitHub. De G3 está hecho el esquema y la API; la dirección visual se tomó el 01/01/2027.
 
 La lista actual de lo que falta y de quién depende está en `docs/pendientes.md`. La siguiente es la del arranque.
 

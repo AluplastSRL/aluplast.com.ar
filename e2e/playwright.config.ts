@@ -57,7 +57,8 @@ export default defineConfig({
         { name: 'tests', dependencies: ['session'] }
     ],
     webServer: [
-        server({ app: 'web', command: 'pnpm run start', port: 4321 }),
+        // Its home needs the API, which starts later.
+        server({ app: 'web', command: 'pnpm run start', port: 4321, path: '/health/' }),
         server({ app: 'design', command: 'pnpm run start', port: 4322 }),
         server({ app: 'admin', command: 'pnpm run start', port: 4323 }),
         server({

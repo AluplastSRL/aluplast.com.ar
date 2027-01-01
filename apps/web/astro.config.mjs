@@ -8,6 +8,7 @@ const isDev = process.argv.includes('dev');
 
 export default defineConfig({
     output: 'server',
+    trailingSlash: 'always',
     adapter: node({ mode: 'standalone' }),
     integrations: [react()],
     server: isDev ? loadDevServerAddress({ directory: process.cwd(), defaultPort: 4321 }) : {},

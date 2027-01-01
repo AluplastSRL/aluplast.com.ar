@@ -1,23 +1,73 @@
 ---
-import { ProvisionalNotice } from '../components/ProvisionalNotice.tsx';
-import { getPlaceholderImageUrl } from '../lib/media.ts';
-import '../styles/global.css';
+import Categories from '../components/home/Categories.astro';
+import DesignBanner from '../components/home/DesignBanner.astro';
+import FactoryVideo from '../components/home/FactoryVideo.astro';
+import Faqs from '../components/home/Faqs.astro';
+import Hero from '../components/home/Hero.astro';
+import News from '../components/home/News.astro';
+import Partners from '../components/home/Partners.astro';
+import Projects from '../components/home/Projects.astro';
+import Reviews from '../components/home/Reviews.astro';
+import TrackRecord from '../components/home/TrackRecord.astro';
+import Message from '../components/Message.astro';
+import Page from '../layouts/Page.astro';
+import { getSiteUrls } from '../lib/env.ts';
+import { loadHome } from '../lib/home.ts';
+import { findMedia, loadSite } from '../lib/site.ts';
 
-const imageUrl = getPlaceholderImageUrl();
+const DEFAULT_TITLE = 'Aluplast | Aberturas de aluminio y PVC';
+
+const site = await loadSite();
+const home = site.isAvailable ? await loadHome({ categories: site.categories }) : null;
+const { hero, design_banner: banner, factory_video: video, track_record, home_seo } = site.contents;
+const mediaOf = (id: string | null | undefined) => findMedia({ media: site.media, id });
+if (!site.isAvailable) {
+    // A search engine comes back later instead of saving an incomplete page.
+    Astro.response.status = 503;
+    Astro.response.headers.set('Retry-After', '60');
+}
 ---
 
-<!doctype html>
-<html lang="es">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="robots" content="noindex, nofollow" />
-        <title>Aluplast (sitio institucional)</title>
-    </head>
-    <body class="mx-auto flex max-w-2xl flex-col gap-4 p-6 text-neutral-900">
-        <h1 class="text-2xl font-semibold">Aluplast (sitio institucional)</h1>
-        <p>Catálogo institucional en preparación.</p>
-        <ProvisionalNotice />
-        <img src={imageUrl} alt="Imagen provisoria" width="640" height="360" />
-    </body>
-</html>
+<Page
+    title={home_seo?.seoTitle ?? DEFAULT_TITLE}
+    description={home_seo?.seoDescription}
+    {site}
+    isOverCover={site.isAvailable}
+>
+    {
+        home !== null ? (
+            <>
+                <Hero
+                    content={hero}
+                    image={mediaOf(hero?.imageMediaId)}
+                    video={mediaOf(hero?.videoMediaId)}
+                />
+                {home.categories.length > 0 && <Categories items={home.categories} />}
+                {banner && (
+                    <DesignBanner
+                        content={banner}
+                        image={mediaOf(banner.imageMediaId)}
+                        designUrl={getSiteUrls().designUrl}
+                    />
+                )}
+                {home.projects.length > 0 && <Projects projects={home.projects} />}
+                {home.reviews.length > 0 && <Reviews reviews={home.reviews} />}
+                {home.news.length > 0 && <News items={home.news} />}
+                {video && (
+                    <FactoryVideo
+                        content={video}
+                        video={mediaOf(video.videoMediaId)}
+                        poster={mediaOf(video.posterMediaId)}
+                    />
+                )}
+                {track_record && <TrackRecord content={track_record} />}
+                {home.faqs.length > 0 && <Faqs faqs={home.faqs} />}
+                {home.partners.length > 0 && <Partners partners={home.partners} />}
+            </>
+        ) : (
+            <Message title="Volvemos en unos minutos">
+                El sitio no está disponible en este momento. Intente de nuevo más tarde.
+            </Message>
+        )
+    }
+</Page>

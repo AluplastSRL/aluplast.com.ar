@@ -1,6 +1,6 @@
 # Pendientes
 
-Lista única de lo que falta, al 31/12/2026. Al resolver algo, borrarlo de acá y anotarlo en [progreso.md](progreso.md).
+Lista única de lo que falta, al 01/01/2027. Al resolver algo, borrarlo de acá y anotarlo en [progreso.md](progreso.md).
 
 ## Decisiones propias
 
@@ -29,8 +29,7 @@ La lista de preguntas está en [32-pedido-cliente-2026-12-30.md](32-pedido-clien
 
 | Tema | Depende de |
 |---|---|
-| Diseño aprobado de los dos sitios (G3) | Aprobación. En pausa |
-| Pantallas públicas, con vista previa y sin compartir un solo límite de la API | Diseño |
+| Pantallas públicas: hecho el inicio institucional. Siguen las etapas de [35-plan-sitios.md](35-plan-sitios.md) | Aprobar el plan |
 | Botón de vista previa en el panel | Pantallas públicas |
 | Importación definitiva del catálogo anterior. Para probar ya está `pnpm legacy:load` | G1 |
 | Cloudinary, Brevo, Sentry y backups en R2 | Cuentas |

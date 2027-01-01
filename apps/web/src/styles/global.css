@@ -1,1 +1,96 @@
 @import "tailwindcss";
+@import "./theme.css";
+@import "./motion.css";
+
+@layer base {
+    body {
+        background: var(--color-canvas);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        font-size: var(--text-body);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+    }
+
+    a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    button {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-accent);
+        outline-offset: 3px;
+    }
+
+    .on-dark :focus-visible {
+        outline-color: var(--color-on-dark);
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+}
+
+@layer components {
+    .page-width {
+        width: 100%;
+        max-width: var(--container-page);
+        margin-inline: auto;
+        padding-inline: var(--spacing-gutter);
+    }
+
+    /* Picture that fills its section, and the dark layer that makes the text readable. */
+    .backdrop,
+    .backdrop-veil {
+        position: absolute;
+        inset: 0;
+        overflow: clip;
+    }
+
+    .backdrop > img,
+    .backdrop > video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .backdrop-veil {
+        background: linear-gradient(90deg, var(--color-veil-strong), var(--color-veil));
+    }
+
+    .tall {
+        min-height: clamp(33.75rem, 84vh, 48.75rem);
+    }
+
+    .round-button {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        border: 1px solid currentcolor;
+        border-radius: var(--radius-pill);
+        background: var(--color-surface);
+    }
+
+    .on-dark .round-button {
+        background: var(--color-veil);
+    }
+
+    /* Line that grows under a link. */
+    .underlined {
+        background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 2px no-repeat;
+        transition: background-size 0.35s;
+    }
+
+    .underlined:hover {
+        background-size: 100% 2px;
+        text-decoration: none;
+    }
+}

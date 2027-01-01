@@ -5,6 +5,9 @@ const webOrigin = z.url({ protocol: /^https?$/ });
 /** Environment of the panel server. The browser receives this address. */
 export const adminEnvSchema = z.object({ API_URL: webOrigin });
 
+/** Environment of the institutional site. Its pages link to the Design site. */
+export const webEnvSchema = z.object({ API_URL: webOrigin, DESIGN_URL: webOrigin });
+
 /** Environment of the HTTP API. */
 export const apiEnvSchema = z.object({
     HOST: z.string().min(1).default('127.0.0.1'),

@@ -1,0 +1,14 @@
+---
+/** Soft edge between two sections, with the color of the one below. */
+interface Props {
+    class?: string;
+}
+---
+
+<svg
+    viewBox="0 0 1440 48"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    class:list={['-mb-px block h-[clamp(1rem,3.2vw,2.875rem)] w-full', Astro.props.class]}
+    ><path fill="currentColor" d="M0 44C400 44 760 8 1440 6V49H0Z"></path></svg
+>

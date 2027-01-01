@@ -250,6 +250,13 @@ test('the other sections are loaded and published', async ({ page, request }) =>
     await expect(field(page, 'Nombre')).toHaveValue('');
     const partners = await read(request, 'sites/design/partners');
     expect(partners.items).toMatchObject([{ name: null }]);
+    // In the site, a few logos stay still and have nothing to pause.
+    const home = await page.context().newPage();
+    await home.goto('http://127.0.0.1:4321/');
+    await expect(home.getByRole('region', { name: 'Empresas que confían' })).toBeVisible();
+    await expect(home.locator('partner-strip')).not.toHaveAttribute('data-moving');
+    await expect(home.getByRole('button', { name: 'Pausar el movimiento' })).toHaveCount(0);
+    await home.close();
 
     // A question that stays as a draft is announced in the home page.
     await startNew(page, { section: 'Preguntas frecuentes', create: 'Nueva pregunta' });

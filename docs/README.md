@@ -10,6 +10,8 @@ Para empezar: [AGENTS.md](../AGENTS.md) con las reglas, [progreso.md](progreso.m
 | Pedido del cliente del 30/12/2026 y sus cambios | [32-pedido-cliente-2026-12-30.md](32-pedido-cliente-2026-12-30.md) |
 | Plan del backend, aprobado y terminado | [33-plan-backend.md](33-plan-backend.md) |
 | Plan del panel, aprobado y terminado | [34-plan-panel.md](34-plan-panel.md) |
+| Plan de los sitios públicos, con decisiones abiertas | [35-plan-sitios.md](35-plan-sitios.md) |
+| Cómo funcionan los sitios públicos | [sitios/README.md](sitios/README.md) |
 | Cómo funciona el backend | [backend/README.md](backend/README.md) |
 | Cómo funciona el panel | [panel/README.md](panel/README.md) y [panel/estilos.md](panel/estilos.md) |
 | Instalación, comandos y variables | [bootstrap.md](bootstrap.md) |

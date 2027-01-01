@@ -1,0 +1,37 @@
+---
+import { type FaqPublicResponse, toPlainText } from '@repo/schemas';
+import SectionTitle from '../SectionTitle.astro';
+
+/** Frequently asked questions. The answer shows its text without the formatting. */
+interface Props {
+    faqs: readonly FaqPublicResponse[];
+}
+---
+
+<section aria-labelledby="preguntas" class="bg-surface">
+    <div
+        class="page-width grid gap-[clamp(1.5rem,5vw,5rem)] py-section md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]"
+    >
+        <div class="reveals">
+            <SectionTitle id="preguntas">Preguntas frecuentes</SectionTitle>
+        </div>
+        <div>
+            {
+                Astro.props.faqs.map(({ question, answer }, index) => (
+                    <details open={index === 0} class="group border-t border-line">
+                        <summary class="flex min-h-17 cursor-pointer list-none items-center justify-between gap-5 py-3 text-large font-strong">
+                            {question}
+                            <span
+                                aria-hidden="true"
+                                class="flex-none text-name font-emphasis group-open:rotate-45 motion-safe:transition-transform"
+                            >
+                                +
+                            </span>
+                        </summary>
+                        <p class="max-w-[62ch] pb-6 text-muted">{toPlainText({ markdown: answer })}</p>
+                    </details>
+                ))
+            }
+        </div>
+    </div>
+</section>

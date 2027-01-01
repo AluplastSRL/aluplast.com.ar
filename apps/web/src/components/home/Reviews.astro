@@ -1,0 +1,49 @@
+---
+import type { ReviewPublicResponse } from '@repo/schemas';
+import { formatDate } from '../../lib/format-date.ts';
+import SectionTitle from '../SectionTitle.astro';
+
+/** Opinions of customers, as they wrote them. */
+interface Props {
+    reviews: readonly ReviewPublicResponse[];
+}
+
+const { reviews } = Astro.props;
+const title = reviews.every(({ source }) => source === 'google')
+    ? 'Reseñas de Google'
+    : 'Opiniones de clientes';
+const STARS = 5;
+---
+
+<section aria-labelledby="resenas" class="bg-surface">
+    <div class="page-width py-section">
+        <div class="reveals mb-8"><SectionTitle id="resenas">{title}</SectionTitle></div>
+        <div class="grid gap-5 md:grid-cols-3">
+            {
+                reviews.map(({ authorName, rating, text, reviewedAt, sourceUrl }) => (
+                    <figure class="reveals flex min-h-57 flex-col gap-6.5 rounded-card bg-canvas p-[clamp(1.375rem,2.2vw,2rem)]">
+                        <blockquote
+                            class:list={['text-large leading-[1.45]', sourceUrl && 'line-clamp-8']}
+                        >
+                            {text}
+                        </blockquote>
+                        <figcaption class="mt-auto leading-[1.35]">
+                            <strong class="block font-strong">{authorName}</strong>
+                            <span class="text-label text-muted">
+                                <span role="img" aria-label={`${rating} de ${STARS} estrellas`}>
+                                    {'★'.repeat(rating) + '☆'.repeat(STARS - rating)}
+                                </span>
+                                {reviewedAt && ` · ${formatDate({ date: reviewedAt })}`}
+                            </span>
+                            {sourceUrl && (
+                                <a href={sourceUrl} class="mt-1 block text-label font-strong">
+                                    Leer la reseña
+                                </a>
+                            )}
+                        </figcaption>
+                    </figure>
+                ))
+            }
+        </div>
+    </div>
+</section>
