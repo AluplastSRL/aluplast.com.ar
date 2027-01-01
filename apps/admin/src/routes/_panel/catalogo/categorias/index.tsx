@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { CategoriesPage } from '../../../../features/catalog/CategoriesPage.tsx';
-import { categoryFiltersSchema } from '../../../../features/catalog/filters.ts';
+import { catalogFiltersSchema } from '../../../../features/catalog/filters.ts';
 import { assertPermission } from '../../../../features/session/session.ts';
 import { pageTitle } from '../../../../lib/page-title.ts';
 
 export const Route = createFileRoute('/_panel/catalogo/categorias/')({
-    validateSearch: categoryFiltersSchema,
+    validateSearch: catalogFiltersSchema,
     beforeLoad: ({ context }) =>
         assertPermission({ user: context.user, permission: 'catalog:read' }),
     head: () => pageTitle({ title: 'Categorías' }),

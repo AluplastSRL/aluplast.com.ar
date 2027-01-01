@@ -66,7 +66,13 @@ const nameOf = (url: string): string => new URL(url).pathname.slice(1).slice(-25
 
 export interface MediaLoader {
     /** Identifiers of the files that could be loaded, in the same order. */
-    readonly load: (input: { readonly urls: readonly string[] }) => Promise<string[]>;
+    readonly load: (input: {
+        readonly urls: readonly string[];
+        /** What the pictures show, as the old site names it. It publishes no descriptions. */
+        readonly altText: string;
+    }) => Promise<string[]>;
+    /** Describes the files that an earlier run loaded without a text. It adds none. */
+    readonly describe: (input: { readonly url: string; readonly altText: string }) => Promise<void>;
     /** Whether this run added the file, so nobody could have taken it out of its place. */
     readonly isNew: (id: string) => boolean;
 }
@@ -88,9 +94,9 @@ export async function createMediaLoader({
     const known = new Map(
         stored
             .filter(({ status }) => status === 'ready')
-            .map(({ originalName, provider, storageKey, id }) => [
-                provider === 'youtube' ? storageKey : originalName,
-                id
+            .map((asset) => [
+                asset.provider === 'youtube' ? asset.storageKey : asset.originalName,
+                asset
             ])
     );
     const fresh = new Set<string>();
@@ -107,7 +113,7 @@ export async function createMediaLoader({
         journal.created('Videos');
         return id;
     };
-    const addFile = async (url: string): Promise<string | null> => {
+    const addFile = async (url: string, altText: string): Promise<string | null> => {
         if (source === null || !hasStorage) return null;
         const bytes = await source({ url });
         const type = bytes === null ? null : readType({ bytes });
@@ -119,7 +125,7 @@ export async function createMediaLoader({
         const { media, upload } = await api.send({
             method: 'POST',
             path: '/admin/media/uploads',
-            body: { kind, mimeType, originalName: nameOf(url), byteSize: bytes.length },
+            body: { kind, mimeType, originalName: nameOf(url), byteSize: bytes.length, altText },
             schema: mediaUploadTicketSchema
         });
         await api.upload({ ticket: upload, bytes, mimeType });
@@ -131,17 +137,39 @@ export async function createMediaLoader({
         journal.created('Archivos');
         return media.id;
     };
-    const add = async (url: string): Promise<string | null> => {
+    const describe: MediaLoader['describe'] = async ({ url, altText }) => {
+        const asset = known.get(nameOf(url));
+        // An earlier version of this load left the pictures without a description.
+        if (asset?.kind !== 'image' || asset.altText !== null) return;
+        const text = altText.slice(0, 300);
+        try {
+            await api.send({
+                method: 'PATCH',
+                path: `/admin/media/${asset.id}`,
+                body: { altText: text },
+                schema: mediaAdminResponseSchema
+            });
+            known.set(nameOf(url), { ...asset, altText: text });
+            journal.created('Descripciones de fotos');
+        } catch (error) {
+            if (error instanceof BlockedError) throw error;
+            journal.problem(`${url}: ${error instanceof Error ? error.message : 'falló'}`);
+        }
+    };
+    const add = async (url: string, altText: string): Promise<string | null> => {
         const { origin, searchParams, hostname } = new URL(url);
         const videoId = hostname === 'www.youtube.com' ? searchParams.get('v') : null;
-        const id = known.get(videoId ?? nameOf(url));
-        if (id !== undefined) return id;
+        const stored = known.get(videoId ?? nameOf(url));
+        if (stored !== undefined) {
+            await describe({ url, altText });
+            return stored.id;
+        }
         if (videoId === null && origin !== ORIGIN) {
             journal.note(`No se carga, está en otro sitio: ${url}`);
             return null;
         }
         try {
-            const added = videoId === null ? await addFile(url) : await addVideo(videoId);
+            const added = videoId === null ? await addFile(url, altText) : await addVideo(videoId);
             if (added !== null) fresh.add(added);
             return added;
         } catch (error) {
@@ -159,11 +187,12 @@ export async function createMediaLoader({
         }
     };
     return {
+        describe,
         isNew: (id) => fresh.has(id),
-        load: async ({ urls }) => {
+        load: async ({ urls, altText }) => {
             const ids = await Promise.all(
                 urls.map((url) => {
-                    const current = loading.get(url) ?? add(url);
+                    const current = loading.get(url) ?? add(url, altText.slice(0, 300));
                     loading.set(url, current);
                     return current;
                 })

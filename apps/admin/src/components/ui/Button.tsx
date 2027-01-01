@@ -2,8 +2,10 @@ import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 const VARIANTS = {
-    primary: 'bg-primary text-on-primary hover:bg-primary-hover',
+    primary: 'bg-primary text-on-primary shadow-card hover:bg-primary-hover',
     secondary: 'border border-line bg-surface hover:bg-hover',
+    /** Something that takes away, next to other actions. The window that asks uses `danger`. */
+    quietDanger: 'border border-line bg-surface text-danger hover:bg-danger-soft',
     danger: 'bg-danger text-on-danger hover:bg-danger-hover',
     ghost: 'hover:bg-hover'
 } as const;
@@ -18,6 +20,7 @@ const buttonClass = ({ variant }: { readonly variant: ButtonVariant }) =>
 
 interface ButtonProps extends Omit<ComponentProps<'button'>, 'className'> {
     readonly variant?: ButtonVariant;
+    readonly icon?: LucideIcon;
     /** Blocks the button and announces that the action is running. */
     readonly isBusy?: boolean;
 }
@@ -25,8 +28,10 @@ interface ButtonProps extends Omit<ComponentProps<'button'>, 'className'> {
 /** Button of the panel. `danger` is only for actions that take something away. */
 export function Button({
     variant = 'primary',
+    icon: Icon,
     isBusy = false,
     disabled,
+    children,
     type = 'button',
     ...props
 }: ButtonProps) {
@@ -37,7 +42,10 @@ export function Button({
             disabled={disabled || isBusy}
             aria-busy={isBusy}
             className={buttonClass({ variant })}
-        />
+        >
+            {Icon !== undefined && <Icon aria-hidden size={18} />}
+            {children}
+        </button>
     );
 }
 

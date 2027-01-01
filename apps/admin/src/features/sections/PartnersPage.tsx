@@ -2,7 +2,7 @@ import type { CurrentUserResponse } from '@repo/schemas';
 import { ContentListPage } from '../content/ContentListPage.tsx';
 import type { ContentFilters } from '../content/content.api.ts';
 import type { OrderGroup } from '../content/OrderDialog.tsx';
-import { MediaThumbnail } from '../media/ImageField.tsx';
+import { MediaThumbnail, RowPicture } from '../media/ImageField.tsx';
 import { type PartnerRow, partnerSection } from './sections.ts';
 
 /** Many have only a logo, so it is shown, and a number tells them apart when it is read. */
@@ -35,11 +35,8 @@ export function PartnersPage({
             filters={filters}
             onFilter={onFilter}
             toGroups={toGroups}
+            picture={({ logoMediaId }) => <RowPicture id={logoMediaId} />}
             columns={[
-                {
-                    header: 'Logo',
-                    cell: ({ logoMediaId }) => <MediaThumbnail id={logoMediaId} />
-                },
                 { header: 'Sitio web', cell: ({ websiteUrl }) => websiteUrl ?? 'Sin definir' }
             ]}
         />

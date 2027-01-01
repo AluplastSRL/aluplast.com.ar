@@ -189,7 +189,7 @@ const NAVIGATION: readonly NavigationItem[] = [
 ];
 
 /** Sections that one user can open. */
-export function navigationFor({ user }: { readonly user: CurrentUserResponse }) {
+function navigationFor({ user }: { readonly user: CurrentUserResponse }) {
     return NAVIGATION.filter(
         ({ permission }) => permission === null || user.permissions.includes(permission)
     );

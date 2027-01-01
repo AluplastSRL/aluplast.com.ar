@@ -1,10 +1,11 @@
-import { EllipsisVertical } from 'lucide-react';
+import { EllipsisVertical, type LucideIcon } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { useRef } from 'react';
 import { IconButton } from './Button.tsx';
 
 export interface MenuAction {
     readonly label: string;
+    readonly icon?: LucideIcon;
     readonly onSelect: () => void;
     readonly isDangerous?: boolean;
 }
@@ -34,14 +35,15 @@ export function ActionsMenu({
                     }}
                     className="z-30 min-w-52 rounded-control border border-line bg-surface p-1 shadow-floating"
                 >
-                    {actions.map(({ label: text, onSelect, isDangerous = false }) => (
+                    {actions.map(({ label: text, icon: Icon, onSelect, isDangerous = false }) => (
                         <DropdownMenu.Item
                             key={text}
                             onSelect={() => {
                                 chosen.current = onSelect;
                             }}
-                            className={`cursor-pointer rounded-control px-3 py-2.5 text-label outline-none data-[highlighted]:bg-hover ${isDangerous ? 'text-danger' : ''}`}
+                            className={`flex cursor-pointer items-center gap-3 rounded-control px-3 py-2.5 text-label outline-none ${isDangerous ? 'text-danger data-[highlighted]:bg-danger-soft' : 'data-[highlighted]:bg-hover'}`}
                         >
+                            {Icon !== undefined && <Icon aria-hidden size={18} />}
                             {text}
                         </DropdownMenu.Item>
                     ))}

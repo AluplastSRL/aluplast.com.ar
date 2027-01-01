@@ -9,7 +9,6 @@ import {
     webUrlSchema
 } from '../common/fields.ts';
 import {
-    asUpdate,
     idParamsSchema,
     listOf,
     pageOf,
@@ -19,7 +18,7 @@ import {
 } from '../common/http.ts';
 import { publicationStatusSchema, reviewSourceSchema } from '../enums.ts';
 
-/** Customer review, copied by hand until the Google access exists. */
+/** Customer review. It is shown as it was written, so it is never edited. */
 export const reviewSchema = z.object({
     id: idSchema,
     source: reviewSourceSchema,
@@ -47,9 +46,6 @@ export const reviewInsertSchema = editable
     .partial({ text: true, reviewedAt: true, sourceUrl: true, branchId: true, position: true })
     .strict();
 export type ReviewInsert = z.infer<typeof reviewInsertSchema>;
-
-export const reviewUpdateSchema = asUpdate({ object: editable.partial().strict() });
-export type ReviewUpdate = z.infer<typeof reviewUpdateSchema>;
 
 export const reviewIdParamsSchema = idParamsSchema;
 

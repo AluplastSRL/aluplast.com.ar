@@ -1,28 +1,17 @@
 import type { CurrentUserResponse } from '@repo/schemas';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 import { Button } from '../../components/ui/Button.tsx';
-import { Card, Form, Row, SplitLayout, Stack } from '../../components/ui/layout.tsx';
-import {
-    ErrorMessage,
-    ErrorState,
-    LoadingState,
-    useNotify
-} from '../../components/ui/messages.tsx';
+import { Card, Form, SplitLayout, Stack } from '../../components/ui/layout.tsx';
+import { ErrorMessage, useNotify } from '../../components/ui/messages.tsx';
 import { PageHeader } from '../../components/ui/PageHeader.tsx';
-import { Hint, TextLink } from '../../components/ui/text.tsx';
+import { Hint } from '../../components/ui/text.tsx';
 import { UnsavedChanges } from '../../components/ui/UnsavedChanges.tsx';
-import { ContentStatus } from './ContentStatus.tsx';
+import { BackLink, ContentHeader, ContentLoader } from './ContentHeader.tsx';
 import type { ContentRow } from './content.api.ts';
-import {
-    ACTION_LABELS,
-    type ContentSection,
-    contentActions,
-    DANGEROUS_ACTIONS
-} from './content-section.ts';
-import { useContentAction } from './use-content-action.tsx';
+import type { ContentSection } from './content-section.ts';
 import { useSaveForm } from './use-save-form.ts';
 
 /** What the fields of a section receive. */
@@ -59,36 +48,10 @@ export function ContentEditor<TRow extends ContentRow, TValues extends FieldValu
     readonly id: string | null;
 }) {
     if (id === null) return <EditorForm {...props} row={null} />;
-    return <ExistingEditor {...props} id={id} />;
-}
-
-function BackLink({ path, title }: { path: ContentSection<never, never>['path']; title: string }) {
-    return <TextLink to={path}>Volver a {title.toLowerCase()}</TextLink>;
-}
-
-function ExistingEditor<TRow extends ContentRow, TValues extends FieldValues>({
-    id,
-    ...props
-}: EditorProps<TRow, TValues> & { readonly id: string }) {
-    const { api, path, texts } = props.section;
-    const { data, error, isPending, refetch } = useQuery(api.detailQuery({ id }));
-    if (data !== undefined) return <EditorForm {...props} row={data} />;
     return (
-        <>
-            <PageHeader title={texts.title} back={<BackLink path={path} title={texts.title} />} />
-            {isPending ? (
-                <LoadingState />
-            ) : (
-                <ErrorState
-                    error={error}
-                    overrides={{
-                        not_found: 'No existe. Es posible que lo hayan borrado.',
-                        validation_failed: 'La dirección de esta página no es válida.'
-                    }}
-                    onRetry={() => void refetch()}
-                />
-            )}
-        </>
+        <ContentLoader id={id} section={props.section}>
+            {(row) => <EditorForm {...props} row={row} />}
+        </ContentLoader>
     );
 }
 
@@ -135,12 +98,6 @@ function EditorForm<TRow extends ContentRow, TValues extends FieldValues>({
             }
         }
     });
-    const { start, isBusy, dialog } = useContentAction({
-        section,
-        onDone: (action) => {
-            if (action === 'purge') void navigate({ to: path, ignoreBlocker: true });
-        }
-    });
     const canWrite = user.permissions.includes(permissions.write);
     const isReadOnly = !canWrite || (row !== null && row.deletedAt !== null);
     const { isDirty } = form.formState;
@@ -148,22 +105,27 @@ function EditorForm<TRow extends ContentRow, TValues extends FieldValues>({
     const hasChanges = !isReadOnly && (isDirty || isBelowDirty);
     const reason = row?.status === 'published' ? hiddenReason?.(row) : null;
     const input = { form, row, isDisabled: isReadOnly || isSaving };
-    const actions = row === null ? [] : contentActions({ row, user, permissions });
     return (
         <>
-            <PageHeader
-                title={row?.name ?? texts.create}
-                back={<BackLink path={path} title={texts.title} />}
-            />
+            {row === null ? (
+                <PageHeader
+                    title={texts.create}
+                    back={<BackLink path={path} title={texts.title} />}
+                />
+            ) : (
+                <ContentHeader
+                    section={section}
+                    user={user}
+                    row={row}
+                    isBlocked={isSaving || hasChanges}
+                />
+            )}
             <Stack>
                 <Form isDisabled={input.isDisabled} onSubmit={submit}>
                     <SplitLayout
                         aside={
                             <>
-                                <Card
-                                    title="Estado"
-                                    action={row !== null && <ContentStatus row={row} />}
-                                >
+                                <Card title={isReadOnly ? 'Sobre esta página' : 'Guardar'}>
                                     <Stack>
                                         <Hint>{reason ?? describe(row)}</Hint>
                                         {row === null && texts.later !== undefined && (
@@ -184,6 +146,12 @@ function EditorForm<TRow extends ContentRow, TValues extends FieldValues>({
                                                     : 'Guardar'}
                                             </Button>
                                         )}
+                                        {row !== null && hasChanges && (
+                                            <Hint>
+                                                Guarde los cambios para poder publicar, archivar o
+                                                eliminar.
+                                            </Hint>
+                                        )}
                                     </Stack>
                                 </Card>
                                 {side?.(input)}
@@ -195,31 +163,7 @@ function EditorForm<TRow extends ContentRow, TValues extends FieldValues>({
                     <UnsavedChanges isDirty={isDirty && !isReadOnly} />
                 </Form>
                 {row !== null && below?.({ row, isReadOnly, onDirty: setIsBelowDirty })}
-                {row !== null && actions.length > 0 && (
-                    <Card title="Acciones">
-                        <Stack>
-                            {hasChanges && (
-                                <Hint>Guarde los cambios antes de usar estas acciones.</Hint>
-                            )}
-                            <Row>
-                                {actions.map((action) => (
-                                    <Button
-                                        key={action}
-                                        variant={
-                                            DANGEROUS_ACTIONS.has(action) ? 'danger' : 'secondary'
-                                        }
-                                        disabled={isBusy || isSaving || hasChanges}
-                                        onClick={() => start({ action, row })}
-                                    >
-                                        {ACTION_LABELS[action]}
-                                    </Button>
-                                ))}
-                            </Row>
-                        </Stack>
-                    </Card>
-                )}
             </Stack>
-            {dialog}
         </>
     );
 }

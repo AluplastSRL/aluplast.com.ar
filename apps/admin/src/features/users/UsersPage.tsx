@@ -1,5 +1,6 @@
 import { USER_ROLES, type User, type UserStatus, userRoleSchema } from '@repo/schemas';
 import { useQuery } from '@tanstack/react-query';
+import { KeyRound, Link, UserCheck, UserCog, UserPlus, UserX } from 'lucide-react';
 import { useState } from 'react';
 import { ActionsMenu, type MenuAction } from '../../components/ui/ActionsMenu.tsx';
 import { Badge, type Tone } from '../../components/ui/Badge.tsx';
@@ -38,15 +39,19 @@ export function UsersPage({
 
     const actionsOf = (user: User): MenuAction[] => {
         const open = (kind: UserAction['kind']) => () => setAction({ kind, user });
-        const role = { label: 'Cambiar el rol', onSelect: open('role') };
+        const role = { label: 'Cambiar el rol', icon: UserCog, onSelect: open('role') };
         if (user.status === 'disabled')
-            return [role, { label: 'Activar', onSelect: open('enable') }];
+            return [role, { label: 'Activar', icon: UserCheck, onSelect: open('enable') }];
         return [
             role,
             user.status === 'invited'
-                ? { label: 'Generar otra invitación', onSelect: open('invitation') }
-                : { label: 'Generar enlace de contraseña', onSelect: open('password') },
-            { label: 'Desactivar', onSelect: open('disable'), isDangerous: true }
+                ? { label: 'Generar otra invitación', icon: Link, onSelect: open('invitation') }
+                : {
+                      label: 'Generar enlace de contraseña',
+                      icon: KeyRound,
+                      onSelect: open('password')
+                  },
+            { label: 'Desactivar', icon: UserX, onSelect: open('disable'), isDangerous: true }
         ];
     };
 
@@ -55,7 +60,11 @@ export function UsersPage({
             <PageHeader
                 title="Usuarios"
                 description="Personas que pueden ingresar a la administración."
-                action={<Button onClick={() => setIsInviting(true)}>Invitar a un usuario</Button>}
+                action={
+                    <Button icon={UserPlus} onClick={() => setIsInviting(true)}>
+                        Invitar a un usuario
+                    </Button>
+                }
             />
             <Stack>
                 <FilterBar>

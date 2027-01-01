@@ -49,7 +49,7 @@ El panel llama a la API con `credentials: 'include'`. En producción, panel y AP
 - Elegir una contraseña nueva cierra las otras sesiones y queda en la auditoría.
 
 ## Reglas
-- La contraseña tiene de 12 a 128 caracteres. La sesión dura 7 días y se renueva con el uso.
+- La contraseña tiene de 8 a 128 caracteres, con minúscula, mayúscula, número y carácter especial. Un espacio o una letra con acento no cuentan como especial. Las reglas están en `packages/schemas/src/access/password.ts` y las usan la API, el panel y `admin:create`. Una contraseña anterior sigue sirviendo hasta que se cambie. La sesión dura 7 días y se renueva con el uso.
 - Los usuarios se desactivan, no se borran. Desactivar y activar cierran sus sesiones.
 - Siempre queda al menos un administrador activo, incluso con dos cambios simultáneos.
 - Hay 5 intentos de ingreso por minuto y por dirección. Los contadores viven en memoria: suponen un solo proceso de la API.

@@ -87,16 +87,13 @@ describe('audit events', () => {
             authorName: 'Persona Ficticia',
             rating: 5
         });
-        await admin('PATCH', `/reviews/${review.id}`, {
-            sourceUrl: 'https://example.com/persona-ficticia'
-        });
+        await admin('POST', `/reviews/${review.id}/publish`);
         const [live] = await eventsOf('review');
         await admin('DELETE', `/reviews/${review.id}`);
         await admin('POST', `/reviews/${review.id}/purge`);
 
         expect(live?.subject).toEqual({ id: review.id, name: null, site: null });
         const stored = JSON.stringify(await eventsOf('review'));
-        expect(live?.changes).toEqual({ sourceUrl: { from: null, to: null } });
         expect(stored).not.toMatch(/persona.ficticia/i);
     });
 });

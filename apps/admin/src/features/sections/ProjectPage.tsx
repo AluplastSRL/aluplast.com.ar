@@ -6,7 +6,8 @@ import { NumberField } from '../../components/ui/number-fields.tsx';
 import { ContentEditor } from '../content/ContentEditor.tsx';
 import { NameFields, OPTIONAL_TEXT } from '../content/form-controls.tsx';
 import { MarkdownControl } from '../content/MarkdownControl.tsx';
-import { SeoCard, SiteField } from '../content/section-fields.tsx';
+import { SeoCard } from '../content/SeoCard.tsx';
+import { SiteField } from '../content/section-fields.tsx';
 import { GalleryCard } from './GalleryCard.tsx';
 import { pageAddressHint } from './page-texts.ts';
 import { projectSection } from './sections.ts';
@@ -86,7 +87,7 @@ export function ProjectPage({
                                 />
                             </Stack>
                         </Card>
-                        <SeoCard form={form} />
+                        <SeoCard form={form} kind="project" name="title" texts={['description']} />
                     </>
                 );
             }}

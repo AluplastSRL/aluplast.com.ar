@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { AccessCard } from '../../components/layout/AccessCard.tsx';
 import { Button } from '../../components/ui/Button.tsx';
-import { TextField } from '../../components/ui/fields.tsx';
+import { PasswordField, TextField } from '../../components/ui/fields.tsx';
 import { Stack } from '../../components/ui/layout.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { FormFooter, TextLink } from '../../components/ui/text.tsx';
@@ -53,9 +53,8 @@ function SignInPage() {
                         error={formState.errors.email?.message}
                         {...register('email')}
                     />
-                    <TextField
+                    <PasswordField
                         label="Contraseña"
-                        type="password"
                         autoComplete="current-password"
                         error={formState.errors.password?.message}
                         {...register('password')}

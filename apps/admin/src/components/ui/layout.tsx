@@ -21,9 +21,14 @@ export function Actions({ children }: Children) {
     return <div className="mt-2 flex flex-wrap justify-end gap-3">{children}</div>;
 }
 
-/** Boxes of the same size: one, two or three in each line. */
-export function CardGrid({ children }: Children) {
-    return <ul className="grid gap-gap sm:grid-cols-2 lg:grid-cols-3">{children}</ul>;
+/** Figures side by side, at the start of a page. */
+export function FigureGrid({ children }: Children) {
+    return <ul className="grid gap-gap sm:grid-cols-2 xl:grid-cols-4">{children}</ul>;
+}
+
+/** Two boxes side by side when they fit. */
+export function Halves({ children }: Children) {
+    return <div className="grid items-start gap-gap xl:grid-cols-2">{children}</div>;
 }
 
 /** Search and filters of a list. The first control takes the free space. */
@@ -40,7 +45,7 @@ export function SplitLayout({ children, aside }: Children & { readonly aside: Re
     return (
         <div className="grid items-start gap-gap lg:grid-cols-[2fr_1fr]">
             <div className="flex min-w-0 flex-col gap-gap">{children}</div>
-            <aside className="flex min-w-0 flex-col gap-gap">{aside}</aside>
+            <aside className="flex min-w-0 flex-col gap-gap lg:sticky lg:top-6">{aside}</aside>
         </div>
     );
 }
@@ -96,7 +101,7 @@ export function Card({
     return (
         <section
             aria-labelledby={title === undefined ? undefined : id}
-            className={`rounded-card border border-line bg-surface p-card ${isNarrow ? 'max-w-form' : ''}`}
+            className={`rounded-card border border-line bg-surface p-gap shadow-card sm:p-card ${isNarrow ? 'max-w-form' : ''}`}
         >
             {title !== undefined && (
                 <div className="mb-gap flex flex-wrap items-center justify-between gap-2">

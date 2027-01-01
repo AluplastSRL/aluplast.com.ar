@@ -6,6 +6,7 @@ import { ContentEditor } from '../content/ContentEditor.tsx';
 import { NameFields, OPTIONAL_TEXT } from '../content/form-controls.tsx';
 import { MarkdownControl } from '../content/MarkdownControl.tsx';
 import { ImageControl } from '../content/section-fields.tsx';
+import { SitesField } from '../content/site-controls.tsx';
 import { lineSection } from './sections.ts';
 
 /** Creates or edits a line. `id` is `null` for a new one. */
@@ -42,6 +43,11 @@ export function LinePage({
                             isNew={row === null}
                             slugLabel="Dirección"
                             slugHint="Identifica la línea en la dirección al filtrar productos. Si la cambia, los enlaces compartidos con ese filtro dejan de funcionar."
+                        />
+                        <SitesField
+                            control={form.control}
+                            name="sites"
+                            hint="Elija los sitios donde se ofrece. Al cargar un producto solo se muestran las de sus sitios."
                         />
                         <SelectField
                             label="Prestación"

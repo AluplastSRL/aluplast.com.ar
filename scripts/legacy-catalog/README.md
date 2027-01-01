@@ -44,7 +44,9 @@ pnpm legacy:load --api https://api.staging.ejemplo.com
 - **Destino:** solo acepta esta máquina o una dirección con `https` y una parte que diga que es de pruebas (`staging`, `stg`, `test`, `testing`, `qa`, `dev` o `pruebas`), sin contar el dominio. No hay opción para saltearlo. Tampoco corre con `CI` definido.
 - **Dirección local:** usar `localhost`, como en `API_URL`, y no `127.0.0.1`.
 - **Archivos:** la primera vez descarga del sitio anterior unos 700 archivos, 350 MB estimados, de a uno cada 400 ms. Quedan en `.legacy-cache/files` y las corridas siguientes no los piden de nuevo.
-- **Repetir:** agrega lo que falta, incluidas las fotos que antes fallaron. No cambia los textos editados en el panel ni devuelve lo que está archivado o en la papelera.
+- **Repetir:** agrega lo que falta, incluidas las fotos que antes fallaron y la descripción de las que no la tienen. No cambia los textos editados en el panel ni devuelve lo que está archivado o en la papelera.
+- **Descripción de las fotos:** el sitio anterior no la publica. Se usa el nombre de lo que muestran, para reemplazarla después por una mejor.
+- **Sitios de líneas y colores:** según dónde los publica el sitio anterior. Solo se asignan al crearlos.
 - **Cuidado con los borradores:** una carga interrumpida los deja a medias, así que la siguiente publica los que tengan la misma dirección que algo del sitio anterior. Para ocultar algo, archivarlo.
 - **Galerías vacías:** si a algo se le quitan todas las imágenes, la próxima corrida las vuelve a poner.
 - **Base:** conviene una sin los datos ficticios de `pnpm db:seed`, para no mezclarlos.
@@ -58,7 +60,7 @@ pnpm legacy:load --api https://api.staging.ejemplo.com
 | Contenidos | `prueba-user@example.com` |
 | Comercial | `prueba-comercial@example.com` |
 
-En una API local la contraseña es `aluplast de prueba`. Fuera de esta máquina no hay valor por defecto: definir `LEGACY_LOAD_USERS_PASSWORD`. El administrador también se puede indicar con `LEGACY_LOAD_EMAIL` y `LEGACY_LOAD_PASSWORD`, sin escribirlos en ningún archivo versionado.
+En una API local la contraseña es `Password123!`. Fuera de esta máquina no hay valor por defecto: definir `LEGACY_LOAD_USERS_PASSWORD`, que tiene que cumplir las reglas del panel y no puede ser esa, que es pública. La carga no cambia la contraseña de un usuario de prueba que ya existe. El administrador también se puede indicar con `LEGACY_LOAD_EMAIL` y `LEGACY_LOAD_PASSWORD`, sin escribirlos en ningún archivo versionado.
 
 ### Qué no se carga
 

@@ -6,7 +6,7 @@ import { pageTitle } from '../../../../lib/page-title.ts';
 export const Route = createFileRoute('/_panel/contenido/novedades/nueva')({
     beforeLoad: ({ context }) =>
         assertPermission({ user: context.user, permission: 'content:write' }),
-    head: () => pageTitle({ title: 'Nueva novedad' }),
+    head: () => pageTitle({ title: 'Nuevo artículo' }),
     component: EditorRoute
 });
 

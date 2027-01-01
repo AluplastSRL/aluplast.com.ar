@@ -13,7 +13,7 @@ import { Logo } from './Logo.tsx';
 import { navigationGroupsFor } from './navigation.ts';
 
 const ITEM =
-    'flex min-h-touch items-center gap-3 rounded-control px-3 text-label hover:bg-hover aria-[current=page]:bg-primary-soft aria-[current=page]:font-emphasis aria-[current=page]:text-primary';
+    'flex min-h-touch items-center gap-3 rounded-control px-3 text-label text-menu-muted transition-colors hover:bg-menu-hover hover:text-on-menu focus-visible:outline-on-menu aria-[current=page]:bg-menu-active aria-[current=page]:font-emphasis aria-[current=page]:text-on-menu lg:min-h-9';
 
 /** Frame of every page with a session: menu, account and content. */
 export function PanelLayout({
@@ -36,7 +36,7 @@ export function PanelLayout({
             >
                 Ir al contenido
             </a>
-            <aside className="fixed inset-y-0 left-0 hidden w-sidebar border-line border-r bg-surface lg:block">
+            <aside className="fixed inset-y-0 left-0 hidden w-sidebar bg-menu lg:block">
                 {menu}
             </aside>
             <header className="sticky top-0 z-20 flex items-center gap-3 border-line border-b bg-surface px-4 py-2 lg:hidden">
@@ -48,7 +48,7 @@ export function PanelLayout({
                         <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay" />
                         <Dialog.Content
                             aria-describedby={undefined}
-                            className="fixed inset-y-0 left-0 z-50 w-sidebar max-w-[85vw] bg-surface"
+                            className="fixed inset-y-0 left-0 z-50 w-sidebar max-w-[85vw] bg-menu"
                         >
                             <Dialog.Title className="sr-only">Menú</Dialog.Title>
                             {menu}
@@ -60,7 +60,7 @@ export function PanelLayout({
             <main
                 id="contenido"
                 tabIndex={-1}
-                className="mx-auto max-w-page p-4 outline-none sm:p-8"
+                className="mx-auto max-w-page p-4 pb-16 outline-none sm:p-8 sm:pb-16"
             >
                 {children}
             </main>
@@ -85,22 +85,24 @@ function SideMenu({
         onError: (error) => notify(describeError({ error }))
     });
     return (
-        <div className="flex h-full flex-col gap-6 overflow-y-auto p-4">
-            <Logo />
-            <nav aria-label="Secciones" className="flex-1">
+        <div className="flex h-full flex-col text-on-menu">
+            <div className="m-3 flex justify-center rounded-control bg-surface px-3 py-3">
+                <Logo />
+            </div>
+            <nav aria-label="Secciones" className="flex-1 overflow-y-auto px-3 pb-4">
                 {navigationGroupsFor({ user }).map(({ title, items }) => (
                     <div key={title ?? 'first'} className="not-first:mt-4">
                         {title !== null && (
                             <p
                                 id={`${id}-${title}`}
-                                className="px-3 pb-1 font-emphasis text-muted text-note"
+                                className="px-3 pb-1 font-strong text-menu-muted text-note uppercase tracking-wider"
                             >
                                 {title}
                             </p>
                         )}
                         <ul
                             aria-labelledby={title === null ? undefined : `${id}-${title}`}
-                            className="flex flex-col gap-1"
+                            className="flex flex-col gap-0.5"
                         >
                             {items.map(({ label, to, icon: Icon }) => (
                                 <li key={to}>
@@ -119,12 +121,16 @@ function SideMenu({
                     </div>
                 ))}
             </nav>
-            <div className="border-line border-t pt-4">
+            <div className="border-menu-active border-t p-3">
                 <Link to="/mi-cuenta/" onClick={onNavigate} className={`${ITEM} py-2`}>
                     <CircleUserRound aria-hidden size={18} className="shrink-0" />
                     <span className="min-w-0">
-                        <span className="block truncate font-emphasis">{user.name}</span>
-                        <span className="block text-muted text-note">{ROLE_LABELS[user.role]}</span>
+                        <span className="block truncate font-emphasis text-on-menu">
+                            {user.name}
+                        </span>
+                        <span className="block text-menu-muted text-note">
+                            {ROLE_LABELS[user.role]}
+                        </span>
                     </span>
                 </Link>
                 <button

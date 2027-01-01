@@ -38,7 +38,9 @@ const database = createDbClient({ connectionString: env.DATABASE_URL });
 try {
     const name = await terminal.question('Nombre: ');
     const email = await terminal.question('Correo: ');
-    const password = await askHidden('Contraseña (12 caracteres o más): ');
+    const password = await askHidden(
+        'Contraseña (8 caracteres o más, con minúscula, mayúscula, número y carácter especial): '
+    );
     if (password !== (await askHidden('Repita la contraseña: '))) {
         throw new Error('Las contraseñas no coinciden');
     }

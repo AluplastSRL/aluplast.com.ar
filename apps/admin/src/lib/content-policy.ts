@@ -3,6 +3,8 @@
  * a text with a script inside cannot run it. Styles written in the page are allowed because
  * the text editor, the windows and the lists that are sorted by dragging add their own.
  *
+ * `blob:` shows a picture that was chosen and not sent yet.
+ *
  * With another storage for the files, add its address to `img-src` and `connect-src`.
  */
 export function contentPolicy({
@@ -17,7 +19,7 @@ export function contentPolicy({
         "default-src 'self'",
         `script-src 'self' 'nonce-${nonce}'`,
         "style-src 'self' 'unsafe-inline'",
-        `img-src 'self' data: ${origin}`,
+        `img-src 'self' data: blob: ${origin}`,
         `connect-src 'self' ${origin}`,
         "object-src 'none'",
         "base-uri 'none'",

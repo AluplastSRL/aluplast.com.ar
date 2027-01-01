@@ -79,14 +79,15 @@ async function loadAttributes({
 /** Loads the files of a product, with the place that each one takes in it. */
 export async function loadProductMedia({
     media,
-    product: { imageUrls, documentUrls }
+    product: { imageUrls, documentUrls, values }
 }: {
     readonly media: MediaLoader;
     readonly product: PlannedProduct;
 }) {
+    const altText = values.name;
     const [images, documents] = await Promise.all([
-        media.load({ urls: imageUrls }),
-        media.load({ urls: documentUrls })
+        media.load({ urls: imageUrls, altText }),
+        media.load({ urls: documentUrls, altText })
     ]);
     return [
         ...images.map((mediaId) => ({ mediaId, role: 'gallery' })),
@@ -195,8 +196,8 @@ export async function loadCatalog({
     readonly plan: CatalogPlan;
 }): Promise<void> {
     const { api, media, journal } = context;
-    const coverOf = async (url: string | null): Promise<string | null> =>
-        url === null ? null : ((await media.load({ urls: [url] }))[0] ?? null);
+    const coverOf = async (url: string | null, altText: string): Promise<string | null> =>
+        url === null ? null : ((await media.load({ urls: [url], altText }))[0] ?? null);
     const categories = new Map<string, string>();
     const lines = new Map<string, string>();
     const finishes = new Map<string, string>();
@@ -221,7 +222,7 @@ export async function loadCatalog({
                 ...values,
                 parentId:
                     parentSlug === null ? null : required(categories, `${site}/${parentSlug}`),
-                coverMediaId: await coverOf(coverUrl)
+                coverMediaId: await coverOf(coverUrl, name)
             })
         });
         keep(categories, `${site}/${slug}`, id);
@@ -256,7 +257,10 @@ export async function loadCatalog({
             name: values.name,
             existing: currentFinishes.find(({ slug }) => slug === values.slug),
             schema: finishAdminResponseSchema,
-            prepare: async () => ({ ...values, swatchMediaId: await coverOf(swatchUrl) })
+            prepare: async () => ({
+                ...values,
+                swatchMediaId: await coverOf(swatchUrl, values.name)
+            })
         });
         keep(finishes, values.slug, id);
     }

@@ -24,7 +24,7 @@ const DATA = path.join(fileURLToPath(new URL('../../..', import.meta.url)), 'dat
 const PDF = Buffer.from('%PDF-1.7\n%%EOF');
 const LOST = 'linea-5000';
 const EDITED = 'baranda-fintegral';
-const USERS_PASSWORD = 'a password for the tests';
+const USERS_PASSWORD = 'A passw0rd for the tests!';
 
 const source: FileSource = async ({ url }) => new Uint8Array(url.endsWith('.pdf') ? PDF : PNG);
 

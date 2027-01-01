@@ -1,6 +1,6 @@
 import type { MediaKind } from '@repo/schemas';
-import { FileText, Film } from 'lucide-react';
-import type { ComponentProps } from 'react';
+import { FileText, Film, ImageOff } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
 
 /** Small picture of a row. Its row already says what it is. */
 export function Thumbnail({ url }: { readonly url: string }) {
@@ -9,8 +9,33 @@ export function Thumbnail({ url }: { readonly url: string }) {
             src={url}
             alt=""
             loading="lazy"
-            className="size-10 rounded-control border border-line object-cover"
+            className="size-10 shrink-0 rounded-control border border-line bg-canvas object-cover"
         />
+    );
+}
+
+/** Place of a picture that was not loaded yet. */
+export function NoPicture() {
+    return (
+        <span className="grid size-10 shrink-0 place-items-center rounded-control border border-line border-dashed bg-canvas text-muted">
+            <ImageOff aria-hidden size={18} />
+        </span>
+    );
+}
+
+/** What identifies a row: its picture and its name. */
+export function PictureName({
+    picture,
+    children
+}: {
+    readonly picture: ReactNode;
+    readonly children: ReactNode;
+}) {
+    return (
+        <span className="flex items-center gap-3">
+            {picture}
+            <span className="min-w-0 break-words">{children}</span>
+        </span>
     );
 }
 
@@ -31,7 +56,7 @@ export function ColorSample({ color }: { readonly color: string }) {
         <svg
             aria-hidden="true"
             viewBox="0 0 1 1"
-            className="size-10 rounded-control border border-line"
+            className="size-10 shrink-0 rounded-control border border-line"
         >
             <rect width="1" height="1" fill={color} />
         </svg>

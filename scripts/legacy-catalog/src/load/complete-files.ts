@@ -15,7 +15,7 @@ import {
 } from '@repo/schemas';
 import type { z } from 'zod';
 import { loadProductMedia } from './load-catalog.ts';
-import type { LoadContext } from './load-content.ts';
+import { blockAlt, type LoadContext } from './load-content.ts';
 import type { CatalogPlan } from './plan-catalog.ts';
 import type { ContentPlan } from './plan-content.ts';
 
@@ -82,7 +82,10 @@ export async function completeFiles({
         const path = `/admin/projects/${id}`;
         const schema = projectAdminDetailSchema;
         const project = await api.send({ method: 'GET', path, schema });
-        const files = await media.load({ urls: planned.mediaUrls });
+        const files = await media.load({
+            urls: planned.mediaUrls,
+            altText: planned.values.title
+        });
         const current = project.media.map(({ id: mediaId }) => mediaId);
         // A run without files can still have loaded a video.
         const hasImages = project.media.some(({ kind }) => kind === 'image');
@@ -101,11 +104,13 @@ export async function completeFiles({
         readonly field: string;
         readonly current: string | null | undefined;
         readonly url: string | null | undefined;
+        readonly altText: string;
         readonly schema: z.ZodType;
     }): Promise<void> => {
-        const { path, field, current, url, schema } = input;
-        if (current !== null || !url) return;
-        const [mediaId] = await media.load({ urls: [url] });
+        const { path, field, current, url, altText, schema } = input;
+        if (!url) return;
+        if (current !== null) return media.describe({ url, altText });
+        const [mediaId] = await media.load({ urls: [url], altText });
         if (mediaId === undefined) return;
         await api.send({ method: 'PATCH', path, body: { [field]: mediaId }, schema });
         journal.created(completed);
@@ -120,6 +125,7 @@ export async function completeFiles({
             path: `/admin/categories/${row.id}`,
             field: 'coverMediaId',
             current: row.coverMediaId,
+            altText: row.name,
             url: catalog.categories.find(({ values }) => matches(row, values))?.coverUrl,
             schema: categoryAdminResponseSchema
         });
@@ -132,6 +138,7 @@ export async function completeFiles({
             path: `/admin/finishes/${row.id}`,
             field: 'swatchMediaId',
             current: row.swatchMediaId,
+            altText: row.name,
             url: catalog.finishes.find(({ values }) => values.slug === row.slug)?.swatchUrl,
             schema: finishAdminResponseSchema
         });
@@ -144,6 +151,7 @@ export async function completeFiles({
             path: `/admin/services/${row.id}`,
             field: 'coverMediaId',
             current: row.coverMediaId,
+            altText: row.name,
             url: content.services.find(({ values }) => matches(row, values))?.coverUrl,
             schema: serviceAdminResponseSchema
         });
@@ -155,8 +163,13 @@ export async function completeFiles({
         const schema = siteContentListResponseSchema;
         const { items } = await api.send({ method: 'GET', path, schema });
         const data = items.find((item) => item.key === key)?.data;
-        if (data === undefined || !('imageMediaId' in data) || data.imageMediaId !== null) continue;
-        const [imageMediaId] = await media.load({ urls: [imageUrl] });
+        if (data === undefined || !('imageMediaId' in data)) continue;
+        const altText = blockAlt(data);
+        if (data.imageMediaId !== null) {
+            await media.describe({ url: imageUrl, altText });
+            continue;
+        }
+        const [imageMediaId] = await media.load({ urls: [imageUrl], altText });
         if (imageMediaId === undefined) continue;
         await api.send({
             method: 'PUT',

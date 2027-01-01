@@ -29,6 +29,26 @@ async function saveAndPublish(page: Page, name: string) {
     await expect(page.getByText('Publicado', { exact: true })).toBeVisible();
 }
 
+/** Opens a row of a section from the menu. */
+async function openRow(page: Page, { section, name }: { section: string; name: string }) {
+    await page
+        .getByRole('navigation', { name: 'Secciones' })
+        .getByRole('link', { name: section, exact: true })
+        .click();
+    await expect(title(page)).toHaveText(section);
+    await page.getByRole('link', { name, exact: true }).click();
+    await expect(title(page)).toHaveText(name);
+}
+
+/** Adds something that the panel does not create, as an import would do. */
+async function createElsewhere(page: Page, path: string, data: object) {
+    const answer = await page.request.post(`${API_URL}/admin/${path}`, {
+        data,
+        headers: { origin: PANEL_URL }
+    });
+    expect(answer.status()).toBe(200);
+}
+
 async function uploadPicture(page: Page, opener: string) {
     await button(page, opener).click();
     const dialog = page.getByRole('dialog');
@@ -87,6 +107,23 @@ test('a project with its gallery changes its address and leaves a redirect', asy
     const automatic = rows.filter({ hasText: '/proyectos/edificio-de-prueba/' });
     await expect(automatic).toContainText('/proyectos/edificio-nuevo/');
     await expect(automatic).toContainText('Automática');
+
+    // From the menu of a row: it is copied as a draft, and its history is opened.
+    await page.goto(`${PANEL_URL}/contenido/obras/`);
+    await button(page, 'Acciones de Edificio de prueba').click();
+    await page.getByRole('menuitem', { name: 'Duplicar' }).click();
+    await expect(title(page)).toHaveText('Edificio de prueba (copia)');
+    await expect(page.getByText('Borrador', { exact: true })).toBeVisible();
+    await expect(field(page, 'Dirección')).toHaveValue('edificio-de-prueba-copia');
+    await page.getByRole('link', { name: 'Volver a obras' }).click();
+    await button(page, 'Acciones de Edificio de prueba').click();
+    await page.getByRole('menuitem', { name: 'Destacar en la portada' }).click();
+    await expect(page.getByText(/Se destacó la obra/).first()).toBeVisible();
+    await button(page, 'Acciones de Edificio de prueba').click();
+    await expect(page.getByRole('menuitem', { name: 'Quitar de la portada' })).toBeVisible();
+    await page.getByRole('menuitem', { name: 'Ver historial' }).click();
+    await expect(title(page)).toHaveText('Auditoría');
+    await expect(page).toHaveURL(/elemento=/);
 });
 
 test('redirects are checked before they hide a page', async ({ page, request }) => {
@@ -123,7 +160,7 @@ test('the other sections are loaded and published', async ({ page, request }) =>
     await page.goto(PANEL_URL);
 
     // News: an article needs its text, and a post needs its link.
-    await startNew(page, { section: 'Novedades', create: 'Nueva novedad' });
+    await startNew(page, { section: 'Novedades', create: 'Nuevo artículo' });
     await titleField(page).fill('Artículo de prueba');
     // Only a part of the date was written: it is not the same as leaving it empty.
     await field(page, 'Fecha').press('1');
@@ -135,24 +172,38 @@ test('the other sections are loaded and published', async ({ page, request }) =>
     await page.getByRole('textbox', { name: 'Contenido' }).click();
     await page.keyboard.type('Texto del artículo');
     await saveAndPublish(page, 'Artículo de prueba');
-    await expect(field(page, 'Tipo')).toBeDisabled();
-    await startNew(page, { section: 'Novedades', create: 'Nueva novedad' });
-    await field(page, 'Tipo').selectOption({ label: 'Publicación de una red' });
-    await titleField(page).fill('Publicación de prueba');
-    await field(page, 'Enlace a la publicación').fill('https://example.com/p/1');
-    await button(page, 'Guardar').click();
-    await expect(title(page)).toHaveText('Publicación de prueba');
-    await titleField(page).fill('Publicación corregida');
-    await saveAndPublish(page, 'Publicación corregida');
+    // A post of a network is shown and published, but nobody edits it.
+    await createElsewhere(page, 'news', {
+        kind: 'social_post',
+        site: 'institutional',
+        title: 'Publicación de prueba',
+        summary: 'Texto de la red',
+        socialNetwork: 'instagram',
+        externalUrl: 'https://example.com/p/1'
+    });
+    await openRow(page, { section: 'Novedades', name: 'Publicación de prueba' });
+    await expect(page.getByText('Texto de la red')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ver la publicación original' })).toHaveAttribute(
+        'href',
+        'https://example.com/p/1'
+    );
+    await expect(page.locator('main').getByRole('textbox')).toHaveCount(0);
+    await button(page, 'Publicar').click();
+    await expect(page.getByText('Publicado', { exact: true })).toBeVisible();
     const news = await read(request, 'sites/institutional/news');
     expect(news.items).toMatchObject([
-        { kind: 'social_post', title: 'Publicación corregida', socialNetwork: 'instagram' },
+        { kind: 'social_post', title: 'Publicación de prueba', socialNetwork: 'instagram' },
         { kind: 'article', slug: 'articulo-de-prueba', publishedAt: '2026-03-15T03:00:00.000Z' }
     ]);
 
     await startNew(page, { section: 'Servicios', create: 'Nuevo servicio' });
     await field(page, 'Nombre').fill('Servicio de prueba');
-    await field(page, 'Sitio').selectOption({ label: 'Design' });
+    await field(page, 'Sitio').selectOption({ label: 'Aluplast Design' });
+    // What the search engines are going to show, without writing it.
+    await expect(field(page, 'Título para buscadores')).toHaveAttribute(
+        'placeholder',
+        'Servicio de prueba'
+    );
     await uploadPicture(page, 'Subir una imagen');
     await saveAndPublish(page, 'Servicio de prueba');
     const services = await read(request, 'sites/design/services');
@@ -175,16 +226,19 @@ test('the other sections are loaded and published', async ({ page, request }) =>
     await page.reload();
     await expect(field(page, 'Coordenadas')).toHaveValue('-32.2167, -58.1333');
 
-    // A review names its branch. Without the branch it is still shown.
-    await startNew(page, { section: 'Reseñas', create: 'Nueva reseña' });
-    await field(page, 'Autor').fill('Cliente de prueba');
-    await button(page, 'Guardar').click();
-    await expect(field(page, 'Puntaje')).toHaveAccessibleDescription('Elija el puntaje.');
-    await expect(field(page, 'Origen')).toHaveAccessibleDescription('Elija el origen.');
-    await field(page, 'Origen').selectOption('google');
-    await field(page, 'Puntaje').selectOption('4');
-    await field(page, 'Sucursal').selectOption({ label: 'Sucursal de prueba' });
-    await saveAndPublish(page, 'Cliente de prueba');
+    // The reviews come from Google: they are not created nor edited.
+    await createElsewhere(page, 'reviews', {
+        source: 'google',
+        authorName: 'Cliente de prueba',
+        rating: 4,
+        branchId: page.url().split('/').at(-2)
+    });
+    await openRow(page, { section: 'Reseñas', name: 'Cliente de prueba' });
+    await expect(page.getByText('4 de 5')).toBeVisible();
+    await expect(page.locator('main')).toContainText('Sucursal de prueba');
+    await expect(page.locator('main').getByRole('textbox')).toHaveCount(0);
+    await button(page, 'Publicar').click();
+    await expect(page.getByText('Publicado', { exact: true })).toBeVisible();
     const reviews = await read(request, 'sites/institutional/reviews');
     expect(reviews.items).toMatchObject([{ rating: 4, branchId: expect.any(String) }]);
 
@@ -224,7 +278,7 @@ test('a fixed block keeps what another person saves meanwhile', async ({ page, r
     const published = async () => (await read(request, 'sites/institutional/contents')).contents;
 
     await page.goto(`${PANEL_URL}/sitios/`);
-    await page.getByRole('link', { name: 'Portada: Institucional' }).click();
+    await page.getByRole('link', { name: 'Portada: Aluplast Aberturas' }).click();
     await expect(titleField(page)).toHaveValue('Portada de ejemplo');
     await field(page, 'Botón principal: destino').fill('contacto');
     await button(page, 'Guardar y publicar cambios').click();
@@ -263,7 +317,7 @@ test('a fixed block keeps what another person saves meanwhile', async ({ page, r
 
     // Somebody else fills an empty block first: it is told, and nothing is lost.
     await page.getByRole('link', { name: 'Volver a textos de los sitios' }).click();
-    await page.getByRole('link', { name: 'Contacto: Institucional' }).click();
+    await page.getByRole('link', { name: 'Contacto: Aluplast Aberturas' }).click();
     await field(page, 'Teléfono').fill('+54 345 555-0102');
     await button(page, 'Agregar una red').click();
     await field(page, 'Dirección de la cuenta').fill('https://example.com/cuenta');

@@ -7,7 +7,7 @@ import type {
     Line,
     LineListQuery
 } from '@repo/schemas';
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, arrayContains, asc, eq, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { createContentService } from '../../core/content-service.ts';
 import { invalidField } from '../../core/errors.ts';
@@ -105,7 +105,10 @@ export const lineService = createContentService<Line, LineListQuery>({
     entity: 'line',
     searchColumns: [lines.name, lines.slug],
     orderBy: [asc(lines.position), asc(lines.name)],
-    filters: ({ status }) => [status && eq(lines.status, status)],
+    filters: ({ status, site }) => [
+        status && eq(lines.status, status),
+        site && arrayContains(lines.sites, [site])
+    ],
     validate: async ({ db, values }) => image({ db, values, field: 'coverMediaId' })
 });
 
@@ -114,7 +117,8 @@ export const finishService = createContentService<Finish, FinishListQuery>({
     entity: 'finish',
     searchColumns: [finishes.name, finishes.slug, finishes.series],
     orderBy: [asc(finishes.kind), asc(finishes.position), asc(finishes.name)],
-    filters: ({ status, kind }) => [
+    filters: ({ status, kind, site }) => [
+        site && arrayContains(finishes.sites, [site]),
         status && eq(finishes.status, status),
         kind && eq(finishes.kind, kind)
     ],

@@ -37,7 +37,6 @@ const FORMS = [
     'contenido/sucursales/nueva/',
     'contenido/empresas/nueva/',
     'contenido/preguntas/nueva/',
-    'contenido/resenas/nueva/',
     'sitios/institutional/hero/',
     'sitios/institutional/contact/',
     'sitios/design/track_record/'

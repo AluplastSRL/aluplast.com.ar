@@ -33,7 +33,6 @@ import {
     reviewInsertSchema,
     reviewListQuerySchema,
     reviewListResponseSchema,
-    reviewUpdateSchema,
     serviceAdminResponseSchema,
     serviceInsertSchema,
     serviceListQuerySchema,
@@ -169,7 +168,6 @@ export function createContentRoutes({ services }: { readonly services: AppServic
         service: reviewService,
         schemas: {
             insert: reviewInsertSchema,
-            update: reviewUpdateSchema,
             query: reviewListQuerySchema,
             item: reviewAdminResponseSchema,
             list: reviewListResponseSchema

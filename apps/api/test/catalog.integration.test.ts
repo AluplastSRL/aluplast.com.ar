@@ -69,7 +69,8 @@ const addImage = async () => {
         kind: 'image',
         originalName: 'foto.png',
         mimeType: 'image/png',
-        byteSize: PNG.length
+        byteSize: PNG.length,
+        altText: 'Foto de prueba'
     });
     await api.app.request(upload.url, { method: 'PUT', body: new Uint8Array(PNG) });
     await panel('POST', `/media/${media.id}/confirm`);
@@ -96,6 +97,22 @@ const addProduct = async ({
 };
 
 describe('categories', () => {
+    it('filters lines and colors by the site where they apply', async () => {
+        const [slug, other] = [unique('linea'), unique('linea')];
+        await panel('POST', '/lines', { name: slug, slug, sites: ['design'] });
+        await panel('POST', '/lines', { name: other, slug: other });
+        const color = { kind: 'structure', name: slug, slug, sites: ['institutional'] };
+        await panel('POST', '/finishes', color);
+        const names = async (path: string) =>
+            (await panel<{ items: { name: string }[] }>('GET', path)).items.map(({ name }) => name);
+
+        expect(await names(`/lines?site=design&q=${slug}`)).toEqual([slug]);
+        expect(await names(`/lines?site=institutional&q=${slug}`)).toEqual([]);
+        expect(await names(`/lines?site=institutional&q=${other}`)).toEqual([other]);
+        expect(await names(`/finishes?site=design&q=${slug}`)).toEqual([]);
+        await panel('POST', '/finishes', { ...color, slug: other, sites: [] }, 400);
+    });
+
     it('are visible only while published, and hidden with their parent', async () => {
         const parent = await addCategory();
         const child = await addCategory({ parentId: parent.id });

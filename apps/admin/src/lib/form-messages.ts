@@ -39,6 +39,11 @@ export function configureFormMessages(): void {
 const TRANSLATIONS: Readonly<Record<string, string>> = {
     'Must be lowercase words separated by hyphens':
         'Use minúsculas sin acentos, números y guiones, por ejemplo linea-nueva.',
+    'Must have lowercase, uppercase, a number and a symbol':
+        'Revise las reglas de la contraseña: falta algún tipo de carácter.',
+    'Must be the same password': 'Las contraseñas no coinciden.',
+    'Images need a description': 'Describa la foto.',
+    'Sites must be unique': 'Hay un sitio repetido.',
     'Must be a single line': 'Escríbalo en una sola línea.',
     'Must not have control characters': 'Tiene caracteres que no se pueden guardar.',
     'Must be a #rrggbb color': 'Escriba el color como #1a2b3c.',

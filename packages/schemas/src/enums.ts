@@ -10,6 +10,12 @@ export const SITES = ['institutional', 'design'] as const;
 export const siteSchema = z.enum(SITES);
 export type Site = z.infer<typeof siteSchema>;
 
+/** Sites where something shared applies, without repeating. */
+export const sitesSchema = z
+    .array(siteSchema)
+    .min(1)
+    .refine((sites) => new Set(sites).size === sites.length, { message: 'Sites must be unique' });
+
 /** Visibility of editable content. Only `published` is ever served publicly. */
 export const PUBLICATION_STATUSES = ['draft', 'published', 'archived'] as const;
 export const publicationStatusSchema = z.enum(PUBLICATION_STATUSES);

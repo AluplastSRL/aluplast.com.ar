@@ -62,7 +62,8 @@ const addImage = async () => {
         kind: 'image',
         originalName: 'foto.png',
         mimeType: 'image/png',
-        byteSize: PNG.length
+        byteSize: PNG.length,
+        altText: 'Foto de prueba'
     });
     await api.app.request(upload.url, { method: 'PUT', body: new Uint8Array(PNG) });
     await panel('POST', `/media/${media.id}/confirm`);
@@ -140,6 +141,22 @@ describe('news', () => {
         await editor('PATCH', `/news/${id}`, { kind: 'social_post', title: 'X' }, 400);
         await editor('PATCH', `/news/${id}`, { kind: 'article', title: 'X' });
     });
+
+    it('keep a social post as it was published', async () => {
+        const id = await add('/news', post);
+        const mediaIds = [await addImage()];
+
+        await editor('PATCH', `/news/${id}`, { kind: 'social_post', title: 'X' }, 400);
+        await editor('PATCH', `/news/${id}`, { kind: 'article', title: 'X' }, 400);
+        await editor('PUT', `/news/${id}/media`, { mediaIds }, 400);
+        await editor('POST', `/news/${id}/archive`);
+
+        expect(await editor('GET', `/news/${id}`)).toMatchObject({
+            title: post.title,
+            status: 'archived',
+            media: []
+        });
+    });
 });
 
 describe('lists of each site', () => {
@@ -170,16 +187,15 @@ describe('lists of each site', () => {
         const before = await branchOf();
         await editor('DELETE', `/branches/${branch.id}`);
         const after = await branchOf();
-        // The form sends every field, so the old branch has to be accepted.
-        await editor('PATCH', `/reviews/${review}`, { ...body, rating: 4 });
         await editor('POST', '/reviews', body, 400);
-        await editor('PATCH', `/reviews/${review}`, { authorName: 'Otra Persona' });
+        // Nobody edits what a customer wrote.
+        await editor('PATCH', `/reviews/${review}`, { authorName: 'Otra Persona' }, 404);
         const events = await api.db
             .select()
             .from(auditEvents)
             .where(eq(auditEvents.entityId, review));
-        expect(JSON.stringify(events)).toContain('authorName');
-        expect(JSON.stringify(events)).not.toContain('Otra Persona');
+        expect(events.map(({ action }) => action)).toEqual(['create', 'publish']);
+        expect(JSON.stringify(events)).not.toContain(body.authorName);
 
         expect([before, after]).toEqual([branch.id, null]);
     });

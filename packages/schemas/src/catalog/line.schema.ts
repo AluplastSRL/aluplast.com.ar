@@ -16,7 +16,7 @@ import {
     searchQuerySchema,
     trashQueryFields
 } from '../common/http.ts';
-import { lineTierSchema, publicationStatusSchema } from '../enums.ts';
+import { lineTierSchema, publicationStatusSchema, siteSchema, sitesSchema } from '../enums.ts';
 import { mediaPublicSchema } from '../media/media.schema.ts';
 
 /** Product line shared by both sites, such as Mediterránea or NET. */
@@ -27,6 +27,8 @@ export const lineSchema = z.object({
     tier: lineTierSchema.nullable(),
     description: markdownSchema.nullable(),
     coverMediaId: idSchema.nullable(),
+    /** Where it is offered in the panel. The public lists depend on the products that use it. */
+    sites: sitesSchema,
     position: positionSchema,
     status: publicationStatusSchema,
     ...trashFields
@@ -42,7 +44,7 @@ const editable = lineSchema.omit({
 });
 
 export const lineInsertSchema = editable
-    .partial({ tier: true, description: true, coverMediaId: true, position: true })
+    .partial({ sites: true, tier: true, description: true, coverMediaId: true, position: true })
     .strict();
 export type LineInsert = z.infer<typeof lineInsertSchema>;
 
@@ -55,6 +57,7 @@ export const lineListQuerySchema = z.object({
     ...paginationFields,
     ...trashQueryFields,
     q: searchQuerySchema,
+    site: siteSchema.optional(),
     status: publicationStatusSchema.optional()
 });
 export type LineListQuery = z.infer<typeof lineListQuerySchema>;

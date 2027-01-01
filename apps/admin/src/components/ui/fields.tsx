@@ -1,8 +1,10 @@
-import { type ComponentProps, type ReactNode, useId } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { type ComponentProps, type ReactNode, useId, useState } from 'react';
 import { toPickerColor } from '../../lib/color.ts';
+import { IconButton } from './Button.tsx';
 
 const CONTROL =
-    'w-full min-h-control rounded-control border bg-surface px-3 py-2 text-body sm:text-label disabled:bg-canvas';
+    'w-full min-h-control rounded-control border bg-surface px-3 py-2 text-body transition-colors placeholder:text-muted disabled:bg-canvas sm:text-label';
 
 interface FieldOptions {
     readonly label: string;
@@ -59,6 +61,48 @@ export function TextField({
     return (
         <Field label={label} hint={hint} error={error}>
             {(control) => <input type="text" {...props} {...control} />}
+        </Field>
+    );
+}
+
+/** Password that can be shown while it is written. It starts hidden. */
+export function PasswordField({
+    label,
+    hint,
+    error,
+    describedBy,
+    ...props
+}: FieldOptions &
+    Omit<ComponentProps<'input'>, 'type'> & {
+        /** Identifier of a longer explanation, next to the field. */
+        readonly describedBy?: string;
+    }) {
+    const [isVisible, setIsVisible] = useState(false);
+    return (
+        <Field label={label} hint={hint} error={error}>
+            {({ className, ...control }) => (
+                <div className="relative">
+                    <input
+                        {...props}
+                        {...control}
+                        aria-describedby={
+                            [control['aria-describedby'], describedBy].filter(Boolean).join(' ') ||
+                            undefined
+                        }
+                        type={isVisible ? 'text' : 'password'}
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        className={`${className} pr-12`}
+                    />
+                    <span className="absolute inset-y-0 right-0">
+                        <IconButton
+                            label={`${isVisible ? 'Ocultar' : 'Mostrar'}: ${label}`}
+                            icon={isVisible ? EyeOff : Eye}
+                            onClick={() => setIsVisible(!isVisible)}
+                        />
+                    </span>
+                </div>
+            )}
         </Field>
     );
 }

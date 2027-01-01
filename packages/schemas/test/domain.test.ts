@@ -143,7 +143,8 @@ describe('media uploads', () => {
         kind: 'image',
         originalName: 'a.webp',
         mimeType: 'image/webp',
-        byteSize: 1000
+        byteSize: 1000,
+        altText: 'Frente de una casa'
     };
 
     it('accepts an allowed image', () => {
@@ -153,7 +154,10 @@ describe('media uploads', () => {
     it.each([
         { mimeType: 'image/svg+xml' },
         { mimeType: 'text/html' },
-        { byteSize: 16 * 1024 ** 2 }
+        { byteSize: 16 * 1024 ** 2 },
+        { altText: undefined },
+        { altText: null },
+        { altText: ' ' }
     ])('rejects %o', (change) => {
         expect(mediaUploadRequestSchema.safeParse({ ...upload, ...change }).success).toBe(false);
     });
@@ -185,9 +189,11 @@ describe('news', () => {
         expect(newsItemInsertSchema.safeParse({ ...article, externalUrl: null }).success).toBe(
             false
         );
-        expect(newsItemUpdateSchema.safeParse({ kind: 'social_post', body: 'x' }).success).toBe(
-            false
-        );
+        const canUpdate = (value: object) => newsItemUpdateSchema.safeParse(value).success;
+        expect(canUpdate({ kind: 'article', title: 'x' })).toBe(true);
+        expect(canUpdate({ kind: 'article' })).toBe(false);
+        // What comes from a network is never edited.
+        expect(canUpdate({ kind: 'social_post', title: 'x' })).toBe(false);
     });
 });
 

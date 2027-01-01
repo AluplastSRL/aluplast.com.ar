@@ -38,13 +38,23 @@ test('everything that a product needs is loaded and published', async ({ page, r
     await page.keyboard.press('Enter');
     await expect(options).toHaveText(['Uno', 'Tres', 'Dos']);
     await expect(up).toBeFocused();
+    // Near the edge, the page would scroll by itself while the row moves.
+    await options.first().evaluate((row) => row.scrollIntoView({ block: 'center' }));
     const handle = options.first().locator('span[aria-hidden]').first();
     const [from, to] = [await handle.boundingBox(), await options.nth(2).boundingBox()];
     if (from === null || to === null) throw new Error('The options are not visible');
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
     await page.mouse.move(from.x + 10, from.y + 30, { steps: 5 });
-    await page.mouse.move(from.x + 10, to.y + to.height, { steps: 10 });
+    // What moves only goes up and down, and never leaves its list.
+    await page.mouse.move(from.x + 300, to.y + to.height + 200, { steps: 10 });
+    const dragged = await page.locator('[data-dnd-dragging]').boundingBox();
+    expect(Math.abs((dragged?.x ?? Number.NaN) - to.x)).toBeLessThan(2);
+    expect(dragged?.y ?? Number.NaN).toBeLessThan(to.y + to.height);
+    // The others make room a moment later, and only then it can be dropped.
+    await expect
+        .poll(async () => (await options.filter({ hasText: 'Tres' }).boundingBox())?.y)
+        .toBeLessThan(from.y + from.height);
     await page.mouse.up();
     await expect(options).toHaveText(['Tres', 'Dos', 'Uno']);
     await expect(page.getByText('Uno: posición 3 de 3')).toBeAttached();

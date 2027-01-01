@@ -50,7 +50,8 @@ La API permite cinco ingresos por minuto y por dirección. Las pruebas del admin
 Código en `features/sections`, `features/sites` y `features/redirects`.
 - **Siete secciones:** obras, novedades, servicios, sucursales, empresas, preguntas y reseñas usan la base común. Lo que cambia está en `features/sections/sections.ts`.
 - **Nombre de cada fila:** la base identifica todo por `name`. Donde la API lo llama de otra manera, el schema de la fila lo agrega. Una empresa sin nombre se lista como «Empresa sin nombre», y ese texto nunca se guarda.
-- **Novedades:** un solo formulario para artículos y publicaciones de redes. `toNewsBody` envía solo los campos del tipo elegido. La fecha ordena el listado, pero una fecha futura no demora la publicación.
+- **Novedades:** el panel solo crea y edita artículos. Lo que viene de una red se muestra con `SocialPostView`: se puede publicar, archivar u ordenar, no editar. La API también lo rechaza. La fecha ordena el listado, pero una fecha futura no demora la publicación.
+- **Reseñas:** llegan solo de Google, así que no hay alta ni edición. Hasta conectar la cuenta, el listado lo explica.
 - **Fotos y videos:** `GalleryCard` guarda la galería de obras y novedades aparte de los datos, después del primer guardado. El primer archivo es la portada.
 - **Textos de los sitios:** portada, trayectoria, contacto y otras partes fijas. No tienen borrador: guardar es publicar. La API reemplaza el bloque completo, así que el panel vuelve a leerlo y envía solo lo que cambió sobre lo último guardado. Dos personas que guarden en el mismo instante todavía pueden pisarse.
 - **Agregar un bloque fijo:** sumar su clave y su schema en `@repo/schemas`, y su título, valores vacíos y campos en `features/sites/blocks.tsx`. Si falta, no compila.
@@ -77,13 +78,18 @@ Código en `features/products`. Un producto se crea con sus datos comunes y desp
 
 ## Catálogo y base común de contenido
 Código en `features/content` (lo común), `features/catalog` y `features/media`.
-- **Base común:** categorías, líneas y colores comparten listado, papelera, orden, ficha, estados y permisos. Lo que cambia entre ellas está en `features/catalog/sections.ts`.
+- **Base común:** categorías, líneas, colores y las secciones de contenido comparten listado, papelera, orden, ficha, estados y permisos. Lo que cambia entre ellas está en `features/catalog/sections.ts`.
+- **Solo lectura:** `ContentKind` describe lo que se lista y se publica. `ContentSection` le suma lo que hace falta para editar. Una sección sin `texts.create` no se crea ni se edita, y `canEdit` lo decide fila por fila. Su ficha usa `ContentLoader` y `ContentView`.
+- **Menú de cada fila:** `RowMenu` ofrece editar o ver, publicar, archivar, destacar en la portada, duplicar, ver el historial y eliminar, según la fila y los permisos. Duplicar aparece si la sección define `copy`: crea un borrador con otra dirección, sin los textos para buscadores ni la dirección del sitio anterior. Lo que se guarda aparte no se copia, y el aviso lo dice: la galería de obras y novedades, y los filtros de una categoría. Los productos usan `ProductMenu`, que publica o archiva en cada sitio y no duplica.
+- **Sitios:** `SiteFilter` elige el sitio de un listado y `SiteBadges` lo muestra, siempre con el mismo color. Líneas y colores pueden usarse en uno o en los dos, con `SitesField`. La ficha de un producto ofrece solo los de sus sitios, más los que ya tenía elegidos.
+- **Buscadores:** con el título o el resumen vacíos, `SeoFields` muestra el texto que se va a usar y cómo queda el resultado. Lo calcula `defaultSeo`, de `@repo/schemas`. **Los sitios públicos tienen que usar la misma función**, así el panel no promete otra cosa.
 - **Agregar otra sección igual:** 1) definir su `ContentSection`; 2) crear su listado con `ContentListPage`, sumando columnas y filtros; 3) crear su ficha con `ContentEditor`, sumando los campos; 4) crear sus tres rutas y su lugar en el menú.
 - **Guardar:** `useSaveForm` envía solo los campos que cambiaron, para no pisar lo que otra persona haya guardado en los demás. Si llegan datos nuevos con la ficha abierta, se ven en los campos que nadie tocó. Si dos cambian el mismo campo, queda el último. Las comparaciones usan `isSame`: la base devuelve las claves de un objeto en otro orden y comparar su texto daría cambios falsos.
 - **Validación:** `formResolver` usa el schema compartido y traduce sus mensajes. Un mensaje nuevo escrito en `@repo/schemas` se agrega a `TRANSLATIONS`; si no, puede aparecer en inglés.
 - **Textos largos:** `MarkdownField` muestra un editor visual y guarda Markdown. Abrir un texto no lo modifica. Tablas, imágenes, HTML y títulos de primer nivel dentro del Markdown no se admiten y se pierden al editar. Un párrafo que empieza como una lista, por ejemplo `- ` o `2024. `, se abre después como lista.
+- **Descripción de las fotos:** es obligatoria al subir, una por foto, y la API rechaza la que no la tenga. Una anterior sin descripción muestra «Falta la descripción».
 - **Imágenes:** `ImageField` pide la dirección de envío, manda el archivo y lo confirma. No hay biblioteca: al quitar o cambiar una imagen, la anterior queda guardada sin uso.
-- **Ordenar:** `SortableList` permite arrastrar o usar los botones, que son la forma de hacerlo con teclado. `OrderDialog` ordena cada grupo por separado, por ejemplo las categorías dentro de otra.
+- **Ordenar:** `SortableList` permite arrastrar o usar los botones, que son la forma de hacerlo con teclado. La fila solo se mueve hacia arriba y abajo, dentro de su lista. `OrderDialog` ordena cada grupo por separado, por ejemplo las categorías dentro de otra.
 - **Atributos:** no tienen papelera ni estados. Sus opciones se guardan al momento y solo un administrador los borra. Los filtros de una categoría se guardan aparte de sus datos.
 
 ## Pedidos e Inicio
@@ -96,7 +102,7 @@ Código en `features/orders` y `features/home`.
 - **Exportar:** `downloadFile` pide el archivo con la sesión y muestra el error si falla. Usa los mismos filtros que se ven.
 - **Sin guardar:** `UnsavedChanges` pregunta antes de salir de una página con algo escrito. Va dentro del formulario. No pregunta con el botón «Salir» ni cuando la sesión termina sola.
 - **Registros del servidor:** la búsqueda queda en la dirección y puede ser un nombre o un correo. Al desplegar, el proxy del panel no tiene que guardar la parte de la dirección que sigue a `?`.
-- **Inicio:** pedidos nuevos, propios en seguimiento y correos fallidos, según los permisos. También el contenido sin publicar de cada sección, con enlace a su listado.
+- **Inicio:** cifras del día, accesos rápidos, pedidos nuevos, propios en seguimiento y correos fallidos, según los permisos. También el contenido sin publicar de cada sección, con enlace a su listado.
 
 ## Auditoría y correos
 Código en `features/audit` y `features/emails`. Las dos secciones son solo del administrador.

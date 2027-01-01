@@ -30,6 +30,7 @@ Sin `DATABASE_URL` se usa la base local. Las migraciones se versionan en `packag
 ## Reglas que garantiza la base
 - **Sitios:** una categoría, su superior y las publicaciones que la usan son del mismo sitio.
 - **Productos:** una publicación por sitio. Las partes de un producto no se mezclan con las de otro.
+- **Líneas y terminaciones:** `sites` dice en qué sitios se usan. Al menos uno; al crearlas, los dos.
 - **Variantes:** una terminación de cada tipo. Importe y moneda van juntos.
 - **Direcciones:** el `slug` es único por sitio. En la papelera sigue reservado hasta el borrado definitivo, así restaurar nunca falla.
 - **Archivos en uso:** no se pueden borrar definitivamente. Los de un bloque fijo se repiten en `site_content_media`, que la API actualiza al guardarlo.

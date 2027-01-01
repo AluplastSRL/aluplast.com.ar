@@ -38,6 +38,9 @@ Los tipos se infieren siempre: `export type X = z.infer<typeof xSchema>`.
 - **Sin valores por defecto en altas ni cambios.** En Zod 4, un campo con `.default()` también aparece en `.partial()` y una edición pisaría datos sin querer. Los valores iniciales los pone la base. Solo las consultas (`page`, `pageSize`, `sort`) tienen valores por defecto.
 - **`status` no se edita.** Publicar y archivar son acciones propias de la API.
 - **Campos que no cambian:** sitio de una categoría o un contenido, tipo de terminación, tipo de atributo y tipo de novedad.
+- **Líneas y terminaciones:** `sites` se puede cambiar. Es para ordenar el catálogo en el panel: no oculta nada de un producto publicado.
+- **Textos para buscadores:** `null` significa automático. Panel y sitios lo calculan con `defaultSeo`, en `common/seo.ts`.
+- **Fotos:** una imagen exige `altText`. En videos y documentos es opcional.
 - **Precio:** importe y moneda se envían juntos. `null` en ambos significa «sin precio».
 - **Medidas:** `set`, `range` o `text`. `text` conserva lo que no se pudo interpretar.
 - **Bloques fijos:** cada clave de `SITE_CONTENT_SCHEMAS` tiene su forma. Validar con `parseSiteContent`. Los campos terminados en `MediaId` son archivos.

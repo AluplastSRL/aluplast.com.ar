@@ -1,15 +1,16 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useLocation } from '@tanstack/react-router';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { AccessCard } from '../../components/layout/AccessCard.tsx';
 import { Button } from '../../components/ui/Button.tsx';
-import { TextField } from '../../components/ui/fields.tsx';
+import { PasswordField } from '../../components/ui/fields.tsx';
 import { Stack } from '../../components/ui/layout.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
+import { NewPasswordField } from '../../components/ui/NewPasswordField.tsx';
 import { TextLink } from '../../components/ui/text.tsx';
-import { newPasswordFormSchema, PASSWORD_HINT } from '../../features/session/password-form.ts';
+import { newPasswordFormSchema } from '../../features/session/password-form.ts';
 import { resetPassword } from '../../features/session/session.ts';
+import { formResolver } from '../../lib/form-messages.ts';
 import { pageTitle } from '../../lib/page-title.ts';
 
 export const Route = createFileRoute('/_acceso/definir-contrasena')({
@@ -36,14 +37,15 @@ function SetPasswordPage() {
 
 function SetPasswordForm({ token }: { readonly token: string }) {
     const { queryClient } = Route.useRouteContext();
-    const { register, handleSubmit, formState } = useForm({
-        resolver: zodResolver(newPasswordFormSchema),
+    const { register, handleSubmit, formState, control } = useForm({
+        resolver: formResolver({ schema: newPasswordFormSchema }),
         defaultValues: { newPassword: '', confirmation: '' }
     });
+    const newPassword = useWatch({ control, name: 'newPassword' });
     const save = useMutation({
         meta: { isPublic: true },
-        mutationFn: ({ newPassword }: { readonly newPassword: string }) =>
-            resetPassword({ token, newPassword }),
+        mutationFn: (values: { readonly newPassword: string }) =>
+            resetPassword({ token, newPassword: values.newPassword }),
         // The API closes the sessions of that user, which can be the one of this browser.
         onSuccess: () => queryClient.clear()
     });
@@ -58,19 +60,17 @@ function SetPasswordForm({ token }: { readonly token: string }) {
         );
     }
     return (
-        <AccessCard title="Elegir una contraseña" description={PASSWORD_HINT}>
+        <AccessCard title="Elegir una contraseña" description="Tiene que cumplir todas las reglas.">
             <form noValidate onSubmit={handleSubmit((values) => save.mutate(values))}>
                 <Stack>
-                    <TextField
+                    <NewPasswordField
                         label="Contraseña nueva"
-                        type="password"
-                        autoComplete="new-password"
+                        value={newPassword}
                         error={formState.errors.newPassword?.message}
                         {...register('newPassword')}
                     />
-                    <TextField
+                    <PasswordField
                         label="Repetir la contraseña"
-                        type="password"
                         autoComplete="new-password"
                         error={formState.errors.confirmation?.message}
                         {...register('confirmation')}

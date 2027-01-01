@@ -13,7 +13,8 @@ import { Card, Stack } from '../../components/ui/layout.tsx';
 import { ContentEditor, type ContentFields } from '../content/ContentEditor.tsx';
 import { NameFields } from '../content/form-controls.tsx';
 import { MarkdownControl } from '../content/MarkdownControl.tsx';
-import { ImageControl, SeoCard } from '../content/section-fields.tsx';
+import { SeoCard } from '../content/SeoCard.tsx';
+import { ImageControl } from '../content/section-fields.tsx';
 import { CategoryFiltersCard } from './CategoryFiltersCard.tsx';
 import { possibleParents } from './category-groups.ts';
 import { categorySection } from './sections.ts';
@@ -148,7 +149,7 @@ function CategoryFields({ form, row, isDisabled }: Fields) {
                     />
                 </Stack>
             </Card>
-            <SeoCard form={form} />
+            <SeoCard form={form} kind="category" name="name" texts={['description']} />
         </>
     );
 }

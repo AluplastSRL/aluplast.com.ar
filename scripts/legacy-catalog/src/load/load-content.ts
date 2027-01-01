@@ -20,6 +20,13 @@ import type { MediaLoader } from './files.ts';
 import type { Journal } from './journal.ts';
 import type { ContentPlan } from './plan-content.ts';
 
+/** The old site does not say the name of any of them. */
+const PARTNER_ALT = 'Logo de una empresa que confía en Aluplast';
+
+/** Title of a block with a picture. */
+export const blockAlt = (data: object): string =>
+    'title' in data && typeof data.title === 'string' ? data.title : 'Aluplast';
+
 /** What every step of the load needs. */
 export interface LoadContext {
     readonly api: LoadApi;
@@ -88,8 +95,8 @@ export async function loadContent({
     readonly plan: ContentPlan;
 }): Promise<void> {
     const { api, media, journal } = context;
-    const coverOf = async (url: string | null): Promise<string | null> =>
-        url === null ? null : ((await media.load({ urls: [url] }))[0] ?? null);
+    const coverOf = async (url: string | null, altText: string): Promise<string | null> =>
+        url === null ? null : ((await media.load({ urls: [url], altText }))[0] ?? null);
 
     const projects = await api.listWithTrash({
         path: '/admin/projects',
@@ -110,7 +117,9 @@ export async function loadContent({
                 await api.send({
                     method: 'PUT',
                     path: `/admin/projects/${id}/media`,
-                    body: { mediaIds: await media.load({ urls: mediaUrls }) },
+                    body: {
+                        mediaIds: await media.load({ urls: mediaUrls, altText: values.title })
+                    },
                     schema: projectAdminDetailSchema
                 });
             }
@@ -146,7 +155,7 @@ export async function loadContent({
             name: values.name,
             existing: services.find(({ slug }) => slug === values.slug),
             schema: serviceAdminResponseSchema,
-            prepare: async () => ({ ...values, coverMediaId: await coverOf(coverUrl) })
+            prepare: async () => ({ ...values, coverMediaId: await coverOf(coverUrl, values.name) })
         });
     }
 
@@ -172,7 +181,7 @@ export async function loadContent({
     });
     for (const { values, logoUrl } of plan.partners) {
         // They have no name: the logo is what tells them apart, and none exists without it.
-        const logoMediaId = await coverOf(logoUrl);
+        const logoMediaId = await coverOf(logoUrl, PARTNER_ALT);
         if (logoMediaId === null) continue;
         await ensurePublished({
             context,
@@ -193,7 +202,7 @@ export async function loadContent({
             schema: siteContentListResponseSchema
         });
         if (items.some((item) => item.key === key)) continue;
-        const imageMediaId = await coverOf(imageUrl);
+        const imageMediaId = await coverOf(imageUrl, blockAlt(data));
         await api.send({
             method: 'PUT',
             path: `${path}/${key}`,

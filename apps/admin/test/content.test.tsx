@@ -1,12 +1,26 @@
-import { redirectInsertSchema, SITE_CONTENT_SCHEMAS, type SiteContentData } from '@repo/schemas';
+import {
+    type NewsArticleInsert,
+    redirectInsertSchema,
+    SITE_CONTENT_SCHEMAS,
+    type SiteContentData
+} from '@repo/schemas';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { type FieldValues, type Resolver, useForm } from 'react-hook-form';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CoordinatesField, DateField } from '../src/components/ui/value-fields.tsx';
+import { isEditable } from '../src/features/content/content-section.ts';
 import { siteGroups } from '../src/features/content/section-fields.tsx';
-import { type NewsValues, newsFormSchema, toNewsBody } from '../src/features/sections/news-form.ts';
-import { newsSection, partnerSection } from '../src/features/sections/sections.ts';
+import { copyTexts } from '../src/features/content/use-row-extras.ts';
+import {
+    type NewsRow,
+    newsSection,
+    type ProjectRow,
+    partnerSection,
+    projectSection,
+    type ReviewRow,
+    reviewSection
+} from '../src/features/sections/sections.ts';
 import { LinkControl } from '../src/features/sites/block-controls.tsx';
 import { blocksOf } from '../src/features/sites/block-info.ts';
 import { BLOCKS } from '../src/features/sites/blocks.tsx';
@@ -140,36 +154,80 @@ describe('DateField', () => {
 });
 
 describe('news', () => {
-    const values: NewsValues = { ...newsSection.toValues(null), title: 'Título', slug: 'titulo' };
+    const values: NewsArticleInsert = {
+        ...newsSection.toValues(null),
+        title: 'Título',
+        slug: 'titulo'
+    };
 
-    it('send only the fields of their kind', () => {
-        const post = { ...values, externalUrl: 'https://ejemplo.com/1', body: 'Texto' };
-
-        expect(toNewsBody({ values: post, kind: 'social_post' })).toEqual({
-            kind: 'social_post',
-            site: 'institutional',
-            title: 'Título',
-            summary: null,
-            publishedAt: null,
-            socialNetwork: 'instagram',
-            externalUrl: 'https://ejemplo.com/1'
+    it('explain what is missing in an article', async () => {
+        const missing = await validate(newsSection.resolver, values);
+        const right = await validate(newsSection.resolver, {
+            ...values,
+            title: ' Título ',
+            body: 'Texto'
         });
-        expect(toNewsBody({ values: { title: 'Otro' }, kind: 'article' })).toEqual({
+
+        expect(missing.errors).toMatchObject({ body: { message: 'Complete este campo.' } });
+        expect(Object.keys(missing.errors)).toEqual(['body']);
+        expect(right.values).toEqual({ ...values, body: 'Texto' });
+    });
+
+    it('always say that they are articles, because a post is not edited', () => {
+        const post = { kind: 'social_post' } as NewsRow;
+
+        expect(newsSection.toBody?.({ values: { title: 'Otro' }, row: null })).toEqual({
             kind: 'article',
             title: 'Otro'
         });
+        expect(isEditable({ section: newsSection, row: post })).toBe(false);
+        expect(isEditable({ section: newsSection, row: { ...post, kind: 'article' } })).toBe(true);
+    });
+});
+
+describe('a copy', () => {
+    const project = {
+        ...projectSection.toValues(null),
+        name: 'Edificio Río',
+        title: 'Edificio Río',
+        slug: 'edificio-rio',
+        year: 2024,
+        isFeatured: true,
+        legacyUrl: '/obra.html',
+        seoTitle: 'Título propio'
+    } as unknown as ProjectRow;
+
+    it('keeps the data and leaves what belongs only to the first one', () => {
+        const texts = copyTexts({ name: project.name, number: 1 });
+
+        expect(projectSection.copy?.toValues({ row: project, ...texts })).toMatchObject({
+            title: 'Edificio Río (copia)',
+            slug: 'edificio-rio-copia',
+            year: 2024,
+            isFeatured: false,
+            legacyUrl: null,
+            seoTitle: null
+        });
     });
 
-    it('explain what is missing in each kind', async () => {
-        const resolver = formResolver({ schema: newsFormSchema });
-        const article = await validate(resolver, values);
-        const post = await validate(resolver, { ...values, kind: 'social_post', slug: '' });
-        const right = await validate(resolver, { ...values, title: ' Título ', body: 'Texto' });
+    it('has another address each time, and texts that always fit', () => {
+        const name = 'palabra '.repeat(40).trim();
+        const [first, second] = [1, 2].map((number) => copyTexts({ name, number }));
+        const long = copyTexts({ name, number: 9, nameLength: 300 });
 
-        expect(article.errors).toMatchObject({ body: { message: 'Complete este campo.' } });
-        expect(Object.keys(article.errors)).toEqual(['body']);
-        expect(Object.keys(post.errors)).toEqual(['externalUrl']);
-        expect(right.values).toEqual({ ...values, body: 'Texto' });
+        expect(copyTexts({ name: 'Obra', number: 2 })).toEqual({
+            name: 'Obra (copia 2)',
+            slug: 'obra-copia-2'
+        });
+        expect(first?.slug).not.toBe(second?.slug);
+        expect(first?.name.length).toBeLessThanOrEqual(200);
+        expect(first?.slug.length).toBeLessThanOrEqual(120);
+        expect(long.name.length).toBeGreaterThan(290);
+        expect(long.name.length).toBeLessThanOrEqual(300);
+    });
+
+    it('is not offered for what the panel only shows', () => {
+        expect(isEditable({ section: reviewSection, row: {} as ReviewRow })).toBe(false);
     });
 });
 

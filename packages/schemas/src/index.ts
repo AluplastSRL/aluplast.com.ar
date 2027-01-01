@@ -1,3 +1,4 @@
+export * from './access/password.ts';
 export * from './access/permissions.ts';
 export * from './access/user.schema.ts';
 export * from './catalog/attribute.schema.ts';
@@ -12,6 +13,7 @@ export * from './common/fields.ts';
 export * from './common/http.ts';
 export * from './common/measure.ts';
 export * from './common/money.ts';
+export * from './common/seo.ts';
 export * from './content/branch.schema.ts';
 export * from './content/faq.schema.ts';
 export * from './content/news.schema.ts';

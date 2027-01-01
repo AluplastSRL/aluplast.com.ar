@@ -5,6 +5,7 @@ import { createLoadApi, type LoadApi, LoadApiError } from '../src/load/api.ts';
 import { createMediaLoader } from '../src/load/files.ts';
 import { createJournal } from '../src/load/journal.ts';
 import { ensurePublished } from '../src/load/load-content.ts';
+import { chooseUsersPassword, LOCAL_USERS_PASSWORD } from '../src/load/users.ts';
 
 const PNG = new Uint8Array(Buffer.from('\u0089PNG\r\n', 'latin1'));
 const URLS = ['https://aluplast.com.ar/media/a.png', 'https://aluplast.com.ar/media/b.png'];
@@ -46,6 +47,17 @@ describe('createLoadApi', () => {
     });
 });
 
+describe('chooseUsersPassword', () => {
+    it('uses the public one only in this machine', () => {
+        const given = LOCAL_USERS_PASSWORD;
+
+        expect(chooseUsersPassword({ given: undefined, isLocal: true })).toBe(given);
+        expect(() => chooseUsersPassword({ given, isLocal: false })).toThrow('pública');
+        expect(() => chooseUsersPassword({ given: undefined, isLocal: false })).toThrow('8');
+        expect(chooseUsersPassword({ given: 'Otra#7ko', isLocal: false })).toBe('Otra#7ko');
+    });
+});
+
 describe('createMediaLoader', () => {
     it('goes on without files when the API has no storage', async () => {
         const journal = createJournal();
@@ -55,7 +67,7 @@ describe('createMediaLoader', () => {
             journal
         });
 
-        expect(await media.load({ urls: URLS })).toEqual([]);
+        expect(await media.load({ urls: URLS, altText: 'Foto' })).toEqual([]);
         expect(journal.notes).toHaveLength(1);
         expect(journal.problems).toEqual([]);
     });
@@ -68,10 +80,42 @@ describe('createMediaLoader', () => {
             journal
         });
 
-        await media.load({ urls: URLS });
-        await media.load({ urls: URLS });
+        await media.load({ urls: URLS, altText: 'Foto' });
+        await media.load({ urls: URLS, altText: 'Foto' });
 
         expect(journal.problems).toHaveLength(2);
+    });
+
+    it('describes once the pictures of an earlier run, and a failure does not stop it', async () => {
+        const stored = URLS.map((url) => ({
+            id: url,
+            kind: 'image',
+            status: 'ready',
+            provider: 'local',
+            originalName: new URL(url).pathname.slice(1),
+            altText: null
+        }));
+        const sent: string[] = [];
+        const api = {
+            ...brokenApi(400),
+            listAll: async () => stored,
+            send: async ({ path, body }: { path: string; body: unknown }) => {
+                sent.push(`${path} ${JSON.stringify(body)}`);
+                if (path.endsWith(URLS[1] ?? '')) throw new Error('falló');
+                return {};
+            }
+        } as unknown as LoadApi;
+        const journal = createJournal();
+        const media = await createMediaLoader({ api, source: null, journal });
+
+        for (const url of [...URLS, ...URLS.slice(0, 1)]) {
+            await media.describe({ url, altText: 'Una puerta' });
+        }
+
+        expect(sent).toEqual(
+            URLS.map((url) => `/admin/media/${url} ${JSON.stringify({ altText: 'Una puerta' })}`)
+        );
+        expect(journal.problems).toHaveLength(1);
     });
 
     it('stops when the old site refuses the access', async () => {
@@ -83,7 +127,7 @@ describe('createMediaLoader', () => {
             journal: createJournal()
         });
 
-        await expect(media.load({ urls: URLS })).rejects.toThrow(BlockedError);
+        await expect(media.load({ urls: URLS, altText: 'Foto' })).rejects.toThrow(BlockedError);
         // It is not one more problem of the item: the whole load ends.
         const item = ensurePublished({
             context: { api: brokenApi(400), media, journal: createJournal() },
@@ -92,7 +136,7 @@ describe('createMediaLoader', () => {
             name: 'Uno',
             existing: undefined,
             schema: serviceAdminResponseSchema,
-            prepare: async () => ({ files: await media.load({ urls: URLS }) })
+            prepare: async () => ({ files: await media.load({ urls: URLS, altText: 'Foto' }) })
         });
         await expect(item).rejects.toThrow(BlockedError);
     });

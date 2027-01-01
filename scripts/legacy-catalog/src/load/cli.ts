@@ -2,17 +2,15 @@ import { join, resolve } from 'node:path';
 import { env } from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { passwordSchema } from '@repo/schemas';
 import { createHttpClient } from '../http-client.ts';
 import { ORIGIN } from '../urls.ts';
 import { createCachedSource } from './files.ts';
 import { createJournal, createLoadApi, createLoadPlan, readManifests, runLoad } from './index.ts';
 import { askAdministrator } from './prompt.ts';
 import { parseTarget } from './target.ts';
+import { chooseUsersPassword } from './users.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
-/** Only for a local API. It is in the README on purpose: it protects nothing. */
-const LOCAL_USERS_PASSWORD = 'aluplast de prueba';
 const HELP = `Uso: pnpm legacy:load [opciones]
   --api <url>    API que recibe los datos (por defecto, http://localhost:4324)
   --skip-files   cargar solo los textos, sin fotos ni documentos
@@ -40,11 +38,10 @@ async function main(): Promise<number> {
         return 0;
     }
     const { origin, isLocal } = parseTarget({ url: values.api });
-    const usersPassword =
-        env.LEGACY_LOAD_USERS_PASSWORD ?? (isLocal ? LOCAL_USERS_PASSWORD : undefined);
-    if (!passwordSchema.safeParse(usersPassword).success || usersPassword === undefined) {
-        throw new Error('LEGACY_LOAD_USERS_PASSWORD tiene que tener entre 12 y 128 caracteres');
-    }
+    const usersPassword = chooseUsersPassword({
+        given: env.LEGACY_LOAD_USERS_PASSWORD,
+        isLocal
+    });
     const plan = createLoadPlan({
         manifests: await readManifests({ dir: join(ROOT, 'data/legacy') })
     });

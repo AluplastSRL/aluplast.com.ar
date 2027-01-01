@@ -1,6 +1,7 @@
-import { type CurrentUserResponse, SITE_LABELS } from '@repo/schemas';
+import type { CurrentUserResponse } from '@repo/schemas';
 import { ContentListPage } from '../content/ContentListPage.tsx';
-import { SiteFilter, siteGroups } from '../content/section-fields.tsx';
+import { siteGroups } from '../content/section-fields.tsx';
+import { SiteBadges } from '../content/site-controls.tsx';
 import type { SiteFilters } from './filters.ts';
 import { faqSection } from './sections.ts';
 
@@ -22,11 +23,9 @@ export function FaqsPage({
             extra={{ site: filters.sitio }}
             onFilter={onFilter}
             toGroups={siteGroups}
-            extraFilters={
-                <SiteFilter value={filters.sitio} onChange={(sitio) => onFilter({ sitio })} />
-            }
+            site={{ value: filters.sitio, onChange: (sitio) => onFilter({ sitio }) }}
             columns={[
-                { header: 'Sitio', cell: ({ site }) => SITE_LABELS[site] },
+                { header: 'Sitio', cell: ({ site }) => <SiteBadges sites={[site]} /> },
                 { header: 'Tema', cell: ({ topic }) => topic ?? 'Sin definir' }
             ]}
         />

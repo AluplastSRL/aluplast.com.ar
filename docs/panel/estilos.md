@@ -21,16 +21,22 @@ Las variables se nombran por su función y no por su valor: `primary`, `danger`,
 | Aire dentro de las tarjetas | `--spacing-card` |
 | Ancho del menú o del contenido | `--spacing-sidebar`, `--container-page` |
 | Logo | `components/layout/Logo.tsx` |
+| Menú lateral y páginas de ingreso | `--color-menu` y sus variantes, `--color-on-menu` |
+| Sombra de las tarjetas | `--shadow-card` |
+| Color que distingue a Aluplast Design | `--color-accent`, `--color-accent-soft` |
 | Colores de los estados | `--color-success`, `--color-warning`, `--color-neutral` |
 
 Al cambiar un color hay que mantener el contraste: 4,5:1 en textos y 3:1 en el borde de los controles.
 
 ## Componentes
-- **Estructura:** `Stack`, `Row`, `Actions`, `CardGrid`, `FilterBar`, `SplitLayout`, `FieldRow`, `ChoiceGrid`, `RemovableBox`, `Card` y `Form`, en `ui/layout.tsx`.
-- **Texto y enlaces:** `SubTitle`, `Hint`, `Unbroken`, `Quote`, `ExternalLink`, `TextLink`, `FormFooter` y `CardLink`, en `ui/text.tsx`.
-- **Acciones:** `Button`, `IconButton` y `ActionsMenu`.
-- **Formularios:** `TextField`, `TextAreaField`, `SelectField`, `CheckboxField`, `ColorField`, `TextListField`, `MarkdownField`, `NumberField`, `NumberListField`, `SearchField`, `DateFilter`, `DateField` y `CoordinatesField`. `FieldGroup` reúne varios controles bajo un título.
-- **Imágenes:** `Picture`, `Thumbnail`, `FilePicture`, `ColorSample` y `ProgressBar`, en `ui/media.tsx`.
+- **Estructura:** `Stack`, `Row`, `Actions`, `FigureGrid`, `Halves`, `FilterBar`, `SplitLayout`, `FieldRow`, `ChoiceGrid`, `RemovableBox`, `Card` y `Form`, en `ui/layout.tsx`.
+- **Texto y enlaces:** `SubTitle`, `Hint`, `Unbroken`, `Quote`, `ExternalLink`, `TextLink`, `FormFooter`, `CardLink` y `FigureLink`, en `ui/text.tsx`.
+- **Encabezado:** `PageHeader` lleva el título, el estado y las acciones de la página.
+- **Acciones:** `Button`, `IconButton` y `ActionsMenu`. Los dos primeros y cada acción del menú aceptan un ícono. `quietDanger` es para una acción peligrosa que convive con otras; `danger`, para la ventana que la confirma.
+- **Elegir entre pocas opciones a la vista:** `SegmentedControl`.
+- **Formularios:** `TextField`, `PasswordField`, `NewPasswordField` (reglas y nivel de seguridad), `TextAreaField`, `SelectField`, `CheckboxField`, `ColorField`, `TextListField`, `MarkdownField`, `NumberField`, `NumberListField`, `SearchField`, `DateFilter`, `DateField` y `CoordinatesField`. `FieldGroup` reúne varios controles bajo un título.
+- **Imágenes:** `Picture`, `Thumbnail`, `FilePicture`, `ColorSample`, `NoPicture`, `PictureName` y `ProgressBar`, en `ui/media.tsx`.
+- **Buscadores:** `SearchPreview`.
 - **Estados y avisos:** `Badge`, `Callout`, `ErrorMessage` y `useNotify`.
 - **Listados:** `ListPanel` reúne tabla, carga, vacío, error y páginas. `SortableList` se ordena arrastrando o con botones.
 - **Fichas:** `DetailList`, `Timeline` y `Total`, en `ui/details.tsx`. `ShortList` muestra las primeras filas de un listado y `LineList` filas simples separadas por una línea.

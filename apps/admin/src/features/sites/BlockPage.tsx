@@ -157,7 +157,7 @@ function BlockForm<TValues extends FieldValues>({
                     </Card>
                 }
             >
-                <Fields form={form} isDisabled={isDisabled} />
+                <Fields site={site} form={form} isDisabled={isDisabled} />
             </SplitLayout>
             <UnsavedChanges isDirty={isDirty && !isReadOnly} />
         </Form>

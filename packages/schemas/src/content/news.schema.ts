@@ -68,6 +68,7 @@ export const newsArticleInsertSchema = common
         seoDescription: seoFields.seoDescription.optional()
     })
     .strict();
+export type NewsArticleInsert = z.input<typeof newsArticleInsertSchema>;
 
 /** Social network post. It has no page: visitors go to the original. */
 export const newsSocialPostInsertSchema = common
@@ -84,18 +85,11 @@ export const newsItemInsertSchema = z.discriminatedUnion('kind', [
 ]);
 export type NewsItemInsert = z.infer<typeof newsItemInsertSchema>;
 
-/** The kind selects the allowed fields. It must match the stored one and never changes. */
-export const newsItemUpdateSchema = z
-    .discriminatedUnion('kind', [
-        newsArticleInsertSchema
-            .omit({ site: true, kind: true })
-            .partial()
-            .extend({ kind: z.literal('article') }),
-        newsSocialPostInsertSchema
-            .omit({ site: true, kind: true })
-            .partial()
-            .extend({ kind: z.literal('social_post') })
-    ])
+/** Only articles are edited. A post stays as it was published in its network. */
+export const newsItemUpdateSchema = newsArticleInsertSchema
+    .omit({ site: true, kind: true })
+    .partial()
+    .extend({ kind: z.literal('article') })
     .refine((value) => Object.keys(value).length > 1, {
         message: 'At least one field is required'
     });

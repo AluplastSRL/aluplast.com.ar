@@ -45,7 +45,7 @@ export function Tabs<TId extends string>({
             <RadixTabs.List
                 ref={list}
                 aria-label={label}
-                className="mb-gap flex overflow-x-auto border-line border-b"
+                className="mb-gap flex overflow-x-auto rounded-card border border-line bg-surface px-2 shadow-card"
             >
                 {tabs.map(({ id, label: text, hasChanges = false }) => (
                     <RadixTabs.Trigger

@@ -1,15 +1,25 @@
-import type { SiteContentData, SiteContentKey } from '@repo/schemas';
+import {
+    defaultSeo,
+    SITE_LABELS,
+    type Site,
+    type SiteContentData,
+    type SiteContentKey
+} from '@repo/schemas';
+import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 import { TextAreaField, TextField } from '../../components/ui/fields.tsx';
 import { Card, FieldRow, Stack } from '../../components/ui/layout.tsx';
 import { OPTIONAL_TEXT } from '../content/form-controls.tsx';
 import { MarkdownControl } from '../content/MarkdownControl.tsx';
-import { ImageControl, SeoCard, VideoControl } from '../content/section-fields.tsx';
+import { SeoFields } from '../content/SeoCard.tsx';
+import { ImageControl, VideoControl } from '../content/section-fields.tsx';
 import { FiguresControl, LinkControl, SocialLinksControl } from './block-controls.tsx';
 import { BLOCK_INFO, type BlockInfo } from './block-info.ts';
+import { siteContentsQuery } from './sites.api.ts';
 
 export interface BlockFields<TValues extends FieldValues> {
+    readonly site: Site;
     readonly form: UseFormReturn<TValues>;
     readonly isDisabled: boolean;
 }
@@ -251,13 +261,28 @@ function OrderMessagesFields({
     );
 }
 
-function HomeSeoFields({ form }: BlockFields<SiteContentData['home_seo']>) {
+function HomeSeoFields({ site, form }: BlockFields<SiteContentData['home_seo']>) {
+    const { data = [] } = useQuery(siteContentsQuery({ site }));
+    // The home page has no name nor text of its own: it takes those of the site.
+    const texts = (
+        [
+            ['hero', 'subtitle'],
+            ['about', 'body']
+        ] as const
+    ).map(([key, name]) => {
+        const block: Readonly<Record<string, unknown>> =
+            data.find((row) => row.key === key)?.data ?? {};
+        const text = block[name];
+        return typeof text === 'string' ? text : null;
+    });
     return (
-        <SeoCard
-            form={form}
-            titleHint="Opcional. Título de la página de inicio en los resultados de búsqueda."
-            summaryHint="Opcional. Texto que aparece debajo del título en los resultados."
-        />
+        <Card title="Buscadores">
+            <SeoFields
+                form={form}
+                defaults={defaultSeo({ name: SITE_LABELS[site], texts })}
+                path="/"
+            />
+        </Card>
     );
 }
 

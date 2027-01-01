@@ -75,7 +75,7 @@ test.describe('the content editor', () => {
             .getByLabel('Qué', { exact: true })
             .selectOption({ label: 'Pregunta frecuente' });
         await admin.getByLabel('Acción', { exact: true }).selectOption({ label: 'Cambio' });
-        const subject = 'Pregunta frecuente: ¿Quién la cargó? (Institucional)';
+        const subject = 'Pregunta frecuente: ¿Quién la cargó? (Aluplast Aberturas)';
         await button(admin, `Ver el detalle: Cambio, ${subject}`).click();
         const dialog = admin.getByRole('dialog', { name: subject });
         await expect(dialog).toContainText('Contenidos de prueba');

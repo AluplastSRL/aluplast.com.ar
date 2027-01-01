@@ -1,7 +1,8 @@
-import { type CurrentUserResponse, SITE_LABELS } from '@repo/schemas';
+import type { CurrentUserResponse } from '@repo/schemas';
 import { ContentListPage } from '../content/ContentListPage.tsx';
-import { SiteFilter, siteGroups } from '../content/section-fields.tsx';
-import { MediaThumbnail } from '../media/ImageField.tsx';
+import { siteGroups } from '../content/section-fields.tsx';
+import { SiteBadges } from '../content/site-controls.tsx';
+import { RowPicture } from '../media/ImageField.tsx';
 import type { SiteFilters } from './filters.ts';
 import { serviceSection } from './sections.ts';
 
@@ -23,17 +24,9 @@ export function ServicesPage({
             extra={{ site: filters.sitio }}
             onFilter={onFilter}
             toGroups={siteGroups}
-            extraFilters={
-                <SiteFilter value={filters.sitio} onChange={(sitio) => onFilter({ sitio })} />
-            }
-            columns={[
-                {
-                    header: 'Foto',
-                    cell: ({ coverMediaId }) =>
-                        coverMediaId === null ? 'Sin foto' : <MediaThumbnail id={coverMediaId} />
-                },
-                { header: 'Sitio', cell: ({ site }) => SITE_LABELS[site] }
-            ]}
+            site={{ value: filters.sitio, onChange: (sitio) => onFilter({ sitio }) }}
+            picture={({ coverMediaId }) => <RowPicture id={coverMediaId} />}
+            columns={[{ header: 'Sitio', cell: ({ site }) => <SiteBadges sites={[site]} /> }]}
         />
     );
 }

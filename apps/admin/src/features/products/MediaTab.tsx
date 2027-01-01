@@ -18,6 +18,7 @@ import { ExternalLink, Hint } from '../../components/ui/text.tsx';
 import { MEDIA_ROLE_LABELS } from '../../lib/labels.ts';
 import { finishSection, lineSection } from '../catalog/sections.ts';
 import { DraftCard } from '../content/DraftActions.tsx';
+import { isUndescribed } from '../media/media.api.ts';
 import { DescriptionDialog, UploadDialog, YoutubeDialog } from '../media/media-dialogs.tsx';
 import {
     lineName,
@@ -135,6 +136,8 @@ export function MediaTab({
                                             detail: asset && (
                                                 <>
                                                     {owners.nameOf(item)}.{' '}
+                                                    {isUndescribed(asset) &&
+                                                        'Falta la descripción. '}
                                                     <ExternalLink href={asset.url} isNewTab>
                                                         Ver
                                                     </ExternalLink>

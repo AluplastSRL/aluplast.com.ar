@@ -23,6 +23,9 @@ import {
 } from './enums.ts';
 import { mediaAssets } from './media.ts';
 
+/** Where something shared by the catalog applies. Both sites, unless somebody says otherwise. */
+const sites = () => siteEnum().array().notNull().default(['institutional', 'design']);
+
 /** Categories of each site. A parent always belongs to the same site. */
 export const categories = pgTable(
     'categories',
@@ -54,23 +57,29 @@ export const categories = pgTable(
     ]
 );
 
-export const lines = pgTable('lines', {
-    id: primaryId(),
-    name: text().notNull(),
-    slug: text().notNull().unique(),
-    tier: lineTierEnum(),
-    description: text(),
-    coverMediaId: uuid().references(() => mediaAssets.id),
-    position: position(),
-    status: publicationStatusEnum().notNull().default('draft'),
-    ...trashTimestamps()
-});
+export const lines = pgTable(
+    'lines',
+    {
+        id: primaryId(),
+        name: text().notNull(),
+        slug: text().notNull().unique(),
+        tier: lineTierEnum(),
+        sites: sites(),
+        description: text(),
+        coverMediaId: uuid().references(() => mediaAssets.id),
+        position: position(),
+        status: publicationStatusEnum().notNull().default('draft'),
+        ...trashTimestamps()
+    },
+    (table) => [check('lines_some_site', sql`cardinality(${table.sites}) > 0`)]
+);
 
 export const finishes = pgTable(
     'finishes',
     {
         id: primaryId(),
         kind: finishKindEnum().notNull(),
+        sites: sites(),
         name: text().notNull(),
         slug: text().notNull(),
         series: text(),
@@ -84,7 +93,8 @@ export const finishes = pgTable(
     (table) => [
         // A fabric and a structure can have the same name.
         unique().on(table.kind, table.slug),
-        unique('finishes_id_kind_unique').on(table.id, table.kind)
+        unique('finishes_id_kind_unique').on(table.id, table.kind),
+        check('finishes_some_site', sql`cardinality(${table.sites}) > 0`)
     ]
 );
 

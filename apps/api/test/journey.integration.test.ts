@@ -54,7 +54,8 @@ it('goes from the first administrator to a closed order', async () => {
         kind: 'image',
         originalName: 'foto.png',
         mimeType: 'image/png',
-        byteSize: PNG.length
+        byteSize: PNG.length,
+        altText: 'Foto de prueba'
     });
     await api.app.request(upload.url, { method: 'PUT', body: new Uint8Array(PNG) });
     await editor('POST', `/media/${media.id}/confirm`);

@@ -18,7 +18,8 @@ const ask = (byteSize = PNG.length) =>
         kind: 'image',
         originalName: '../../etc/passwd.png',
         mimeType: 'image/png',
-        byteSize
+        byteSize,
+        altText: 'Frente de una casa'
     });
 const send = (url: string, bytes: Uint8Array<ArrayBuffer>) =>
     api.app.request(url, { method: 'PUT', body: bytes });
@@ -137,7 +138,8 @@ describe('media library', () => {
                 kind: 'image',
                 originalName: 'a.png',
                 mimeType: 'image/png',
-                byteSize: 1
+                byteSize: 1,
+                altText: 'Foto'
             };
 
             await own('POST', '/media/uploads', body, 503);

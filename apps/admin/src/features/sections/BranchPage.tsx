@@ -7,7 +7,8 @@ import { BRANCH_KIND_LABELS } from '../../lib/labels.ts';
 import { ContentEditor, type ContentFields } from '../content/ContentEditor.tsx';
 import { NameFields, OPTIONAL_TEXT } from '../content/form-controls.tsx';
 import { MarkdownControl } from '../content/MarkdownControl.tsx';
-import { ImageControl, SeoCard } from '../content/section-fields.tsx';
+import { SeoCard } from '../content/SeoCard.tsx';
+import { ImageControl } from '../content/section-fields.tsx';
 import { pageAddressHint } from './page-texts.ts';
 import { branchSection } from './sections.ts';
 
@@ -160,7 +161,7 @@ function BranchFields({ form, row, isDisabled }: Fields) {
                     />
                 </Stack>
             </Card>
-            <SeoCard form={form} />
+            <SeoCard form={form} kind="branch" name="name" texts={['description']} />
         </>
     );
 }

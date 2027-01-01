@@ -1,16 +1,19 @@
 import type { MediaKind } from '@repo/schemas';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Callout } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { FieldGroup } from '../../components/ui/fields.tsx';
 import { Row } from '../../components/ui/layout.tsx';
-import { FilePicture, Picture, Thumbnail } from '../../components/ui/media.tsx';
+import { FilePicture, NoPicture, Picture, Thumbnail } from '../../components/ui/media.tsx';
 import { ErrorMessage } from '../../components/ui/messages.tsx';
 import { ExternalLink, Hint } from '../../components/ui/text.tsx';
 import { mediaQuery } from './media.api.ts';
 import { DescriptionDialog, UploadDialog, YoutubeDialog } from './media-dialogs.tsx';
 
 type FieldKind = Exclude<MediaKind, 'document'>;
+
+const MISSING_ALT = 'Falta la descripción de la foto. Cárguela con «Describir».';
 
 const TEXTS: Readonly<Record<FieldKind, { readonly empty: string; readonly upload: string }>> = {
     image: { empty: 'Sin imagen.', upload: 'Subir una imagen' },
@@ -21,6 +24,11 @@ const TEXTS: Readonly<Record<FieldKind, { readonly empty: string; readonly uploa
 export function MediaThumbnail({ id }: { readonly id: string }) {
     const { data } = useQuery(mediaQuery({ id }));
     return data === undefined ? null : <Thumbnail url={data.url} />;
+}
+
+/** Picture of a row, or its place if there is none. */
+export function RowPicture({ id }: { readonly id: string | null }) {
+    return id === null ? <NoPicture /> : <MediaThumbnail id={id} />;
 }
 
 interface FileFieldProps {
@@ -55,7 +63,11 @@ function FileField({
             {media?.kind === 'image' && (
                 <>
                     <Picture url={media.url} alt={media.altText ?? media.originalName} />
-                    <Hint>{media.altText ?? 'Sin descripción.'}</Hint>
+                    {media.altText === null ? (
+                        <Callout tone="warning">{MISSING_ALT}</Callout>
+                    ) : (
+                        <Hint>{media.altText}</Hint>
+                    )}
                 </>
             )}
             {media?.kind === 'video' && (

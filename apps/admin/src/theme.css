@@ -8,21 +8,28 @@
     --color-*: initial;
 
     /* Page, boxes and text */
-    --color-canvas: #f5f6f7;
+    --color-canvas: #f3f6f9;
     --color-surface: #ffffff;
-    --color-hover: #eceef0;
-    --color-ink: #1b1e21;
-    --color-muted: #5a6168;
+    --color-hover: #eef2f6;
+    --color-ink: #0f1f2e;
+    --color-muted: #536170;
     /* Decorative lines, and edge of the controls with 3:1 over the surface */
-    --color-line: #d9dde1;
-    --color-field: #868e96;
-    --color-overlay: rgb(0 0 0 / 0.4);
+    --color-line: #dfe5eb;
+    --color-field: #7e8b98;
+    --color-overlay: rgb(7 31 51 / 0.5);
 
     /* Main actions and selection */
     --color-primary: #0b4a7c;
     --color-primary-hover: #083a62;
     --color-primary-soft: #e8f1f8;
     --color-on-primary: #ffffff;
+
+    /* Side menu and access pages, with the dark blue of the brand */
+    --color-menu: #071f33;
+    --color-menu-hover: #123149;
+    --color-menu-active: #1a4566;
+    --color-on-menu: #ffffff;
+    --color-menu-muted: #a8bccd;
 
     /* Only for actions that take something away, and for errors */
     --color-danger: #b3261e;
@@ -35,11 +42,14 @@
     --color-success-soft: #ecfdf5;
     --color-warning: #78350f;
     --color-warning-soft: #fffbeb;
-    --color-neutral: #404040;
-    --color-neutral-soft: #e5e5e5;
+    --color-neutral: #3d4854;
+    --color-neutral-soft: #e6ebf0;
+    /* Tells one site from the other */
+    --color-accent: #5b3a8c;
+    --color-accent-soft: #f1ebfa;
 
     /* Short confirmations */
-    --color-toast: #1b1e21;
+    --color-toast: #071f33;
     --color-on-toast: #ffffff;
 
     /* Text */
@@ -49,7 +59,8 @@
     --text-label: 0.875rem;
     --text-body: 1rem;
     --text-section: 1.125rem;
-    --text-title: 1.5rem;
+    --text-title: 1.625rem;
+    --text-figure: 2rem;
     --font-weight-*: initial;
     --font-weight-emphasis: 500;
     --font-weight-strong: 600;
@@ -57,10 +68,11 @@
     /* Shape */
     --radius-*: initial;
     --radius-control: 0.5rem;
-    --radius-card: 0.75rem;
-    --radius-window: 0.75rem;
+    --radius-card: 0.875rem;
+    --radius-window: 1rem;
     --radius-pill: 999px;
     --shadow-*: initial;
+    --shadow-card: 0 1px 2px rgb(7 31 51 / 0.06), 0 2px 8px rgb(7 31 51 / 0.04);
     --shadow-floating: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
     --shadow-window: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 
@@ -71,7 +83,7 @@
     --spacing-gap: 1rem;
     --spacing-card: 1.5rem;
     --spacing-sidebar: 16rem;
-    --container-page: 72rem;
+    --container-page: 80rem;
     --container-form: 32rem;
     --container-window: 32rem;
     --container-access: 28rem;
