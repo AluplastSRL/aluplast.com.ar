@@ -1,5 +1,17 @@
 # Progreso
 
+## 01/01/2027: inicio del sitio institucional (S1)
+
+- El responsable pidió construir el sitio público a partir de la cuarta versión de los bocetos. Plan y decisiones abiertas en `docs/35-plan-sitios.md`; funcionamiento en `docs/sitios/README.md`.
+- Hecho: estilos con variables, menú, pie, página no encontrada, `/health/` y el Inicio completo con los datos de la API. Las direcciones llevan barra final.
+- Una sección sin contenido no se muestra. Con los datos locales no aparecen Reseñas, Video de la fábrica ni Trayectoria, porque no están cargados.
+- Diferencias con el boceto: la portada usa una sola imagen o un video, que es lo que admite el panel; la tipografía es la del sistema hasta aprobar la dependencia; las noticias de redes no tienen foto; los teléfonos son los del sitio anterior, hasta que el cliente confirme los nuevos.
+- Los enlaces del menú llevan a páginas que todavía no existen y muestran «No encontramos esta página».
+- El sitio pide no ser indexado hasta el lanzamiento.
+- Revisión independiente: diez hallazgos, todos atendidos. El de las miniaturas, que descargan la foto entera, espera a Cloudinary.
+- Evidencia: lint, controles, tipos, unitarias, build, integración (169 pruebas) y 30 pruebas de navegador aprobadas. La imagen de Docker responde 503 en el inicio si la API no está, y falla su control si faltan variables. Sin desbordes horizontales entre 320 y 2400 px.
+- Sin verificar: lector de pantalla y teléfono reales, video propio en la portada y en la fábrica, y rendimiento.
+
 ## 31/12/2026: primera ronda de correcciones del panel
 
 - **Aspecto:** menú lateral azul, tarjetas claras, íconos en las acciones, foto junto al nombre en los listados, estado y acciones arriba de cada ficha, y un Inicio con cifras y accesos rápidos. Sigue con el sistema de variables y componentes de `docs/panel/estilos.md`.

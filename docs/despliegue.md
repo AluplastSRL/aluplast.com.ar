@@ -21,6 +21,7 @@
 | api | `CLIENT_IP_HEADER` | La cabecera que agrega el proxy. Sin ella, el límite general no se aplica y todas las visitas comparten los demás límites por dirección. Definirla solo si todo el tráfico pasa por el proxy |
 | api | `ORDER_NOTIFICATION_EMAILS` | Quién recibe el aviso de un pedido. Vacía, nadie se entera por correo |
 | admin | `API_URL` | Dirección pública de la API |
+| web | `API_URL`, `DESIGN_URL` | Direcciones públicas de la API y del sitio Design |
 
 La lista completa está en [bootstrap.md](bootstrap.md). Sin `NODE_ENV`, la API se comporta como en producción.
 

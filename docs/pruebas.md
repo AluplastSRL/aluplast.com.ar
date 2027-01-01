@@ -8,7 +8,7 @@ No se exige un porcentaje de cobertura ni se mide. Se prueban las reglas, los pe
 |---|---|---|---|
 | Unitarias | `test/*.test.ts` de cada paquete | Schemas, permisos, cálculos, textos, componentes del panel | Nada |
 | Integración | `test/*.integration.test.ts` de `packages/db` y `apps/api` | La API completa contra PostgreSQL, con una base temporal por archivo | `pnpm db:start` |
-| Navegador | `e2e/tests` | Las cuatro apps compiladas y los recorridos del panel | Base y navegador de Playwright |
+| Navegador | `e2e/tests` | Las cuatro apps compiladas, los recorridos del panel y el inicio institucional | Base y navegador de Playwright |
 
 La red externa está bloqueada en las tres. El CI las corre en cada PR.
 
