@@ -1,0 +1,141 @@
+---
+import { defaultSeo } from '@repo/schemas';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Contact from '../../components/product/Contact.astro';
+import Details from '../../components/product/Details.astro';
+import Features from '../../components/product/Features.astro';
+import Gallery from '../../components/product/Gallery.astro';
+import Options from '../../components/product/Options.astro';
+import RichText from '../../components/RichText.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import Unavailable from '../../components/Unavailable.astro';
+import VideoDialog from '../../components/VideoDialog.astro';
+import Page from '../../layouts/Page.astro';
+import { markUnavailable } from '../../lib/api.ts';
+import { categoryHref, PATHS } from '../../lib/navigation.ts';
+import { loadProduct, loadSuggestions, mainCategory } from '../../lib/product.ts';
+import { formatAttribute, sortFiles } from '../../lib/product-view.ts';
+import { loadSite } from '../../lib/site.ts';
+
+const [site, answer] = await Promise.all([
+    loadSite(),
+    loadProduct({ slug: Astro.params.slug ?? '' })
+]);
+if (answer.status === 'missing' || answer.status === 'invalid') {
+    return new Response(null, { status: 404 });
+}
+const product = answer.status === 'ok' && site.isAvailable ? answer.data : null;
+if (product === null) markUnavailable({ response: Astro.response });
+
+const category = product && mainCategory({ product, categories: site.categories });
+const parent = site.categories.find(({ id }) => id === category?.parentId);
+const suggestions = product ? await loadSuggestions({ product, category }) : [];
+const files = sortFiles({ media: product?.media ?? [], lines: product?.lines ?? [] });
+const seo = defaultSeo({ name: product?.name ?? 'Producto', texts: [product?.description] });
+const links = [
+    { name: 'Catálogo', href: PATHS.catalog },
+    ...[parent, category].flatMap((item) =>
+        item ? [{ name: item.name, href: categoryHref(item) }] : []
+    )
+];
+const pill =
+    'inline-flex min-h-12.5 items-center gap-2.5 rounded-pill border-2 bg-surface px-7 font-strong';
+---
+
+<Page
+    title={`${product?.seoTitle ?? seo.title} | Aluplast`}
+    description={product?.seoDescription ?? seo.description}
+    {site}
+>
+    {
+        product ? (
+            <>
+                <product-view class="page-width block pt-3">
+                    <Breadcrumbs {links} current={product.name} />
+                    <div class="mt-5 grid grid-cols-1 items-start gap-[clamp(1.5rem,4vw,4rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+                        <div class="lg:sticky lg:top-28">
+                            <Gallery pictures={files.pictures} name={product.name} />
+                            {(files.videos.length > 0 || files.documents.length > 0) && (
+                                <div class="mt-5.5 flex flex-wrap gap-3">
+                                    {files.videos.map((video, index) => (
+                                        <VideoDialog
+                                            {video}
+                                            title={`Cómo funciona: ${product.name}`}
+                                            label={`Ver cómo funciona${index > 0 ? ` (video ${index + 1})` : ''}`}
+                                            class={pill}
+                                        >
+                                            <Icon name="play" />
+                                            Ver cómo funciona
+                                            {index > 0 && ` ${index + 1}`}
+                                        </VideoDialog>
+                                    ))}
+                                    {files.documents.map(({ media, name }) => (
+                                        <a href={media.url} class={pill}>
+                                            {name} (PDF)
+                                        </a>
+                                    ))}
+                                </div>
+                            )}
+                            {product.attributes.length > 0 && (
+                                <dl class="mt-7.5">
+                                    {product.attributes.map((attribute) => (
+                                        <div class="flex justify-between gap-5 border-t border-line py-3.5">
+                                            <dt class="text-muted">{attribute.name}</dt>
+                                            <dd class="text-right font-strong">
+                                                {formatAttribute({ attribute })}
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            )}
+                        </div>
+                        <div class="flex min-w-0 flex-col gap-6.5">
+                            <h1 class="text-statement leading-[1.03] font-title tracking-tight text-balance">
+                                {product.name}
+                            </h1>
+                            <Options {product} />
+                            <Contact
+                                {product}
+                                whatsapp={site.contents.contact?.whatsapp ?? null}
+                            />
+                            {product.description && (
+                                <RichText markdown={product.description} title={product.name} />
+                            )}
+                        </div>
+                    </div>
+                </product-view>
+                {product.features.length > 0 && (
+                    <Features
+                        features={product.features}
+                        picture={files.pictures.at(-1)?.media ?? null}
+                    />
+                )}
+                {(product.specifications.length > 0 || product.models.length > 0) && (
+                    <Details {product} />
+                )}
+                {suggestions.map(({ title, products }) => (
+                    <section class="page-width pt-section">
+                        <SectionTitle>{title}</SectionTitle>
+                        <ul class="mt-7 grid grid-cols-2 gap-[clamp(0.75rem,1.6vw,1.5rem)] lg:grid-cols-4">
+                            {products.map((item) => (
+                                <li class="min-w-0">
+                                    <ProductCard product={item} level={3} />
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ))}
+                <div class="h-section" />
+            </>
+        ) : (
+            <Unavailable />
+        )
+    }
+</Page>
+
+<script>
+    import { defineProductView } from '../../scripts/product-view.ts';
+    defineProductView();
+</script>

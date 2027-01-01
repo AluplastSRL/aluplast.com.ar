@@ -1,0 +1,60 @@
+---
+import { type CategoryPublicResponse, defaultSeo, type MediaPublic } from '@repo/schemas';
+import Page from '../../layouts/Page.astro';
+import type { CatalogQuery } from '../../lib/catalog-query.ts';
+import type { ProductPublicListResponse } from '@repo/schemas';
+import { categoryHref, categorySections, PATHS } from '../../lib/navigation.ts';
+import type { SiteData } from '../../lib/site.ts';
+import Unavailable from '../Unavailable.astro';
+import Banner from './Banner.astro';
+import Browser from './Browser.astro';
+
+/** Page with every product or with the ones of a category. Without a list, it says so. */
+interface Props {
+    site: SiteData;
+    category: CategoryPublicResponse | null;
+    list: ProductPublicListResponse | null;
+    query: CatalogQuery;
+    picture: MediaPublic | null;
+}
+
+const { site, category, list, query, picture } = Astro.props;
+const cover =
+    picture ?? list?.items.find((item) => item.cover?.kind === 'image')?.cover ?? null;
+const parent = site.categories.find(({ id }) => id === category?.parentId);
+const path = category ? categoryHref(category) : PATHS.catalog;
+const seo = defaultSeo({ name: category?.name ?? 'Catálogo', texts: [category?.description] });
+const links = [
+    ...(category ? [{ name: 'Catálogo', href: PATHS.catalog }] : []),
+    ...(parent ? [{ name: parent.name, href: categoryHref(parent) }] : [])
+];
+---
+
+<Page
+    title={`${category?.seoTitle ?? seo.title} | Aluplast`}
+    description={category?.seoDescription ?? seo.description}
+    {site}
+>
+    {
+        list ? (
+            <>
+                <Banner
+                    title={category?.name ?? 'Catálogo'}
+                    description={category?.description ?? null}
+                    picture={cover}
+                    {links}
+                    {path}
+                    {query}
+                />
+                <Browser
+                    sections={categorySections({ categories: site.categories, category })}
+                    {list}
+                    {query}
+                    {path}
+                />
+            </>
+        ) : (
+            <Unavailable />
+        )
+    }
+</Page>

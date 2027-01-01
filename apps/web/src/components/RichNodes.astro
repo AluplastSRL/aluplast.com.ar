@@ -1,0 +1,21 @@
+---
+import type { RichNode } from '../lib/rich-text.ts';
+
+/** Pieces of a long text. Astro escapes the text, so nothing in it can run. */
+interface Props {
+    nodes: readonly RichNode[];
+}
+---
+
+{
+    Astro.props.nodes.map((node) => {
+        if (node.kind === 'text') return node.text;
+        const Tag = node.tag;
+        if (node.children.length === 0) return <Tag />;
+        return (
+            <Tag href={node.href} start={node.start}>
+                <Astro.self nodes={node.children} />
+            </Tag>
+        );
+    })
+}

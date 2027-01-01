@@ -1,33 +1,10 @@
-import type { CategoryPublicResponse, MediaPublic, ProjectPublicResponse } from '@repo/schemas';
+import type { MediaPublic, ProjectPublicResponse } from '@repo/schemas';
 import { describe, expect, it } from 'vitest';
 import { phoneHref, streetOf, whatsappHref } from '../src/lib/contact.ts';
 import { selectCategories, selectProjects } from '../src/lib/home-selection.ts';
 import { partnerStrips } from '../src/lib/partner-strips.ts';
 import { distanceTo, wrapIndex } from '../src/scripts/carousel-position.ts';
-
-const category = (values: Partial<CategoryPublicResponse>): CategoryPublicResponse => ({
-    id: 'id',
-    parentId: null,
-    name: 'Categoría de ejemplo',
-    slug: 'categoria-ejemplo',
-    description: null,
-    cover: null,
-    isFeatured: false,
-    productCount: 1,
-    seoTitle: null,
-    seoDescription: null,
-    ...values
-});
-
-const file = (kind: MediaPublic['kind']): MediaPublic => ({
-    id: kind,
-    kind,
-    provider: 'local',
-    url: 'http://localhost/file',
-    width: null,
-    height: null,
-    altText: null
-});
+import { category, file } from './support.ts';
 
 const project = (id: string, media: MediaPublic[]): ProjectPublicResponse => ({
     id,

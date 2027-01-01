@@ -1,0 +1,29 @@
+---
+import { type NavigationLink, PATHS } from '../lib/navigation.ts';
+
+/** Where the page is inside the site. */
+interface Props {
+    links?: readonly NavigationLink[];
+    current: string;
+}
+
+const { links = [], current } = Astro.props;
+---
+
+<nav aria-label="Ruta" class="text-note">
+    <ol class="flex flex-wrap gap-x-2">
+        {
+            [{ name: 'Inicio', href: PATHS.home }, ...links].map(({ name, href }) => (
+                <li class="flex gap-x-2">
+                    <a {href} class="py-1">
+                        {name}
+                    </a>
+                    <span aria-hidden="true" class="py-1">
+                        /
+                    </span>
+                </li>
+            ))
+        }
+        <li aria-current="page" class="py-1">{current}</li>
+    </ol>
+</nav>

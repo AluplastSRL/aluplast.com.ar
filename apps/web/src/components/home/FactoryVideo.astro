@@ -2,6 +2,7 @@
 import type { MediaPublic, SiteContentData } from '@repo/schemas';
 import Icon from '../Icon.astro';
 import Picture from '../Picture.astro';
+import VideoDialog from '../VideoDialog.astro';
 
 /** Video of the factory. Nothing of it is requested until the visitor asks for it. */
 interface Props {
@@ -26,52 +27,15 @@ const title = content.title ?? 'La fábrica por dentro';
                     </h2>
                     {content.text && <p class="mt-4 max-w-[42ch] text-large">{content.text}</p>}
                 </div>
-                <video-dialog
-                    data-embed={video.url}
-                    data-player={video.provider === 'youtube' ? 'frame' : 'file'}
-                    data-name={title}
+                <VideoDialog
+                    {video}
+                    {title}
+                    label={`Ver el video: ${title}`}
+                    class="lifts flex size-[clamp(5.75rem,9vw,8.25rem)] items-center justify-center rounded-pill bg-action text-on-action"
                 >
-                    <a
-                        href={video.url}
-                        aria-label={`Ver el video: ${title}`}
-                        class="lifts flex size-[clamp(5.75rem,9vw,8.25rem)] items-center justify-center rounded-pill bg-action text-on-action"
-                    >
-                        <Icon name="play" size={38} />
-                    </a>
-                    <dialog aria-label={title} class="window">
-                        <form method="dialog" class="mb-3 flex justify-end">
-                            <button aria-label="Cerrar el video" class="round-button">
-                                <Icon name="close" />
-                            </button>
-                        </form>
-                        <div data-frame class="aspect-video" />
-                    </dialog>
-                </video-dialog>
+                    <Icon name="play" size={38} />
+                </VideoDialog>
             </div>
         </section>
     )
 }
-
-<style>
-    .window {
-        width: min(70rem, 100% - 2rem);
-        margin: auto;
-        background: transparent;
-        color: var(--color-on-dark);
-    }
-
-    .window::backdrop {
-        background: var(--color-veil-strong);
-    }
-
-    .window :global(:is(iframe, video)) {
-        width: 100%;
-        height: 100%;
-        border: 0;
-    }
-</style>
-
-<script>
-    import { defineVideoDialog } from '../../scripts/video-dialog.ts';
-    defineVideoDialog();
-</script>

@@ -1,0 +1,105 @@
+---
+import type { ProductPublicListResponse } from '@repo/schemas';
+import {
+    activeFilters,
+    type CatalogQuery,
+    catalogHref,
+    pagesOf
+} from '../../lib/catalog-query.ts';
+import { formatCount } from '../../lib/format.ts';
+import { PATHS } from '../../lib/navigation.ts';
+import ButtonLink from '../ButtonLink.astro';
+import Icon from '../Icon.astro';
+import ProductCard from '../ProductCard.astro';
+
+/** Products of a catalog page, the filters in use and the other pages of the list. */
+interface Props {
+    list: ProductPublicListResponse;
+    query: CatalogQuery;
+    path: string;
+}
+
+const { list, query, path } = Astro.props;
+const active = activeFilters({ path, query, facets: list.facets });
+const pages = pagesOf({ total: list.total });
+const pageHref = (page: number) => catalogHref({ path, query: { ...query, page } });
+---
+
+<div class="mb-4 flex min-h-11 flex-wrap items-center gap-2.5">
+    <p data-count class="mr-2 font-title">{formatCount({ total: list.total })}</p>
+    {
+        active.map(({ name, href }) => (
+            <a
+                {href}
+                data-browse
+                aria-label={`Quitar el filtro ${name}`}
+                class="inline-flex min-h-11 items-center gap-2 rounded-pill border border-line bg-surface px-4.5 font-strong"
+            >
+                {name}
+                <Icon name="close" size={16} />
+            </a>
+        ))
+    }
+</div>
+{
+    list.items.length > 0 ? (
+        <ul class="grid grid-cols-2 gap-[clamp(0.75rem,1.6vw,1.5rem)] md:grid-cols-3">
+            {list.items.map((product) => (
+                <li class="min-w-0">
+                    <ProductCard {product} />
+                </li>
+            ))}
+        </ul>
+    ) : (
+        <div class="flex flex-col items-start gap-4 rounded-card border border-line bg-surface p-7">
+            <h2 class="text-card font-title">
+                {active.length > 0
+                    ? 'No hay productos con esos filtros'
+                    : 'Todavía no hay productos publicados'}
+            </h2>
+            <p class="text-muted">
+                {active.length > 0
+                    ? 'Quite algún filtro o consulte por una solución a medida.'
+                    : 'Consulte por lo que necesita.'}
+            </p>
+            {active.length > 0 ? (
+                <ButtonLink href={path} look="outline">
+                    Quitar los filtros
+                </ButtonLink>
+            ) : (
+                <ButtonLink href={PATHS.contact} look="outline">
+                    Ir a contacto
+                </ButtonLink>
+            )}
+        </div>
+    )
+}
+{
+    pages > 1 && (
+        <nav aria-label="Páginas" class="mt-9 flex items-center justify-center gap-4">
+            {query.page > 1 && (
+                <a
+                    href={pageHref(query.page - 1)}
+                    rel="prev"
+                    aria-label="Página anterior"
+                    class="round-button"
+                >
+                    <Icon name="previous" />
+                </a>
+            )}
+            <span class="font-strong">
+                Página {query.page} de {pages}
+            </span>
+            {query.page < pages && (
+                <a
+                    href={pageHref(query.page + 1)}
+                    rel="next"
+                    aria-label="Página siguiente"
+                    class="round-button"
+                >
+                    <Icon name="next" />
+                </a>
+            )}
+        </nav>
+    )
+}
