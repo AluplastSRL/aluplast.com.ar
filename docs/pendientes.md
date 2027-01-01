@@ -29,7 +29,7 @@ La lista de preguntas está en [32-pedido-cliente-2026-12-30.md](32-pedido-clien
 
 | Tema | Depende de |
 |---|---|
-| Pantallas públicas: hecho el inicio institucional. Siguen las etapas de [35-plan-sitios.md](35-plan-sitios.md) | Aprobar el plan |
+| Pantallas públicas: hechos el inicio y el catálogo del institucional. Siguen las etapas de [35-plan-sitios.md](35-plan-sitios.md) | Aprobar el plan |
 | Botón de vista previa en el panel | Pantallas públicas |
 | Importación definitiva del catálogo anterior. Para probar ya está `pnpm legacy:load` | G1 |
 | Cloudinary, Brevo, Sentry y backups en R2 | Cuentas |

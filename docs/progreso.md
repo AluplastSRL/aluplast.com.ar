@@ -1,5 +1,16 @@
 # Progreso
 
+## 01/01/2027: catálogo y ficha de producto del sitio institucional (S2)
+
+- Hecho: `/catalogo/` y sus categorías con búsqueda, filtros y páginas; ficha de producto con fotos, línea, color y tela, combinaciones, ficha técnica, modelos, medidas, ventajas y otros productos. Cómo funciona, en `docs/sitios/README.md`.
+- Aprobadas por el responsable dos dependencias: `@fontsource-variable/archivo` 6.0.2, la tipografía del boceto, y `marked` 17.0.6, para los textos con formato.
+- Mientras no exista «Mi pedido», la ficha lleva a WhatsApp con el producto y lo elegido ya escritos.
+- Diferencias con el boceto: los filtros son los que tienen datos, línea y tipo de puerta; el de apertura necesita que se cargue ese atributo en el panel. Casi ningún producto tiene línea y color para elegir, porque el sitio anterior no lo decía.
+- Datos por revisar con el cliente: alguna descripción con un solo signo (sillón NET negro y gris) y líneas cargadas como ventajas.
+- Revisión independiente: doce hallazgos, ninguno grave, todos corregidos.
+- Evidencia: lint, controles, tipos, unitarias, build, integración (169 pruebas) y 32 pruebas de navegador aprobadas. La imagen de Docker responde 503 sin la API y 200 con ella. Sin desbordes horizontales entre 320 y 2400 px.
+- Sin verificar: lector de pantalla, Firefox, Safari y teléfonos reales, videos de funcionamiento con datos reales, y rendimiento.
+
 ## 01/01/2027: inicio del sitio institucional (S1)
 
 - El responsable pidió construir el sitio público a partir de la cuarta versión de los bocetos. Plan y decisiones abiertas en `docs/35-plan-sitios.md`; funcionamiento en `docs/sitios/README.md`.
