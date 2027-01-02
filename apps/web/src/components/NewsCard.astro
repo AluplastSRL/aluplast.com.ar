@@ -1,12 +1,12 @@
 ---
 import { buildPagePath, type NewsItemPublicResponse } from '@repo/schemas';
-import { excerptOf, newsAction, summaryOf } from '../lib/content.ts';
+import { excerptOf, summaryOf } from '../lib/content.ts';
 import { formatDate } from '../lib/format-date.ts';
 import { firstImage } from '../lib/home-selection.ts';
 import Icon from './Icon.astro';
 import Picture from './Picture.astro';
 
-/** News item of a list: the own ones open their page, and the posts open the social network. */
+/** News item of a list. All of them open their page. */
 interface Props {
     item: NewsItemPublicResponse;
     /** The first of the list, over a dark background and with a larger title. */
@@ -21,10 +21,7 @@ const excerpt =
     item.kind === 'article'
         ? excerptOf(item.summary, item.body)
         : excerptOf(summaryOf({ title, summary: item.summary }));
-const href =
-    item.kind === 'article' && slug !== null
-        ? buildPagePath({ kind: 'news', slug })
-        : item.externalUrl;
+const href = buildPagePath({ kind: 'news', slug });
 ---
 
 <article
@@ -48,24 +45,12 @@ const href =
         <h2
             class:list={['line-clamp-4 wrap-anywhere', isFeatured ? 'mt-auto text-section' : 'text-card']}
         >
-            {
-                href ? (
-                    <a {href} class="after:absolute after:inset-0">
-                        {title}
-                    </a>
-                ) : (
-                    title
-                )
-            }
+            <a {href} class="after:absolute after:inset-0">{title}</a>
         </h2>
         {excerpt && <p class:list={['line-clamp-4 max-w-text wrap-anywhere', quiet]}>{excerpt}</p>}
-        {
-            href && (
-                <p class:list={[!isFeatured && 'mt-auto', 'inline-flex items-center gap-2 pt-2 font-strong']}>
-                    {newsAction(item)}
-                    <Icon name="next" />
-                </p>
-            )
-        }
+        <p class:list={[!isFeatured && 'mt-auto', 'inline-flex items-center gap-2 pt-2 font-strong']}>
+            Leer más
+            <Icon name="next" />
+        </p>
     </div>
 </article>

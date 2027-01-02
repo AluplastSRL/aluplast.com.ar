@@ -20,6 +20,7 @@ const [site, partners] = await Promise.all([
 if (!site.isComplete || partners === null) markUnavailable({ response: Astro.response });
 const { about, track_record, factory_video: video } = site.contents;
 const mediaOf = (id: string | null | undefined) => findMedia({ media: site.media, id });
+const factoryVideo = mediaOf(video?.videoMediaId);
 const title = about?.title ?? 'Nosotros';
 const seo = defaultSeo({ name: title, texts: [about?.body, PAGE_TEXTS.about.description] });
 ---
@@ -35,12 +36,20 @@ const seo = defaultSeo({ name: title, texts: [about?.body, PAGE_TEXTS.about.desc
                     </div>
                 )}
                 {!about && <div class="h-band" />}
-                {track_record && <TrackRecord content={track_record} />}
+                {track_record && (
+                    <TrackRecord
+                        content={track_record}
+                        image={mediaOf(track_record.imageMediaId)}
+                        video={mediaOf(track_record.videoMediaId)}
+                        next={factoryVideo === null ? 'canvas' : 'dark'}
+                    />
+                )}
                 {video && (
                     <FactoryVideo
                         content={video}
-                        video={mediaOf(video.videoMediaId)}
+                        video={factoryVideo}
                         poster={mediaOf(video.posterMediaId)}
+                        next="canvas"
                     />
                 )}
                 {partners !== null && partners.items.length > 0 && (

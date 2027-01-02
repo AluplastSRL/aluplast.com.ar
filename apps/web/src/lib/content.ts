@@ -85,11 +85,20 @@ export function summaryOf({
     return clean === '' ? null : clean;
 }
 
-/** What the link of a news item says: the own ones are read here and the posts in their network. */
-export const newsAction = ({
+/** What the link to the original of a post says, in the page that the post has in the site. */
+export const originalAction = ({
     socialNetwork
 }: Pick<NewsItemPublicResponse, 'socialNetwork'>): string =>
-    socialNetwork === null ? 'Leer más' : `Ver en ${NETWORK_NAMES[socialNetwork]}`;
+    socialNetwork === null
+        ? 'Ver la publicación original'
+        : `Ver la publicación en ${NETWORK_NAMES[socialNetwork]}`;
+
+/** Video that can go behind a section. One of YouTube cannot: it brings its own controls. */
+export const backgroundVideo = ({
+    video
+}: {
+    readonly video: MediaPublic | null;
+}): MediaPublic | null => (video?.kind === 'video' && video.provider !== 'youtube' ? video : null);
 
 /** Address of a branch with its town, which whoever loads it may leave out. */
 export function fullAddress({

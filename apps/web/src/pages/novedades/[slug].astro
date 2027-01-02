@@ -7,7 +7,7 @@ import JsonLd from '../../components/JsonLd.astro';
 import Unavailable from '../../components/Unavailable.astro';
 import Page from '../../layouts/Page.astro';
 import { markUnavailable, requestSite } from '../../lib/api.ts';
-import { newsAction } from '../../lib/content.ts';
+import { originalAction, summaryOf } from '../../lib/content.ts';
 import { formatDate } from '../../lib/format-date.ts';
 import { getSiteSettings } from '../../lib/env.ts';
 import { firstImage } from '../../lib/home-selection.ts';
@@ -28,6 +28,8 @@ if (answer.status === 'missing' || answer.status === 'invalid') {
 }
 const item = answer.status === 'ok' ? answer.data : null;
 if (item === null || !site.isComplete) markUnavailable({ response: Astro.response });
+// The text of a post starts with its title, which is already over it.
+const summary = item?.kind === 'social_post' ? summaryOf(item) : item?.summary;
 const meta = item ? newsMeta({ item }) : { title: pageTitle({ name: 'Noticia' }), description: null };
 ---
 
@@ -48,8 +50,8 @@ const meta = item ? newsMeta({ item }) : { title: pageTitle({ name: 'Noticia' })
                         )}
                         {item.category && <span>{item.category}</span>}
                     </p>
-                    {item.summary && (
-                        <p class="mt-5 text-large whitespace-pre-line">{item.summary}</p>
+                    {summary && (
+                        <p class="mt-5 text-large whitespace-pre-line wrap-anywhere">{summary}</p>
                     )}
                     <div class="my-7">
                         <Gallery media={item.media} title={item.title} />
@@ -58,7 +60,7 @@ const meta = item ? newsMeta({ item }) : { title: pageTitle({ name: 'Noticia' })
                     {item.externalUrl && (
                         <p class="mt-7">
                             <a href={item.externalUrl} class="font-strong underline">
-                                {newsAction(item)}
+                                {originalAction(item)}
                             </a>
                         </p>
                     )}

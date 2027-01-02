@@ -3,6 +3,7 @@ import BranchList from '../components/BranchList.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icon.astro';
+import NetworkIcon from '../components/NetworkIcon.astro';
 import PageBanner from '../components/PageBanner.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import Unavailable from '../components/Unavailable.astro';
@@ -42,7 +43,7 @@ const text = PAGE_TEXTS.contact;
                     <div class="mt-6 flex flex-wrap gap-3">
                         {contact?.whatsapp && (
                             <ButtonLink href={whatsappHref({ phone: contact.whatsapp })}>
-                                <Icon name="whatsapp" />
+                                <NetworkIcon name="whatsapp" />
                                 Escribir por WhatsApp
                             </ButtonLink>
                         )}

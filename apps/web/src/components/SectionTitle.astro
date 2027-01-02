@@ -1,10 +1,35 @@
 ---
-/** Title of a section of the page. */
+/** Title of a section of the page, which ends in a red line. */
 interface Props {
     id?: string;
 }
 ---
 
-<h2 id={Astro.props.id} class="text-section text-balance">
-    <slot />
-</h2>
+<h2 id={Astro.props.id} class="marked text-section font-heavy text-balance"><slot /></h2>
+
+<style>
+    /* Part of the text, so the line never goes alone to the next row. */
+    .marked::after {
+        content: "\a0";
+        margin-left: 0.4em;
+        padding-right: 1.1em;
+        background: linear-gradient(var(--color-action), var(--color-action)) 0 82% / 100% 0.16em
+            no-repeat;
+    }
+
+    @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+            .marked::after {
+                animation: draw linear both;
+                animation-timeline: view();
+                animation-range: entry 60% cover 30%;
+            }
+        }
+    }
+
+    @keyframes draw {
+        from {
+            background-size: 0 0.16em;
+        }
+    }
+</style>

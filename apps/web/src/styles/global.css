@@ -100,6 +100,22 @@
         }
     }
 
+    /* The text goes at the foot, and the photo is seen over it. */
+    .backdrop-veil.rises {
+        background: linear-gradient(to top, var(--color-veil-strong), var(--color-veil));
+    }
+
+    @media (min-width: 64rem) {
+        .backdrop-veil.rises {
+            background: linear-gradient(
+                to top,
+                var(--color-veil-strong),
+                var(--color-veil-middle) 24rem,
+                var(--color-veil-soft) 40rem
+            );
+        }
+    }
+
     /* The one of the cover: dark under the menu and where the text goes, and clear in the rest. */
     .cover-veil {
         background:

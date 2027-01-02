@@ -45,6 +45,7 @@ test('each section leads to its pages, with only what is loaded', async ({ page,
         site: 'institutional',
         kind: 'social_post',
         title: 'Publicación de las páginas',
+        slug: 'publicacion-de-las-paginas',
         summary: 'Publicación de las páginas\nResto del texto.',
         socialNetwork: 'instagram',
         externalUrl: 'https://www.instagram.com/p/ejemplo/'
@@ -76,7 +77,14 @@ test('each section leads to its pages, with only what is loaded', async ({ page,
     await page.goto(`${WEB_URL}/novedades/`);
     const post = main.getByRole('article').filter({ hasText: 'Publicación de las páginas' });
     await expect(post.getByText('Resto del texto.', { exact: true })).toBeVisible();
-    await expect(post.getByRole('link')).toHaveAttribute('href', /instagram/);
+    // A post has its page here, which links to the original.
+    await post.getByRole('link').click();
+    await expect(heading('Publicación de las páginas')).toBeVisible();
+    await expect(main.getByText('Resto del texto.', { exact: true })).toBeVisible();
+    await expect(
+        main.getByRole('link', { name: 'Ver la publicación en Instagram' })
+    ).toHaveAttribute('href', 'https://www.instagram.com/p/ejemplo/');
+    await page.goto(`${WEB_URL}/novedades/`);
     await main.getByRole('link', { name: 'Novedad de las páginas' }).click();
     await expect(heading('Novedad de las páginas')).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Una parte' })).toBeVisible();

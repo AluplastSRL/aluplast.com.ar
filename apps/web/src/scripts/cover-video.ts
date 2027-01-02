@@ -1,8 +1,12 @@
+import { acceptsMovement } from './movement.ts';
+
 /**
- * Background video of the cover. It is downloaded only if the visitor accepts movement and has
- * not asked to save data, and it can always be paused.
+ * Background video of a section. It is downloaded when the section is about to be seen, only if
+ * the visitor accepts movement and has not asked to save data, and it can always be paused.
  */
 class CoverVideo extends HTMLElement {
+    #observer: IntersectionObserver | null = null;
+
     connectedCallback(): void {
         const video = this.querySelector('video');
         const button = this.parentElement?.querySelector<HTMLButtonElement>('[data-cover-toggle]');
@@ -27,9 +31,21 @@ class CoverVideo extends HTMLElement {
         const { connection } = navigator as Navigator & {
             readonly connection?: { readonly saveData?: boolean };
         };
-        const prefersStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        // A browser may refuse to start it: the picture stays and the button still works.
-        if (!prefersStill && !connection?.saveData) video.play().catch(show);
+        if (!acceptsMovement() || connection?.saveData) return;
+        this.#observer = new IntersectionObserver(
+            (entries) => {
+                if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
+                this.#observer?.disconnect();
+                // A browser may refuse to start it: the picture stays and the button still works.
+                video.play().catch(show);
+            },
+            { rootMargin: '25%' }
+        );
+        this.#observer.observe(this);
+    }
+
+    disconnectedCallback(): void {
+        this.#observer?.disconnect();
     }
 }
 

@@ -1,0 +1,24 @@
+---
+import type { SectionTone } from '../lib/section-edges.ts';
+import Curve from './Curve.astro';
+
+/**
+ * Curve at the foot of a section with a photo, over the photo. `tone` is the one of the next
+ * section: between two dark ones there is no curve.
+ */
+interface Props {
+    tone: SectionTone;
+    isMirrored?: boolean;
+}
+
+const { tone, isMirrored } = Astro.props;
+---
+
+{
+    tone !== 'dark' && (
+        <Curve
+            {isMirrored}
+            class={`absolute bottom-0 left-0 ${tone === 'canvas' ? 'text-canvas' : 'text-surface'}`}
+        />
+    )
+}

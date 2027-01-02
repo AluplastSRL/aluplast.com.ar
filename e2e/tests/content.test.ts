@@ -177,6 +177,7 @@ test('the other sections are loaded and published', async ({ page, request }) =>
         kind: 'social_post',
         site: 'institutional',
         title: 'Publicación de prueba',
+        slug: 'publicacion-de-prueba',
         summary: 'Texto de la red',
         socialNetwork: 'instagram',
         externalUrl: 'https://example.com/p/1'
@@ -188,13 +189,21 @@ test('the other sections are loaded and published', async ({ page, request }) =>
         'https://example.com/p/1'
     );
     await expect(page.locator('main').getByRole('textbox')).toHaveCount(0);
+    // Its photos can be changed, and nothing is published until they are saved.
+    await uploadPicture(page, 'Subir fotos o videos');
+    await expect(button(page, 'Publicar')).toBeDisabled();
+    await page
+        .getByRole('region', { name: 'Fotos y videos' })
+        .getByRole('button', { name: /^Guardar/ })
+        .click();
+    await expect(page.getByText('Se guardaron las fotos y los videos.').first()).toBeVisible();
     await button(page, 'Publicar').click();
     await expect(page.getByText('Publicado', { exact: true })).toBeVisible();
     const news = await read(request, 'sites/institutional/news');
     // Other tests publish news at the same time.
     const own = news.items.filter(({ title }: { title: string }) => title.endsWith('de prueba'));
     expect(own).toMatchObject([
-        { kind: 'social_post', title: 'Publicación de prueba', socialNetwork: 'instagram' },
+        { kind: 'social_post', title: 'Publicación de prueba', media: [{ kind: 'image' }] },
         { kind: 'article', slug: 'articulo-de-prueba', publishedAt: '2026-03-15T03:00:00.000Z' }
     ]);
 
@@ -256,22 +265,38 @@ test('the other sections are loaded and published', async ({ page, request }) =>
     const home = await page.context().newPage();
     await home.goto('http://127.0.0.1:4321/');
     await expect(home.getByRole('region', { name: 'Empresas que confían' })).toBeVisible();
-    await expect(home.locator('partner-strip')).not.toHaveAttribute('data-moving');
+    await expect(home.locator('partner-carousel')).not.toHaveAttribute('data-moving');
     await expect(home.getByRole('button', { name: 'Pausar el movimiento' })).toHaveCount(0);
     // With many, they move and can be stopped.
     const [{ logo }] = partners.items;
     for (let count = 0; count < 15; count += 1) {
-        const data = { name: `Empresa ${count}`, logoMediaId: logo.id };
+        const data = {
+            name: `Empresa ${count}`,
+            logoMediaId: logo.id,
+            websiteUrl: `https://example.com/${count}`
+        };
         const { id } = await send({ request, path: 'partners', data });
         await send({ request, path: `partners/${id}/publish` });
     }
     await home.reload();
-    await home.getByRole('button', { name: 'Pausar el movimiento' }).click();
-    await expect(home.getByRole('button', { name: 'Reanudar el movimiento' })).toBeVisible();
-    await expect(home.locator('partner-strip .logos').first()).toHaveCSS(
-        'animation-play-state',
-        'paused'
+    const logos = home.locator('partner-carousel');
+    const centre = logos.locator('[data-place="active"]');
+    await centre.scrollIntoViewIfNeeded();
+    await expect(centre.getByRole('link', { name: 'Empresa 0', exact: true })).toBeVisible();
+    await expect(logos.getByRole('link', { name: 'Empresa 1', exact: true })).toHaveAttribute(
+        'href',
+        'https://example.com/1'
     );
+    await logos.getByRole('button', { name: 'Pausar el movimiento' }).click();
+    await expect(logos.getByRole('button', { name: 'Reanudar el movimiento' })).toBeVisible();
+    const stopped = await centre.getByRole('link').getAttribute('aria-label');
+    await home.waitForTimeout(3500);
+    expect(await centre.getByRole('link').getAttribute('aria-label')).toBe(stopped);
+    // With the keyboard, each one comes to the centre: most of them are out of the screen.
+    await logos.getByRole('button').focus();
+    for (let count = 0; count < 9; count += 1) await home.keyboard.press('Tab');
+    await expect(centre.getByRole('link')).toBeFocused();
+    await expect(centre).toBeInViewport({ ratio: 1 });
     await home.close();
 
     // A question that stays as a draft is announced in the home page.

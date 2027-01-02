@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+
+/** Goes back to the start of the page. The script shows it once a part of the page has passed. */
+---
+
+<back-to-top class="pointer-events-auto">
+    <button
+        type="button"
+        aria-label="Volver arriba"
+        class="lifts inline-flex size-11.5 items-center justify-center rounded-pill border border-line bg-surface text-ink shadow-button"
+    >
+        <Icon name="up" />
+    </button>
+</back-to-top>
+
+<style>
+    back-to-top {
+        visibility: hidden;
+        opacity: 0;
+        transition:
+            opacity var(--time-calm),
+            visibility var(--time-calm);
+    }
+
+    back-to-top[data-shown] {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    /* It goes over any background of the page. */
+    button:focus-visible {
+        outline-color: var(--color-accent);
+        box-shadow: 0 0 0 7px var(--color-surface);
+    }
+</style>
+
+<script>
+    import { defineBackToTop } from '../scripts/back-to-top.ts';
+    defineBackToTop();
+</script>

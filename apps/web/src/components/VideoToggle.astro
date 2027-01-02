@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+
+/** Stops and resumes the background video of its section. The script shows it. */
+interface Props {
+    class?: string;
+}
+---
+
+<button
+    type="button"
+    data-cover-toggle
+    aria-label="Pausar el video de fondo"
+    class:list={['round-button', Astro.props.class]}
+    hidden
+>
+    <span data-when="playing"><Icon name="pause" /></span>
+    <span data-when="paused" hidden><Icon name="play" /></span>
+</button>

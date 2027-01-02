@@ -3,13 +3,17 @@ import { responsiveImage } from '@repo/media';
 import { buildPagePath, type ProjectPublicResponse } from '@repo/schemas';
 import { firstImage } from '../../lib/home-selection.ts';
 import { PATHS } from '../../lib/navigation.ts';
+import type { SectionTone } from '../../lib/section-edges.ts';
 import Icon from '../Icon.astro';
 import Picture from '../Picture.astro';
+import SectionEdge from '../SectionEdge.astro';
 import SectionTitle from '../SectionTitle.astro';
 
 /** Featured projects: a large picture and the small ones that change it. */
 interface Props {
     projects: readonly ProjectPublicResponse[];
+    /** Background of the next section. */
+    next: SectionTone;
 }
 
 const items = Astro.props.projects.flatMap(({ title, slug, media }) => {
@@ -67,7 +71,8 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
         </div>
         {
             items.length > 1 && (
-                <ul class="controls page-width relative gap-3 overflow-x-auto pt-1.5 pb-band">
+                <div class="bar relative">
+                <ul class="controls page-width gap-3 overflow-x-auto pt-5 pb-5">
                     {items.map(({ title, href, image }, index) => (
                         <li class="flex-none">
                             <button
@@ -83,8 +88,10 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
                         </li>
                     ))}
                 </ul>
+                </div>
             )
         }
+        <SectionEdge tone={Astro.props.next} />
     </project-gallery>
 </section>
 
@@ -107,6 +114,22 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
 
     :global(.js) .controls {
         display: flex;
+    }
+
+    /* Dark glass behind the small pictures, to tell them apart from the large one. */
+    .bar {
+        padding-bottom: var(--spacing-curve);
+        background: var(--color-veil-middle);
+        backdrop-filter: blur(10px);
+    }
+
+    :global(html:not(.js)) .bar {
+        background: none;
+        backdrop-filter: none;
+    }
+
+    .thumb {
+        box-shadow: 0 0 0 1px var(--color-on-dark);
     }
 
     .thumb[aria-pressed="true"] {

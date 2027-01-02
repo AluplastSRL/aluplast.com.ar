@@ -2,8 +2,8 @@ import type { MediaPublic, ProjectPublicResponse } from '@repo/schemas';
 import { describe, expect, it } from 'vitest';
 import { phoneHref, streetOf, whatsappHref } from '../src/lib/contact.ts';
 import { selectCategories, selectProjects } from '../src/lib/home-selection.ts';
-import { partnerStrips } from '../src/lib/partner-strips.ts';
-import { distanceTo, wrapIndex } from '../src/scripts/carousel-position.ts';
+import { type SectionOfPage, toneAfter } from '../src/lib/section-edges.ts';
+import { distanceTo, logoPlaceOf, wrapIndex } from '../src/scripts/carousel-position.ts';
 import { category, file } from './support.ts';
 
 const project = (id: string, media: MediaPublic[]): ProjectPublicResponse => ({
@@ -59,35 +59,18 @@ describe('selectProjects', () => {
     });
 });
 
-describe('partnerStrips', () => {
-    const partners = (length: number) =>
-        Array.from({ length }, (_, index) => ({
-            id: String(index),
-            name: null,
-            websiteUrl: null,
-            logo: file('image')
-        }));
+describe('toneAfter', () => {
+    it('skips the sections without content, and ends in the background of the page', () => {
+        const sections: SectionOfPage<string>[] = [
+            { name: 'design', tone: 'dark', isShown: true },
+            { name: 'projects', tone: 'canvas', isShown: false },
+            { name: 'reviews', tone: 'surface', isShown: true },
+            { name: 'record', tone: 'dark', isShown: true }
+        ];
 
-    it('keeps a few logos still, without repeating them', () => {
-        const few = partners(15);
-
-        expect(partnerStrips({ partners: few })).toEqual({
-            isMoving: false,
-            strips: [few],
-            copies: 1
-        });
-    });
-
-    it('has enough copies to fill a wide screen while one of them leaves it', () => {
-        for (const length of [16, 17, 36, 60]) {
-            const { isMoving, strips, copies } = partnerStrips({ partners: partners(length) });
-
-            expect(isMoving).toBe(true);
-            expect(strips).toHaveLength(2);
-            const shortest = Math.min(...strips.map((strip) => strip.length));
-            expect(shortest * (copies - 1)).toBeGreaterThanOrEqual(24);
-            expect(strips.flat()).toHaveLength(length);
-        }
+        expect(toneAfter({ sections, name: 'design' })).toBe('surface');
+        expect(toneAfter({ sections, name: 'reviews' })).toBe('dark');
+        expect(toneAfter({ sections, name: 'record' })).toBe('canvas');
     });
 });
 
@@ -117,5 +100,24 @@ describe('carousel', () => {
         const places = [0, 1, 2, 3, 4].map((index) => distanceTo({ index, active: 0, total: 5 }));
 
         expect(places).toEqual([0, 1, 2, -2, -1]);
+    });
+
+    it('hides the logos that cross the row, so the jump is never seen', () => {
+        for (const total of [9, 10, 36, 37]) {
+            const placesWith = (active: number) =>
+                Array.from({ length: total }, (_, index) => {
+                    const distance = distanceTo({ index, active, total });
+                    return { distance, place: logoPlaceOf({ distance, total }) };
+                });
+            const before = placesWith(0);
+            const after = placesWith(1);
+
+            expect(before.map(({ place }) => place).slice(0, 3)).toEqual(['active', 'near', 'far']);
+            for (const [index, { distance, place }] of before.entries()) {
+                const next = after[index];
+                if (next === undefined || Math.abs(next.distance - distance) === 1) continue;
+                expect([place, next.place]).toEqual(['hidden', 'hidden']);
+            }
+        }
     });
 });

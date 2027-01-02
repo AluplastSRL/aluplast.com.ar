@@ -1,7 +1,9 @@
 ---
 import type { MediaPublic, SiteContentData } from '@repo/schemas';
+import type { SectionTone } from '../../lib/section-edges.ts';
 import Icon from '../Icon.astro';
 import Picture from '../Picture.astro';
+import SectionEdge from '../SectionEdge.astro';
 import VideoDialog from '../VideoDialog.astro';
 
 /** Video of the factory. Nothing of it is requested until the visitor asks for it. */
@@ -9,9 +11,11 @@ interface Props {
     content: SiteContentData['factory_video'];
     video: MediaPublic | null;
     poster: MediaPublic | null;
+    /** Background of the next section. */
+    next: SectionTone;
 }
 
-const { content, video, poster } = Astro.props;
+const { content, video, poster, next } = Astro.props;
 const title = content.title ?? 'La fábrica por dentro';
 ---
 
@@ -36,6 +40,7 @@ const title = content.title ?? 'La fábrica por dentro';
                     <Icon name="play" size={38} />
                 </VideoDialog>
             </div>
+            <SectionEdge tone={next} />
         </section>
     )
 }
