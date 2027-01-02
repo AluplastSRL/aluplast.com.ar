@@ -13,6 +13,7 @@ import {
     type LucideIcon,
     Mail,
     MapPin,
+    MessageSquareText,
     Newspaper,
     Package,
     Palette,
@@ -27,6 +28,7 @@ interface NavigationItem {
     readonly to:
         | '/'
         | '/pedidos/'
+        | '/consultas/'
         | '/catalogo/productos/'
         | '/catalogo/categorias/'
         | '/catalogo/lineas/'
@@ -66,6 +68,13 @@ const NAVIGATION: readonly NavigationItem[] = [
         icon: ClipboardList,
         group: null,
         permission: 'orders:read'
+    },
+    {
+        label: 'Consultas',
+        to: '/consultas/',
+        icon: MessageSquareText,
+        group: null,
+        permission: 'inquiries:read'
     },
     {
         label: 'Productos',

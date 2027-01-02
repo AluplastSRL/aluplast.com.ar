@@ -7,6 +7,7 @@ import {
     emailOutbox,
     faqs,
     finishes,
+    inquiries,
     lines,
     mediaAssets,
     newsItems,
@@ -72,6 +73,7 @@ const SOURCES: Readonly<Record<Exclude<AuditEntity, 'product_publication'>, Sour
         site: redirects.site
     },
     order: { table: orders, id: orders.id, name: orders.reference },
+    inquiry: { table: inquiries, id: inquiries.id, name: null, site: inquiries.site },
     user: { table: users, id: users.id, name: users.name },
     email: { table: emailOutbox, id: emailOutbox.id, name: emailOutbox.kind }
 };

@@ -1,5 +1,18 @@
 # Progreso
 
+## 01/01/2027: consultas, límite por visitante y Safari (S7)
+
+- El responsable aprobó cuatro puntos: repaso visual, Safari, límite de la API y formulario de contacto.
+- **Consultas:** formulario en Contacto, tabla `inquiries` (migración `0002`), rutas en la API y sección del panel para administradores y comerciales, con estado nueva o respondida. Detalle en `docs/backend/consultas.md`. El correo de aviso queda pendiente hasta conectar Brevo.
+- **Límite:** el sitio se identifica ante la API con `SITE_KEY` y limita a cada visitante a 300 páginas por minuto. Con la clave, `CLIENT_IP_HEADER` es obligatoria en el sitio. Comprobado sobre el sitio construido: 300 respuestas y después 429. Las páginas inexistentes se contaban dos veces: corregido.
+- **Safari:** once páginas en WebKit 27.2, a 390 y 1440 px, sin errores ni desbordes. Carrusel, menú, pedido, búsqueda y filtros funcionan.
+- **Repaso visual:** mediciones repetidas en 13 páginas, con saltos de 0,023 o menos. Firefox muestra las cuatro fotos de colores.
+- **Panel:** ignora los permisos que no conoce. Antes, una API más nueva dejaba afuera a todos hasta actualizar el panel.
+- **Pruebas de navegador:** todo sale de una sola dirección y superaba el límite general. El sitio de prueba usa `SITE_KEY`, como en producción.
+- **Revisiones independientes:** siete hallazgos en el límite y seis en las consultas, corregidos.
+- **Evidencia:** lint, controles, tipos, unitarias, build, integración (178 pruebas) y 39 pruebas de navegador aprobadas. La imagen de Docker responde 503 sin la API.
+- **Sin verificar:** iPhone real, lector de pantalla y qué cabecera agrega el proxy del servidor.
+
 ## 01/01/2027: revisión completa del sitio institucional (S6)
 
 - El responsable pidió pulir el institucional antes de empezar Design y aprobó todos los puntos de la revisión previa. Cómo funciona cada cosa, en `docs/sitios/README.md`.
@@ -18,7 +31,7 @@
 
 - Hecho: proyectos, noticias, servicios, sucursales, colores, nosotros y contacto, con sus fichas. Todos los enlaces del menú y del pie llevan a una página. Cómo funcionan, en `docs/sitios/README.md`.
 - No había boceto de estas pantallas: siguen el estilo de las aprobadas y falta la revisión del responsable.
-- Contacto no tiene formulario: lleva a WhatsApp, al teléfono y a «Mi pedido». Un formulario propio necesita una ruta nueva en la API.
+- Contacto no tenía formulario (se agregó después, ver arriba): lleva a WhatsApp, al teléfono y a «Mi pedido». Un formulario propio necesita una ruta nueva en la API.
 - Con los datos locales, Nosotros muestra solo empresas y sucursales: el texto de la empresa no está cargado.
 - Si falta una parte de los datos, la página muestra lo que tiene y responde 503.
 - Revisión independiente: seis hallazgos, todos corregidos.

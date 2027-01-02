@@ -19,7 +19,7 @@
 | api | `AUTH_SECRET` | Valor largo y aleatorio, distinto en staging y producción. Cambiarlo cierra todas las sesiones |
 | api | `API_URL`, `ADMIN_URL`, `WEB_URL`, `DESIGN_URL` | Direcciones públicas, con `https` |
 | api | `CLIENT_IP_HEADER` | La cabecera que agrega el proxy. Sin ella, el límite general no se aplica y todas las visitas comparten los demás límites por dirección. Definirla solo si todo el tráfico pasa por el proxy |
-| api | `ORDER_NOTIFICATION_EMAILS` | Quién recibe el aviso de un pedido. Vacía, nadie se entera por correo |
+| api | `ORDER_NOTIFICATION_EMAILS` | Quién recibe el aviso de un pedido o de una consulta. Vacía, nadie se entera por correo |
 | admin | `API_URL` | Dirección pública de la API |
 | web | `API_URL`, `DESIGN_URL`, `WEB_URL` | Direcciones públicas de la API, del sitio Design y del propio sitio, con `https`. El sitio no sigue redirecciones de la API |
 | api y web | `SITE_KEY` | El mismo valor aleatorio en las dos. Sin ella, todas las visitas del sitio comparten un solo límite en la API |
@@ -53,9 +53,9 @@ La base no tiene puerto público, así que los pasos 1 y 3 necesitan una conexi�
 
 1. Backup.
 2. Migraciones, y después la API. Una migración tiene que funcionar también con la versión anterior de la API, que sigue atendiendo hasta el cambio.
-3. Panel y sitios.
+3. Panel y sitios, enseguida: mientras tanto, el panel anterior puede no mostrar Auditoría o Correos si ya hay registros de un tipo nuevo.
 
-**Volver atrás:** desplegar la imagen anterior. Las migraciones no tienen vuelta automática. Restaurar un backup pierde los pedidos recibidos después: exportarlos antes.
+**Volver atrás:** desplegar la imagen anterior. Las migraciones no tienen vuelta automática. Restaurar un backup pierde los pedidos y las consultas recibidos después. Exportar antes los pedidos; las consultas no tienen exportación y hay que copiarlas del panel.
 
 ## Correo y DNS
 

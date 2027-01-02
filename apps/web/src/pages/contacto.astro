@@ -1,6 +1,7 @@
 ---
 import BranchList from '../components/BranchList.astro';
 import ButtonLink from '../components/ButtonLink.astro';
+import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icon.astro';
 import PageBanner from '../components/PageBanner.astro';
 import SectionTitle from '../components/SectionTitle.astro';
@@ -51,6 +52,9 @@ const text = PAGE_TEXTS.contact;
                     </div>
                 </PageBanner>
                 <div class="page-width pt-band pb-section">
+                    <div class="pb-section">
+                        <ContactForm />
+                    </div>
                     {ways.length > 0 && (
                         <ul class="border-b border-line">
                             {ways.map(({ name, text: value, href }) => (

@@ -28,7 +28,8 @@ const PAGES = {
     partner: '/contenido/empresas/$id/',
     faq: '/contenido/preguntas/$id/',
     review: '/contenido/resenas/$id/',
-    order: '/pedidos/$id/'
+    order: '/pedidos/$id/',
+    inquiry: '/consultas/$id/'
 } as const satisfies Partial<Record<AuditEntity, string>>;
 
 const hasPage = (entity: AuditEntity): entity is keyof typeof PAGES => entity in PAGES;

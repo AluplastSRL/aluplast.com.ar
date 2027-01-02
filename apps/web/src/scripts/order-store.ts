@@ -1,5 +1,6 @@
 import { countUnits, type OrderLine, parseOrder } from '../lib/order.ts';
 import { acceptsMovement } from './movement.ts';
+import { newKey } from './send.ts';
 
 const KEY = 'aluplast-pedido';
 const ATTEMPT_KEY = 'aluplast-pedido-envio';
@@ -69,16 +70,6 @@ export function endAttempt(): void {
     } catch {
         // Without storage there was nothing else to forget.
     }
-}
-
-/** A page without `https` has no `randomUUID`. */
-function newKey(): string {
-    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-    const bytes = crypto.getRandomValues(new Uint8Array(16));
-    bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40;
-    bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
-    const text = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    return text.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
 }
 
 /** Number of units next to the link to the order. */

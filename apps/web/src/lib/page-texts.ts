@@ -59,7 +59,7 @@ export const PAGE_TEXTS = {
         title: 'Contacto',
         seoTitle: 'Contacto: WhatsApp, teléfono y sucursales',
         description:
-            'Comuníquese con Aluplast por WhatsApp o teléfono, visite la fábrica o una sucursal, o arme su pedido de presupuesto en línea.',
+            'Envíe su consulta a Aluplast, comuníquese por WhatsApp o teléfono, visite la fábrica o una sucursal, o arme su pedido en línea.',
         introduction: 'Cuéntenos qué necesita. También puede armar el pedido en línea.'
     },
     order: {

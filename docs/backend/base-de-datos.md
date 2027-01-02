@@ -22,6 +22,7 @@ Sin `DATABASE_URL` se usa la base local. Las migraciones se versionan en `packag
 | `catalog.ts` | Categorías, líneas, terminaciones, atributos, productos y publicaciones |
 | `product-parts.ts` | Líneas, modelos, variantes, terminaciones, atributos, archivos y relaciones de un producto |
 | `content.ts` | Proyectos, novedades, servicios, sucursales, asociados, preguntas, reseñas, bloques fijos y redirecciones |
+| `inquiries.ts` | Consultas del formulario de contacto |
 | `orders.ts` | Pedidos, productos pedidos, historial y secuencia de la referencia |
 | `system.ts` | Auditoría y correos pendientes |
 

@@ -6,6 +6,7 @@ test.use({ storageState: ADMIN_SESSION });
 const LISTS = [
     '',
     'pedidos/',
+    'consultas/',
     'catalogo/productos/',
     'catalogo/categorias/',
     'catalogo/lineas/',

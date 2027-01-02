@@ -104,6 +104,9 @@ Código en `features/orders` y `features/home`.
 - **Registros del servidor:** la búsqueda queda en la dirección y puede ser un nombre o un correo. Al desplegar, el proxy del panel no tiene que guardar la parte de la dirección que sigue a `?`.
 - **Inicio:** cifras del día, accesos rápidos, pedidos nuevos, propios en seguimiento y correos fallidos, según los permisos. También el contenido sin publicar de cada sección, con enlace a su listado.
 
+## Consultas
+Código en `features/inquiries`. Lista los mensajes del formulario de contacto y los marca como respondidos. Inicio muestra cuántas hay nuevas. Cómo se reciben, en `docs/backend/consultas.md`.
+
 ## Auditoría y correos
 Código en `features/audit` y `features/emails`. Las dos secciones son solo del administrador.
 - **Auditoría:** quién cambió qué y cuándo, con filtros y el valor anterior y nuevo de cada campo. «Ver todo su historial» muestra lo que pasó con un solo elemento.

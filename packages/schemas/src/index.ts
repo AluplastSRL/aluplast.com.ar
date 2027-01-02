@@ -26,6 +26,7 @@ export * from './content/review.schema.ts';
 export * from './content/service.schema.ts';
 export * from './content/site-content.schema.ts';
 export * from './enums.ts';
+export * from './inquiries/inquiry.schema.ts';
 export * from './media/media.schema.ts';
 export * from './orders/order.schema.ts';
 export * from './orders/order-labels.ts';

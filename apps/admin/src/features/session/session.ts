@@ -2,6 +2,7 @@ import {
     type CurrentUserResponse,
     currentUserResponseSchema,
     type Permission,
+    permissionSchema,
     type SignIn
 } from '@repo/schemas';
 import { type QueryClient, queryOptions } from '@tanstack/react-query';
@@ -11,6 +12,16 @@ import { ApiRequestError, hasErrorCode } from '../../lib/api-error.ts';
 
 const doneSchema = z.object({ done: z.literal(true) });
 
+/**
+ * User as this panel understands it. A newer API can name permissions that this version does
+ * not know: they are ignored, so nobody is left out while the panel is updated.
+ */
+export const panelUserSchema = currentUserResponseSchema.extend({
+    permissions: z
+        .array(z.string())
+        .transform((names) => names.flatMap((name) => permissionSchema.safeParse(name).data ?? []))
+});
+
 /** Signed-in user, or `null` without a session. */
 export const currentUserQuery = queryOptions({
     queryKey: ['current-user'],
@@ -19,7 +30,7 @@ export const currentUserQuery = queryOptions({
         try {
             return await apiRequest({
                 path: '/api/v1/admin/me',
-                schema: currentUserResponseSchema,
+                schema: panelUserSchema,
                 signal
             });
         } catch (error) {

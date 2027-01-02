@@ -17,6 +17,7 @@ import { createPublicCatalogRoutes } from './features/catalog/public-catalog.rou
 import { createContentRoutes } from './features/content/content.routes.ts';
 import { createPublicContentRoutes } from './features/content/public-content.routes.ts';
 import { createEmailRoutes } from './features/emails/emails.routes.ts';
+import { createInquiryRoutes } from './features/inquiries/inquiries.routes.ts';
 import { createLocalMediaRoutes, createMediaRoutes } from './features/media/media.routes.ts';
 import { createLocalStorage, createUnavailableStorage } from './features/media/storage.ts';
 import { createOrderRoutes } from './features/orders/orders.routes.ts';
@@ -136,6 +137,7 @@ export function createApp({
         createContentRoutes({ services }),
         createRedirectRoutes({ services }),
         createOrderRoutes({ services }),
+        createInquiryRoutes({ services }),
         createEmailRoutes({ services }),
         createAuditRoutes({ services }),
         createPreviewRoutes({ services }),

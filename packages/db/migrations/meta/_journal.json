@@ -15,6 +15,13 @@
       "when": 1798744794563,
       "tag": "0001_catalog_sites",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798857130510,
+      "tag": "0002_inquiries",
+      "breakpoints": true
     }
   ]
 }

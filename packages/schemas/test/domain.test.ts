@@ -279,6 +279,11 @@ describe('permissions', () => {
         }
     });
 
+    it('keeps inquiries for who follows orders', () => {
+        expect(roleHasPermission({ role: 'user', permission: 'inquiries:read' })).toBe(false);
+        expect(roleHasPermission({ role: 'comercial', permission: 'inquiries:write' })).toBe(true);
+    });
+
     it('keeps orders away from user, and content and prices away from comercial', () => {
         expect(roleHasPermission({ role: 'user', permission: 'orders:read' })).toBe(false);
         expect(roleHasPermission({ role: 'comercial', permission: 'content:read' })).toBe(false);
