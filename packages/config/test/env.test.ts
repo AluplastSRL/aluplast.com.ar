@@ -61,6 +61,25 @@ describe('parseEnv', () => {
         expect(() => parse('https://user:pass@example.com')).toThrow('API_URL');
     });
 
+    it('requires a long key for the sites', () => {
+        const source = { ...required, DATABASE_URL: 'postgres://user:pass@127.0.0.1:5440/db' };
+        const parse = (SITE_KEY: string) => () =>
+            parseEnv({ schema: apiEnvSchema, source: { ...source, SITE_KEY } });
+
+        expect(parse('k'.repeat(32))().SITE_KEY).toHaveLength(32);
+        expect(parse('short')).toThrow('SITE_KEY');
+        expect(parse(`${'k'.repeat(32)} `)).toThrow('SITE_KEY');
+    });
+
+    it('does not let the site take its visits out of every limit', () => {
+        const source = { ...required, SITE_KEY: 'k'.repeat(32) };
+        const parse = (values = {}) =>
+            parseEnv({ schema: webEnvSchema, source: { ...source, ...values } });
+
+        expect(() => parse()).toThrow('CLIENT_IP_HEADER');
+        expect(parse({ CLIENT_IP_HEADER: 'x-real-ip' }).CLIENT_IP_HEADER).toBe('x-real-ip');
+    });
+
     it('reads the recipients as a list and rejects invalid addresses', () => {
         const source = { ...required, DATABASE_URL: 'postgres://user:pass@127.0.0.1:5440/db' };
         const parse = (ORDER_NOTIFICATION_EMAILS?: string) =>

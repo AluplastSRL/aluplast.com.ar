@@ -25,7 +25,7 @@ El resto de `docs/` (v0.5) es referencia preliminar. Una propuesta no es una apr
 | `apps/design` | Sitio Design, Astro + React | 4322 |
 | `apps/admin` | Panel, TanStack Start | 4323 |
 | `apps/api` | API REST, Hono | 4324 |
-| `packages/config` | Validación de variables de entorno con Zod | |
+| `packages/config` | Validación de variables de entorno con Zod y límite de pedidos por visitante | |
 | `packages/db` | Tablas Drizzle, migraciones y conexión a PostgreSQL | 5440 |
 | `packages/logger` | Logs JSON con ocultamiento de datos sensibles | |
 | `packages/media` | Único punto de entrada de imágenes | |

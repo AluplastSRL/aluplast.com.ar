@@ -10,6 +10,7 @@ import type { AppEnv, AppServices } from './core/context.ts';
 import { ApiError, describeError, fromDatabaseError, notFound } from './core/errors.ts';
 import { rateLimit } from './core/rate-limit.ts';
 import { createRouter } from './core/router.ts';
+import { createSiteKeyCheck } from './core/site-key.ts';
 import { createAuditRoutes } from './features/audit/audit.routes.ts';
 import { createCatalogRoutes } from './features/catalog/catalog.routes.ts';
 import { createPublicCatalogRoutes } from './features/catalog/public-catalog.routes.ts';
@@ -99,7 +100,12 @@ export function createApp({
     // Behind a proxy that does not say who visits, everybody would share one limit and a
     // single visitor could close the API to the rest.
     if (!config.isProduction || config.clientIpHeader !== null) {
-        app.use('/api/*', rateLimit({ limit: REQUESTS_PER_MINUTE, windowMs: 60_000 }));
+        const isSiteRequest = createSiteKeyCheck({ siteKey: config.siteKey, logger });
+        const limit = rateLimit({ limit: REQUESTS_PER_MINUTE, windowMs: 60_000 });
+        app.use('/api/*', async (c, next) => {
+            const isSite = c.req.path.startsWith(`${API_PATH}/sites/`) && isSiteRequest({ c });
+            return isSite ? next() : limit(c, next);
+        });
     }
     app.use(`${API_PATH}/*`, compress());
     const jsonLimit = bodyLimit({

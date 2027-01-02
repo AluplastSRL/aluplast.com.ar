@@ -38,12 +38,11 @@ La lista de preguntas está en [32-pedido-cliente-2026-12-30.md](32-pedido-clien
 | Cloudinary, Brevo, Sentry y backups en R2 | Cuentas |
 | Reseñas de Google y publicaciones de Meta automáticas | Permisos de las cuentas |
 | Migraciones y primer administrador desde una imagen | Nada. Hoy se ejecutan desde una copia del repositorio |
-| Límite de la API para el sitio: todas las visitas salen de la misma dirección y comparten 1200 pedidos por minuto. La copia en memoria lo alivia, pero muchas direcciones inexistentes o búsquedas lo agotan. Exceptuar al sitio por red interna o con una clave | Definir el servidor, antes de publicar |
 | Staging y producción | [despliegue.md](despliegue.md) |
 
 ## Comprobar con personas o equipos reales
 
 - Panel con lector de pantalla y en un teléfono.
-- Sitio institucional en Safari, en teléfonos reales y con lector de pantalla.
+- Sitio institucional en un iPhone y otros teléfonos reales, y con lector de pantalla. Con WebKit, el motor de Safari, ya se probó en Linux.
 - `pnpm admin:create` en una terminal.
 - Envío de correos, cuando esté conectado.

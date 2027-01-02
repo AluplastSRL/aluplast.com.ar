@@ -1,3 +1,4 @@
+import { SITE_KEY_HEADER } from '@repo/config';
 import { createLogger } from '@repo/logger';
 import type { z } from 'zod';
 import { type AnswerCache, createAnswerCache } from './answer-cache.ts';
@@ -53,11 +54,17 @@ async function askSite<TSchema extends z.ZodType>({
     path,
     schema
 }: SiteRequest<TSchema>): Promise<SiteAnswer<z.output<TSchema>>> {
-    const url = new URL(`/api/v1/sites/institutional${path}`, getSiteSettings().apiUrl);
+    const { apiUrl, siteKey } = getSiteSettings();
+    const url = new URL(`/api/v1/sites/institutional${path}`, apiUrl);
     // What a visitor searched is not logged.
     const [route] = path.split('?');
     try {
-        const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+        const response = await fetch(url, {
+            signal: AbortSignal.timeout(TIMEOUT_MS),
+            headers: siteKey === null ? {} : { [SITE_KEY_HEADER]: siteKey },
+            // The key is only for the API.
+            redirect: 'error'
+        });
         if (response.status === 404) return { status: 'missing' };
         if (response.status === 400) return { status: 'invalid' };
         if (!response.ok) {

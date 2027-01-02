@@ -18,6 +18,7 @@ export const testConfig: ApiConfig = {
     isProduction: false,
     // Each test can act as a different visitor, so the limits do not mix.
     clientIpHeader: 'x-test-ip',
+    siteKey: null,
     orderRecipients: ['ventas@example.com'],
     mediaDirectory: '.media-test'
 };

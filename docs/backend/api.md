@@ -97,8 +97,8 @@ Al superar un límite, la API responde 429 con `Retry-After`.
 | Elegir una contraseña con un enlace | 10 por minuto | Dirección |
 
 - Se agregan con `rateLimit`, de `core/rate-limit.ts`. Los contadores viven en memoria: suponen un solo proceso y se reinician con él.
+- **Los sitios públicos** se identifican con `SITE_KEY` en la cabecera `x-site-key`. El límite general no cuenta sus lecturas de contenido (`GET /sites/…`), porque todas llegan desde la misma dirección. A cambio, el sitio limita a cada visitante a 300 páginas por minuto (`apps/web/src/middleware.ts`). Por eso el sitio no arranca con `SITE_KEY` y sin `CLIENT_IP_HEADER`. Una clave equivocada no se rechaza: cuenta para el límite y queda un aviso en el registro. Los demás límites siguen igual. El sitio Design tiene que hacer lo mismo cuando se construya.
 - La dirección del visitante depende de `CLIENT_IP_HEADER`. **Definirla al desplegar:** en producción, sin ella, el límite general no se aplica, porque todas las visitas compartirían uno solo. Ver [acceso-y-permisos.md](acceso-y-permisos.md).
-- **Al hacer las pantallas públicas:** si el servidor del sitio llama a la API, todas las visitas llegan desde una sola dirección y comparten el límite. Hay que resolverlo antes de publicar, por ejemplo guardando las respuestas en el servidor del sitio.
 - Es una defensa contra abusos, no contra un ataque distribuido: eso se frena antes, en el proxy o la red.
 - Un cuerpo JSON admite hasta 1 MB. Los archivos tienen su propio tope.
 - El JSON y el CSV de `/api/v1` viajan comprimidos con gzip. El PDF, las imágenes y las respuestas de acceso, no.
