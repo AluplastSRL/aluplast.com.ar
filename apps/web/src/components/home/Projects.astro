@@ -129,7 +129,7 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
     .bar {
         padding-bottom: var(--spacing-curve);
         border-top: 1px solid color-mix(in srgb, var(--color-on-dark) 35%, transparent);
-        background: var(--color-veil);
+        background: var(--color-veil-middle);
         backdrop-filter: blur(3px);
     }
 
@@ -141,14 +141,26 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
 
     .thumb {
         box-shadow: 0 0 0 1px var(--color-on-dark);
+        filter: brightness(0.7);
+        transition:
+            filter var(--time-calm),
+            scale var(--time-calm);
+    }
+
+    .thumb:hover,
+    .thumb:focus-visible {
+        filter: none;
     }
 
     .thumb[aria-pressed="true"] {
         box-shadow: 0 0 0 3px var(--color-on-dark);
+        filter: none;
+        scale: 1.06;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .picture {
+        .picture,
+        .thumb {
             transition: none;
         }
     }
