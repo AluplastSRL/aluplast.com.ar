@@ -75,36 +75,61 @@ test('a product is found with the filters and asked for with what was chosen', a
     await send({ request, path: `${path}/publications/institutional/publish` });
     const other = await publishProduct('Ventana del recorrido', 'ventana-del-recorrido', {});
     await send({ request, path: `products/${other}/publications/institutional/publish` });
+    // The filters appear only when they divide the list: two products of a line, and one without.
+    const third = await publishProduct('Portón del recorrido', 'porton-del-recorrido', {});
+    await send({ request, path: `products/${third}/lines`, data: { lineId: high.id } });
+    await send({ request, path: `products/${third}/publications/institutional/publish` });
 
     // Filtering does not load the page again and can be undone with the browser.
     await page.goto(`${WEB_URL}/catalogo/recorrido/`);
-    const count = page.locator('[data-count]');
-    await expect(count).toHaveText('2 productos');
-    const boxOf = (part: string) => page.locator(`[data-part="${part}"]`).boundingBox();
-    const [filters, results] = [await boxOf('filters'), await boxOf('results')];
-    expect(results?.x).toBeGreaterThan((filters?.x ?? 0) + (filters?.width ?? 0));
+    const count = page.locator('[data-count]').first();
+    const openLines = page.getByRole('button', { name: /^Línea/ });
+    const lineTwo = page.getByRole('checkbox', { name: /Línea Dos/ });
+    await expect(count).toHaveText('3 productos');
+    await expect(lineTwo).toBeHidden();
+    await openLines.click();
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(lineTwo).toBeHidden();
+    await openLines.click();
     await page.evaluate(() => document.body.setAttribute('data-same-page', ''));
-    await page.getByRole('radio', { name: /Línea Dos/ }).check();
-    await expect(count).toHaveText('1 producto');
-    await expect(page.getByRole('status')).toHaveText('1 producto');
+    await page.getByText('Línea Dos', { exact: true }).first().click();
+    await expect(lineTwo).toBeVisible();
+    await expect(count).toHaveText('2 productos');
+    await expect(page.getByRole('status')).toHaveText('2 productos');
     await expect(page).toHaveURL(/\?line=linea-dos$/);
-    await expect(page.getByRole('radio', { name: /Línea Dos/ })).toBeFocused();
+    // The menu stays open to choose more, and Escape closes it.
+    await expect(lineTwo).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(openLines).toBeFocused();
+    await expect(openLines).toHaveText('Línea (1)');
+    await expect(lineTwo).toBeHidden();
     await expect(page.locator('body')).toHaveAttribute('data-same-page');
     await page.evaluate(() => {
         location.hash = 'contenido';
     });
     await expect(page.locator('body')).toHaveAttribute('data-same-page');
-    await page.getByRole('searchbox').fill('no existe');
-    await page.getByRole('searchbox').press('Enter');
+    // The search does not wait for a button, and the whole word is one step back.
+    await page.getByRole('searchbox').pressSequentially('no existe', { delay: 60 });
     await expect(page).toHaveURL(/\?line=linea-dos&q=no\+existe$/);
+    await expect(page.getByRole('searchbox')).toBeFocused();
+    await expect(page.getByRole('searchbox')).toHaveValue('no existe');
     await page.getByRole('link', { name: 'Quitar el filtro «no existe»' }).click();
-    await expect(count).toHaveText('1 producto');
+    await expect(count).toHaveText('2 productos');
     await expect(page.getByRole('searchbox')).toHaveValue('');
     await page.getByRole('link', { name: 'Quitar el filtro Línea Dos' }).click();
-    await expect(count).toHaveText('2 productos');
+    await expect(count).toHaveText('3 productos');
     await page.goBack();
-    await expect(count).toHaveText('1 producto');
-    await expect(page.getByRole('radio', { name: /Línea Dos/ })).toBeChecked();
+    await expect(count).toHaveText('2 productos');
+    await page.waitForLoadState();
+    await openLines.click();
+    await expect(lineTwo).toBeChecked();
+    await page.getByRole('button', { name: /^Ordenar por/ }).click();
+    await page.getByRole('radio', { name: 'Nombre, Z a A' }).check();
+    await expect(page).toHaveURL(/\?line=linea-dos&sort=-name$/);
+    await expect(page.locator('[data-opens-photo] a')).toHaveText([
+        'Puerta del recorrido',
+        'Portón del recorrido'
+    ]);
     await page.getByRole('searchbox').fill('no existe');
     await page.getByRole('searchbox').press('Enter');
     await expect(page.getByText('No hay productos con esos filtros')).toBeVisible();
@@ -161,6 +186,93 @@ test('a product is found with the filters and asked for with what was chosen', a
     await page.getByLabel('Localidad').fill('Concordia');
     await page.getByRole('button', { name: 'Enviar el pedido' }).click();
     await expect(page.getByRole('heading', { name: 'Pedido enviado' })).toBeVisible();
+});
+
+test('on a phone the filters are in a sheet', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${WEB_URL}/catalogo/recorrido/`);
+    const sheet = page.getByRole('group', { name: 'Filtros' });
+    const open = page.getByRole('button', { name: 'Filtros', exact: true });
+    await expect(sheet).toBeHidden();
+
+    // The focus goes into the sheet, and it closes when the focus leaves it.
+    await open.click();
+    await expect(page.getByRole('button', { name: 'Cerrar los filtros' })).toBeFocused();
+    await sheet.getByRole('button', { name: 'Ver 3 productos' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(sheet).toBeHidden();
+
+    await open.click();
+    await sheet.getByText('Línea Dos', { exact: true }).click();
+    await sheet.getByRole('button', { name: 'Ver 2 productos' }).click();
+
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Filtros (1)' })).toBeFocused();
+    await expect(page.locator('[data-opens-photo]')).toHaveCount(2);
+});
+
+test('the list answers to the last thing that was written', async ({ page }) => {
+    // The server takes long with the first letters, and they are deleted meanwhile.
+    await page.route(/[?&]q=porton/, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await route.continue().catch(() => undefined);
+    });
+    await page.goto(`${WEB_URL}/catalogo/recorrido/`);
+    const search = page.getByRole('searchbox');
+    const asked = page.waitForRequest(/[?&]q=porton/);
+    await search.fill('porton');
+    await asked;
+    await search.fill('');
+    await page.waitForTimeout(2200);
+    await expect(page).toHaveURL(/\/catalogo\/recorrido\/$/);
+    await expect(page.locator('[data-opens-photo]')).toHaveCount(3);
+
+    // What is written while a filter answers is not lost.
+    await page.route(/\?line=linea-dos$/, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        await route.continue().catch(() => undefined);
+    });
+    await page.getByRole('button', { name: /^Línea/ }).click();
+    await page.getByRole('checkbox', { name: /Línea Dos/ }).check();
+    await search.pressSequentially('puerta', { delay: 150 });
+    await expect(page).toHaveURL(/\?line=linea-dos&q=puerta$/);
+    await expect(search).toHaveValue('puerta');
+    await expect(page.locator('[data-opens-photo]')).toHaveCount(1);
+});
+
+test('a filter that the page does not show is kept with the next change', async ({ page }) => {
+    await page.goto(`${WEB_URL}/catalogo/?line=linea-dos`);
+    await page.getByRole('button', { name: /^Ordenar por/ }).click();
+    await page.getByRole('radio', { name: 'Nombre, A a Z' }).check();
+
+    await expect(page).toHaveURL(/\?line=linea-dos&sort=name$/);
+    await expect(page.getByRole('link', { name: /^Quitar el filtro/ })).toHaveCount(1);
+});
+
+test('without JavaScript the filters are applied with a button', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(`${WEB_URL}/catalogo/recorrido/`);
+
+    await page.getByRole('checkbox', { name: /Línea Dos/ }).check();
+    await page.getByRole('button', { name: 'Aplicar' }).click();
+
+    await expect(page.locator('[data-opens-photo]')).toHaveCount(2);
+    await context.close();
+});
+
+test('the whole catalog shows each category and becomes a list when searching', async ({
+    page
+}) => {
+    await page.goto(`${WEB_URL}/catalogo/`);
+    const group = page.getByRole('heading', { level: 2, name: 'Recorrido', exact: true });
+    await expect(group).toBeVisible();
+
+    await page.getByRole('searchbox').fill('portón del');
+
+    await expect(group).toBeHidden();
+    await expect(page.locator('[data-opens-photo]')).toHaveCount(1);
+    await expect(page.locator('[data-opens-photo]')).toContainText('Recorrido');
 });
 
 test('the catalog answers well to addresses that make no sense', async ({ page, request }) => {

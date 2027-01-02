@@ -1,35 +1,58 @@
-import { type Facet, parseAttributeFilters, productPublicListQuerySchema } from '@repo/schemas';
+import {
+    type Facet,
+    FINISH_KINDS,
+    type PRODUCT_PUBLIC_SORTS,
+    parseAttributeFilters,
+    productPublicListQuerySchema
+} from '@repo/schemas';
 
 const PAGE_SIZE = 24;
 const ATTRIBUTE_PREFIX = 'attr.';
+/** Filters that every product can have. The attributes go after them. */
+const FIXED_FILTERS = ['line', ...FINISH_KINDS] as const;
+
+export type CatalogSort = (typeof PRODUCT_PUBLIC_SORTS)[number];
+
+/** Orders that a visitor can choose. The first one is the usual and is not in the address. */
+export const SORT_OPTIONS = [
+    { value: 'position', name: 'Recomendados' },
+    { value: 'name', name: 'Nombre, A a Z' },
+    { value: '-name', name: 'Nombre, Z a A' }
+] as const satisfies readonly { readonly value: CatalogSort; readonly name: string }[];
 
 /** What the address of a catalog page asks for, with only what can be used. */
 export interface CatalogQuery {
     readonly q: string | null;
-    readonly line: string | null;
+    readonly sort: CatalogSort;
     readonly page: number;
-    /** Values by the key of its filter, such as `attr.tipo-de-puerta`. */
-    readonly attributes: Readonly<Record<string, readonly string[]>>;
+    /** Values by the key of its filter, such as `line` or `attr.tipo-de-puerta`. */
+    readonly filters: Readonly<Record<string, readonly string[]>>;
 }
 
 /** Reads the address. A value that makes no sense is ignored, as if it was not there. */
 export function readCatalogQuery({ params }: { readonly params: URLSearchParams }): CatalogQuery {
     const { shape } = productPublicListQuerySchema;
-    const textOf = (name: 'q' | 'line') => {
-        const parsed = shape[name].safeParse(params.get(name)?.trim() || undefined);
-        return parsed.success ? (parsed.data ?? null) : null;
-    };
+    const q = shape.q.safeParse(params.get('q')?.trim() || undefined);
     const page = shape.page.safeParse(params.get('page') ?? undefined);
-    const keys = [...new Set(params.keys())].filter((key) => key.startsWith(ATTRIBUTE_PREFIX));
+    const sort = SORT_OPTIONS.find(({ value }) => value === params.get('sort'));
+    const accepts = (key: string, value: string): boolean => {
+        const fixed = FIXED_FILTERS.find((name) => name === key);
+        return fixed === undefined
+            ? parseAttributeFilters({ query: { [key]: [value] } }).success
+            : shape[fixed].safeParse(value).success;
+    };
+    const attributes = [...new Set(params.keys())].filter((key) =>
+        key.startsWith(ATTRIBUTE_PREFIX)
+    );
     return {
-        q: textOf('q'),
-        line: textOf('line'),
+        q: q.success ? (q.data ?? null) : null,
+        sort: sort?.value ?? 'position',
         page: page.success ? page.data : 1,
-        attributes: Object.fromEntries(
-            keys.flatMap((key) => {
-                const values = [...new Set(params.getAll(key))].filter(
-                    (value) => parseAttributeFilters({ query: { [key]: [value] } }).success
-                );
+        filters: Object.fromEntries(
+            [...FIXED_FILTERS, ...attributes].flatMap((key) => {
+                const values = [...new Set(params.getAll(key))]
+                    .filter((value) => value !== '' && accepts(key, value))
+                    .slice(0, 20);
                 return values.length > 0 ? [[key, values]] : [];
             })
         )
@@ -40,10 +63,10 @@ export function readCatalogQuery({ params }: { readonly params: URLSearchParams 
 function toParams({ query }: { readonly query: CatalogQuery }): URLSearchParams {
     const params = new URLSearchParams();
     if (query.q !== null) params.set('q', query.q);
-    if (query.line !== null) params.set('line', query.line);
-    for (const [key, values] of Object.entries(query.attributes)) {
+    for (const [key, values] of Object.entries(query.filters)) {
         for (const value of values) params.append(key, value);
     }
+    if (query.sort !== 'position') params.set('sort', query.sort);
     if (query.page > 1) params.set('page', String(query.page));
     return params;
 }
@@ -74,6 +97,13 @@ export function productsPath({
     return `/products?${params}`;
 }
 
+/** The same page as it opens, without anything chosen by the visitor. */
+export const EMPTY_QUERY: CatalogQuery = { q: null, sort: 'position', page: 1, filters: {} };
+
+/** Whether the visitor asked for only some of the products. */
+export const isNarrowed = ({ query }: { readonly query: CatalogQuery }): boolean =>
+    query.q !== null || Object.keys(query.filters).length > 0;
+
 /** Number of pages of a list. */
 export const pagesOf = ({ total }: { readonly total: number }): number =>
     Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -99,17 +129,16 @@ export function activeFilters({
             ?.name ?? value.replaceAll('-', ' ');
     const without = (changes: Partial<CatalogQuery>) =>
         catalogHref({ path, query: { ...query, page: 1, ...changes } });
-    const filters: ActiveFilter[] = [];
-    if (query.q !== null) filters.push({ name: `«${query.q}»`, href: without({ q: null }) });
-    if (query.line !== null) {
-        filters.push({ name: nameOf('line', query.line), href: without({ line: null }) });
-    }
-    for (const [key, values] of Object.entries(query.attributes)) {
+    const active: ActiveFilter[] = [];
+    if (query.q !== null) active.push({ name: `«${query.q}»`, href: without({ q: null }) });
+    for (const [key, values] of Object.entries(query.filters)) {
         for (const value of values) {
             const others = values.filter((other) => other !== value);
-            const attributes = { ...query.attributes, [key]: others };
-            filters.push({ name: nameOf(key, value), href: without({ attributes }) });
+            active.push({
+                name: nameOf(key, value),
+                href: without({ filters: { ...query.filters, [key]: others } })
+            });
         }
     }
-    return filters;
+    return active;
 }

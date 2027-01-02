@@ -125,10 +125,10 @@ const pill =
                 {suggestions.map(({ title, products }) => (
                     <section class="page-width pt-section">
                         <SectionTitle>{title}</SectionTitle>
-                        <ul class="mt-7 grid grid-cols-2 gap-cards lg:grid-cols-4">
+                        <ul class="products mt-7">
                             {products.map((item) => (
                                 <li class="min-w-0">
-                                    <ProductCard product={item} level={3} isPlain />
+                                    <ProductCard product={item} level={3} />
                                 </li>
                             ))}
                         </ul>

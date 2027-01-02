@@ -11,7 +11,7 @@ if (site.isAvailable && category === null) return new Response(null, { status: 4
 if (!site.isAvailable) markUnavailable({ response: Astro.response });
 const catalog = site.isAvailable
     ? await loadCatalog({ url: Astro.url, category, response: Astro.response })
-    : { list: null, query: readCatalogQuery({ params: Astro.url.searchParams }) };
+    : { list: null, query: readCatalogQuery({ params: Astro.url.searchParams }), facets: [] };
 if ('redirectTo' in catalog) return Astro.redirect(catalog.redirectTo);
 const parent = site.categories.find(({ id }) => id === category?.parentId);
 const picture = category?.cover ?? parent?.cover ?? null;
@@ -22,5 +22,6 @@ const picture = category?.cover ?? parent?.cover ?? null;
     {category}
     list={catalog.list}
     query={catalog.query}
+    facets={catalog.facets}
     picture={picture?.kind === 'image' ? picture : null}
 />

@@ -41,6 +41,8 @@ describe('addresses', () => {
     it('knows when a list is filtered', () => {
         expect(isFiltered({ url: at('/catalogo/?attr.tipo=a') })).toBe(true);
         expect(isFiltered({ url: at('/catalogo/?q=puerta') })).toBe(true);
+        expect(isFiltered({ url: at('/catalogo/muebles/?fabric=negra') })).toBe(true);
+        expect(isFiltered({ url: at('/catalogo/?sort=name') })).toBe(true);
         expect(isFiltered({ url: at('/catalogo/?page=2&utm_source=x') })).toBe(false);
     });
 

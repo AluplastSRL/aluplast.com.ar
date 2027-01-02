@@ -1,89 +1,214 @@
 ---
-import type { Facet } from '@repo/schemas';
-import type { CatalogQuery } from '../../lib/catalog-query.ts';
-import type { NavigationLink } from '../../lib/navigation.ts';
+import type { CatalogFilter } from '../../lib/catalog-filters.ts';
+import { type CatalogQuery, SORT_OPTIONS } from '../../lib/catalog-query.ts';
+import Icon from '../Icon.astro';
 
-/** Sections of the catalog and filters of the list. Without JavaScript they use the button. */
+/**
+ * Filters and order of the list. On a wide screen each one is a menu of the bar; on a phone they
+ * are together in a sheet. Without JavaScript they are always open.
+ */
 interface Props {
-    sections: readonly (NavigationLink & { readonly total: number; readonly isCurrent: boolean })[];
-    facets: readonly Facet[];
+    filters: readonly CatalogFilter[];
     query: CatalogQuery;
+    /** Number of products, such as `14 productos`. */
+    count: string;
+    /** Address of the page without filters. */
     path: string;
 }
 
-const { sections, facets, query, path } = Astro.props;
-const isChecked = (key: string, value: string) =>
-    key === 'line' ? query.line === value : (query.attributes[key]?.includes(value) ?? false);
+const { filters, query, count, path } = Astro.props;
+const order = SORT_OPTIONS.find(({ value }) => value === query.sort) ?? SORT_OPTIONS[0];
+// Filters of the address without a menu here, which must not be lost with the next change.
+const unseen = Object.entries(query.filters)
+    .filter(([key]) => !filters.some((filter) => filter.key === key))
+    .flatMap(([key, values]) => values.map((value) => ({ key, value })));
+const menus = [
+    ...filters.map(({ key, name, chosen, options }) => ({
+        key,
+        name,
+        label: chosen > 0 ? `${name} (${chosen})` : name,
+        isUsed: chosen > 0,
+        type: 'checkbox' as const,
+        options: options.map(({ isChosen, ...option }) => ({ ...option, isChecked: isChosen }))
+    })),
+    {
+        key: 'sort',
+        name: 'Ordenar por',
+        label: order.name,
+        isUsed: false,
+        type: 'radio' as const,
+        options: SORT_OPTIONS.map(({ value, name }) => ({
+            // The usual order is not written in the address.
+            value: value === 'position' ? '' : value,
+            name,
+            count: null,
+            isChecked: value === query.sort
+        }))
+    }
+];
 ---
 
-<div class="flex flex-col gap-6">
-    {
-        sections.length > 0 && (
-            <nav aria-labelledby="secciones">
-                <h2 id="secciones" class="pb-1.5 font-title">
-                    Categorías
-                </h2>
-                <ul>
-                    {sections.map(({ name, href, total, isCurrent }) => (
-                        <li>
-                            <a
-                                {href}
-                                aria-current={isCurrent ? 'page' : undefined}
-                                class="flex min-h-11 items-center justify-between gap-3 aria-[current]:font-title"
-                            >
-                                {name}
-                                <span class="text-note text-muted">{total}</span>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            </nav>
-        )
-    }
-    {
-        facets.length > 0 && (
-            <form action={path} data-filters class="flex flex-col gap-6">
-                {query.q !== null && <input type="hidden" name="q" value={query.q} />}
-                {facets.map(({ key, name, values }) => (
-                    <fieldset class="min-w-0">
-                        <legend class="pb-1.5 font-title">{name}</legend>
-                        <div class="-mx-2 max-h-84 overflow-y-auto px-2">
-                            {key === 'line' && (
-                                <label class="flex min-h-11 items-center gap-2.5">
-                                    <input
-                                        id="line"
-                                        type="radio"
-                                        name="line"
-                                        value=""
-                                        checked={query.line === null}
-                                        autocomplete="off"
-                                        class="size-5 flex-none accent-accent"
-                                    />
-                                    Todas
-                                </label>
-                            )}
-                            {values.map((item) => (
-                                <label class="flex min-h-11 items-center gap-2.5">
-                                    <input
-                                        id={`${key}-${item.value}`}
-                                        type={key === 'line' ? 'radio' : 'checkbox'}
-                                        name={key}
-                                        value={item.value}
-                                        checked={isChecked(key, item.value)}
-                                        autocomplete="off"
-                                        class="size-5 flex-none accent-accent"
-                                    />
-                                    <span class="grow">{item.name}</span>
-                                    <span class="text-note text-muted">{item.count}</span>
-                                </label>
-                            ))}
-                        </div>
-                    </fieldset>
-                ))}
-                <button data-apply class="min-h-11.5 rounded-pill border-2 px-5 font-strong">
-                    Aplicar filtros
-                </button>
-            </form>
-        )
-    }
+{unseen.map(({ key, value }) => <input type="hidden" name={key} {value} />)}
+<div class="sheet-only flex items-center justify-between pb-2">
+    <p class="text-card">{filters.length > 0 ? 'Filtros' : 'Ordenar'}</p>
+    <button
+        type="button"
+        id="cerrar-filtros"
+        popovertarget="filtros"
+        popovertargetaction="hide"
+        aria-label="Cerrar los filtros"
+        class="inline-flex size-11 items-center justify-center rounded-pill bg-tray"
+    >
+        <Icon name="close" />
+    </button>
 </div>
+{
+    menus.map(({ key, name, label, isUsed, type, options }) => (
+        <div class:list={['menu', key === 'sort' && 'order']}>
+            <button
+                type="button"
+                id={`abrir-${key}`}
+                data-menu
+                aria-expanded="false"
+                aria-controls={`menu-${key}`}
+                aria-label={key === 'sort' ? `${name}: ${label}` : undefined}
+                data-used={isUsed || undefined}
+                class="choice"
+            >
+                {label}
+                <Icon name="down" size={16} />
+            </button>
+            <p class="heading pt-4 pb-1 font-title" aria-hidden="true">
+                {name}
+            </p>
+            <div id={`menu-${key}`} role="group" aria-label={name} class="options">
+                {options.map((option) => (
+                    <label class="option flex min-h-11.5 items-center gap-3 rounded-thumb px-3">
+                        <input
+                            id={`${key}-${option.value}`}
+                            {type}
+                            name={key}
+                            value={option.value}
+                            checked={option.isChecked}
+                            autocomplete="off"
+                            class="size-5 flex-none accent-ink"
+                        />
+                        <span class="grow">{option.name}</span>
+                        {option.count !== null && (
+                            <span class="text-note text-muted">{option.count}</span>
+                        )}
+                    </label>
+                ))}
+            </div>
+        </div>
+    ))
+}
+<div class="sheet-only foot flex gap-2.5 pt-3.5">
+    {
+        filters.length > 0 && (
+            <a href={path} id="limpiar-filtros" data-browse class="choice">
+                Limpiar
+            </a>
+        )
+    }
+    <button
+        type="button"
+        id="ver-resultados"
+        popovertarget="filtros"
+        popovertargetaction="hide"
+        data-needs-script
+        class="main-button grow">Ver {count}</button
+    >
+</div>
+<button data-apply class="choice">Aplicar</button>
+
+<style>
+    .menu {
+        position: relative;
+    }
+
+    .option:hover {
+        background: var(--color-tray);
+    }
+
+    .option:has(:checked) {
+        font-weight: var(--font-weight-title);
+    }
+
+    :global(.js) [data-apply],
+    :global(html:not(.js)) :is([data-menu], [data-needs-script]) {
+        display: none;
+    }
+
+    @media (width >= 64rem) {
+        .sheet-only {
+            display: none;
+        }
+
+        .order {
+            order: 2;
+        }
+
+        [data-apply] {
+            order: 3;
+        }
+
+        :global(.js) {
+            .heading {
+                display: none;
+            }
+
+            .options {
+                display: none;
+                position: absolute;
+                top: calc(100% + 1rem);
+                left: 0;
+                width: max-content;
+                min-width: 18rem;
+                max-width: 24rem;
+                max-height: 24rem;
+                padding: 0.75rem;
+                overflow-y: auto;
+                border-radius: var(--radius-card);
+                background: var(--color-surface);
+                box-shadow: var(--shadow-menu);
+            }
+
+            .order .options {
+                right: 0;
+                left: auto;
+                min-width: 15rem;
+            }
+
+            [aria-expanded="true"] ~ .options {
+                display: block;
+            }
+        }
+
+        [data-menu] :global(svg) {
+            transition: rotate var(--time-quick);
+        }
+
+        [aria-expanded="true"] :global(svg) {
+            rotate: 180deg;
+        }
+    }
+
+    @media (width < 64rem) {
+        [data-menu] {
+            display: none;
+        }
+
+        .foot {
+            position: sticky;
+            bottom: 0;
+            margin-top: auto;
+            padding-bottom: 1.25rem;
+            background: var(--color-surface);
+        }
+
+        .foot .choice {
+            min-height: 3.625rem;
+        }
+    }
+</style>

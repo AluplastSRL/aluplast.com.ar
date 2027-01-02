@@ -18,5 +18,6 @@ const picture = findMedia({ media: site.media, id: site.contents.hero?.imageMedi
     category={null}
     list={site.isAvailable ? catalog.list : null}
     query={catalog.query}
+    facets={catalog.facets}
     picture={picture?.kind === 'image' ? picture : null}
 />

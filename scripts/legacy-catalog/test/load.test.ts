@@ -17,6 +17,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { readType } from '../src/load/files.ts';
 import { createLoadPlan, readManifests } from '../src/load/index.ts';
+import { readOpening } from '../src/load/openings.ts';
 import { parseDate } from '../src/load/plan-content.ts';
 import { parseTarget } from '../src/load/target.ts';
 import { htmlToMarkdown, toPostSlug, toSlug } from '../src/load/text.ts';
@@ -167,5 +168,15 @@ describe('plan', () => {
             values: { name: 'Ventanas' },
             parentSlug: 'aberturas'
         });
+    });
+});
+
+describe('readOpening', () => {
+    it('reads how a door or window opens from its name, and nothing else', () => {
+        const read = (title: string, slug: string) => readOpening({ title, categories: [slug] });
+
+        expect(read('Ventana Corrediza', 'ventanas')).toBe('Corrediza');
+        expect(read('Puerta Balcón', 'puertas')).toBeNull();
+        expect(read('Línea 7100 - Puerta Rebatir', 'mamparas')).toBeNull();
     });
 });

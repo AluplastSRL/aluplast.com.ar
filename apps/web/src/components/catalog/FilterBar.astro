@@ -1,0 +1,141 @@
+---
+import type { CatalogFilter } from '../../lib/catalog-filters.ts';
+import type { CatalogQuery } from '../../lib/catalog-query.ts';
+import Icon from '../Icon.astro';
+import Filters from './Filters.astro';
+
+/** Bar that stays under the menu with the number of products, the filters and the search. */
+interface Props {
+    filters: readonly CatalogFilter[];
+    query: CatalogQuery;
+    count: string;
+    path: string;
+}
+
+const { filters, query, count, path } = Astro.props;
+const used = filters.reduce((total, { chosen }) => total + chosen, 0);
+const label = filters.length > 0 ? 'Filtros' : 'Ordenar';
+---
+
+<form action={path} data-filters class="filter-bar flex items-center">
+    <p data-part="count" data-count class="count font-title whitespace-nowrap">{count}</p>
+    <div class="opener">
+        {/* It stays while its words change: the sheet gives the focus back to it. */}
+        <button type="button" id="abrir-filtros" popovertarget="filtros" class="choice">
+            <Icon name="filters" />
+            <span data-part="opener">
+                <span data-used={used > 0 || undefined}>
+                    {used > 0 ? `${label} (${used})` : label}
+                </span>
+            </span>
+        </button>
+    </div>
+    {/* A sheet on a phone. On a wide screen its content is part of the bar. */}
+    <div id="filtros" popover data-part="filters" role="group" aria-label="Filtros" class="sheet">
+        <Filters {filters} {query} {count} {path} />
+    </div>
+    <search class="search relative min-w-0">
+        <label for="buscar" class="sr-only">Buscar productos</label>
+        <input
+            id="buscar"
+            name="q"
+            type="search"
+            value={query.q}
+            maxlength="100"
+            autocomplete="off"
+            enterkeyhint="search"
+            placeholder="Buscar"
+            class="min-h-11 w-full rounded-pill bg-tray pr-4 pl-11 placeholder:text-muted"
+        />
+        <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center" aria-hidden="true">
+            <Icon name="search" size={18} />
+        </span>
+    </search>
+</form>
+
+<style>
+    .filter-bar {
+        position: sticky;
+        top: calc(var(--spacing-header) + 0.75rem);
+        z-index: var(--layer-bar);
+        gap: 0.5rem;
+        padding: 0.4375rem;
+        border-radius: 1.875rem;
+        background: var(--color-glass);
+        box-shadow: var(--shadow-bar);
+        backdrop-filter: blur(16px) saturate(1.4);
+    }
+
+    .search {
+        flex: 1 1 auto;
+    }
+
+    @media (width < 64rem) {
+        .count {
+            display: none;
+        }
+
+        .sheet {
+            inset: auto 0 0;
+            width: 100%;
+            max-width: none;
+            max-height: 86dvh;
+            padding: 1.25rem 1.25rem 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            border-radius: var(--radius-card) var(--radius-card) 0 0;
+            background: var(--color-surface);
+            color: var(--color-ink);
+        }
+
+        .sheet:popover-open {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sheet::backdrop {
+            background: var(--color-veil);
+        }
+
+        :global(html:has(#filtros:popover-open)) {
+            overflow: hidden;
+        }
+    }
+
+    @media (width >= 64rem) {
+        .filter-bar {
+            padding-left: 1.5rem;
+        }
+
+        .count {
+            margin-right: 0.5rem;
+        }
+
+        .opener {
+            display: none;
+        }
+
+        .sheet {
+            display: contents;
+        }
+
+        .sheet::backdrop {
+            display: none;
+        }
+
+        .search {
+            order: 1;
+            flex: 0 1 17rem;
+            margin-left: auto;
+        }
+
+        /* Everything is open, so it cannot stay over the products. */
+        :global(html:not(.js)) .filter-bar {
+            position: static;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 1.5rem;
+            padding: 1.5rem;
+        }
+    }
+</style>

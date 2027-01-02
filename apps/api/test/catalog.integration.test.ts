@@ -419,13 +419,18 @@ describe('products', () => {
     it('do not leak photos nor finishes of a hidden line in lists', async () => {
         const { id, slug } = await addProduct();
         const [line, finish] = [await addLine(), await addFinish('structure')];
-        const mediaId = await addImage();
+        const [mediaId, second] = [await addImage(), await addImage()];
         const { lines } = await panel<ProductAdminResponse>('POST', `/products/${id}/lines`, {
             lineId: line.id
         });
         const productLineId = lines[0]?.id;
         await panel('PUT', `/products/${id}/media`, {
-            media: [{ mediaId, role: 'gallery', productLineId }]
+            media: [
+                { mediaId, role: 'gallery', productLineId },
+                // The same photo again is not another view of the product.
+                { mediaId, role: 'gallery', productLineId: null },
+                { mediaId: second, role: 'gallery', productLineId }
+            ]
         });
         await panel('PUT', `/products/${id}/finishes`, {
             finishes: [{ finishId: finish.id, productLineId }]
@@ -437,10 +442,15 @@ describe('products', () => {
             const byName = await read<ProductPublicListResponse>(
                 `/institutional/products?q=${slug}`
             );
+            const byKind = await read<ProductPublicListResponse>(
+                `/institutional/products?q=${slug}&structure=${finish.slug}`
+            );
             const offered = await read<{ items: { id: string }[] }>('/institutional/finishes');
             return {
                 found: byFinish.total,
-                cover: byName.items[0]?.cover?.id ?? null,
+                foundByKind: byKind.total,
+                facets: byName.facets.map(({ key }) => key),
+                photos: [byName.items[0]?.cover?.id, byName.items[0]?.alternateCover?.id],
                 isOffered: offered.items.some((item) => item.id === finish.id)
             };
         };
@@ -449,8 +459,20 @@ describe('products', () => {
         await panel('POST', `/lines/${line.id}/archive`);
         const after = await look();
 
-        expect(before).toEqual({ found: 1, cover: mediaId, isOffered: true });
-        expect(after).toEqual({ found: 0, cover: null, isOffered: false });
+        expect(before).toEqual({
+            found: 1,
+            foundByKind: 1,
+            facets: ['line', 'structure'],
+            photos: [mediaId, second],
+            isOffered: true
+        });
+        expect(after).toEqual({
+            found: 0,
+            foundByKind: 0,
+            facets: [],
+            photos: [mediaId, undefined],
+            isOffered: false
+        });
     });
 
     it('do not show the photo of a hidden variant as cover', async () => {
@@ -673,6 +695,52 @@ describe('product search', () => {
         expect(both.total).toBe(3);
         expect(categories.items.find((item) => item.id === parent.id)?.productCount).toBe(3);
         expect((await site('/institutional/products?attr.inventado=x')).status).toBe(400);
+    });
+
+    it('filters by several lines and by the finishes of each kind', async () => {
+        const category = await addCategory();
+        const [first, second] = [await addLine(), await addLine()];
+        const [steel, cloth] = [await addFinish('structure'), await addFinish('fabric')];
+        const [one, two, three] = [
+            await addProduct({ categoryIds: [category.id] }),
+            await addProduct({ categoryIds: [category.id] }),
+            await addProduct({ categoryIds: [category.id] })
+        ];
+        for (const [product, line] of [
+            [one, first],
+            [two, second]
+        ] as const) {
+            await panel('POST', `/products/${product.id}/lines`, { lineId: line.id });
+        }
+        for (const [product, finishIds] of [
+            [one, [steel.id, cloth.id]],
+            [three, [steel.id]]
+        ] as const) {
+            await panel('PUT', `/products/${product.id}/finishes`, {
+                finishes: finishIds.map((finishId) => ({ finishId, productLineId: null }))
+            });
+        }
+        const search = (query: string) =>
+            read<ProductPublicListResponse>(
+                `/institutional/products?category=${category.slug}${query}`
+            );
+
+        const all = await search('');
+        const both = await search(`&line=${first.slug}&line=${second.slug}`);
+        const withSteel = await search(`&structure=${steel.slug}`);
+        const otherKind = await search(`&fabric=${steel.slug}`);
+
+        expect(all.facets.map(({ key, name, total }) => [key, name, total])).toEqual([
+            ['line', 'Línea', 2],
+            ['structure', 'Estructura', 2],
+            ['fabric', 'Tela', 1]
+        ]);
+        expect(both.total).toBe(2);
+        expect(withSteel.items.map(({ id }) => id).sort()).toEqual([one.id, three.id].sort());
+        expect(withSteel.facets.find(({ key }) => key === 'fabric')?.values).toEqual([
+            { value: cloth.slug, name: expect.any(String), count: 1 }
+        ]);
+        expect(otherKind.total).toBe(0);
     });
 
     it('treats the wildcards of a search as plain text', async () => {

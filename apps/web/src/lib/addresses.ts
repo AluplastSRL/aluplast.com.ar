@@ -16,7 +16,9 @@ export const canonicalUrl = ({
 
 /** Whether the address asks for a part of a list, which must not appear in a search engine. */
 export const isFiltered = ({ url }: { readonly url: URL }): boolean =>
-    [...url.searchParams.keys()].some((key) => /^(?:q|line|attr\..+)$/.test(key));
+    [...url.searchParams.keys()].some((key) =>
+        /^(?:q|sort|line|structure|fabric|attr\..+)$/.test(key)
+    );
 
 /** Path as it is compared with the redirects, or `null` if it is not well written. */
 const decode = (path: string): string | null => {

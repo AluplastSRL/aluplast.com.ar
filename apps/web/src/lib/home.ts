@@ -7,12 +7,12 @@ import {
     type PartnerPublicResponse,
     type ProjectPublicResponse,
     partnerPublicListResponseSchema,
-    productPublicListResponseSchema,
     projectPublicListResponseSchema,
     type ReviewPublicResponse,
     reviewPublicListResponseSchema
 } from '@repo/schemas';
 import { readSite } from './api.ts';
+import { loadCategoryPreview } from './category-previews.ts';
 import { loadFaqs } from './faqs.ts';
 import { selectCategories, selectProjects } from './home-selection.ts';
 
@@ -33,16 +33,6 @@ export interface HomeData {
     readonly partners: readonly PartnerPublicResponse[];
 }
 
-/** Cover of a category or, while nobody loads one, the picture of one of its products. */
-async function coverOf(category: CategoryPublicResponse): Promise<MediaPublic | null> {
-    if (category.cover !== null) return category.cover;
-    const products = await readSite({
-        path: `/products?category=${category.slug}&pageSize=6`,
-        schema: productPublicListResponseSchema
-    });
-    return products?.items.find(({ cover }) => cover?.kind === 'image')?.cover ?? null;
-}
-
 /** Loads the sections of the home. One without content comes empty and is not shown. */
 export async function loadHome({
     categories
@@ -55,7 +45,7 @@ export async function loadHome({
         Promise.all(
             selectCategories({ categories }).map(async (category) => ({
                 category,
-                cover: await coverOf(category),
+                cover: category.cover ?? (await loadCategoryPreview({ category })).cover,
                 children: categories
                     .filter(({ parentId }) => parentId === category.id)
                     .map(({ name }) => name)

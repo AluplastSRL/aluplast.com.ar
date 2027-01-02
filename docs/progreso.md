@@ -1,5 +1,18 @@
 # Progreso
 
+## 02/01/2027: catálogo nuevo (S10)
+
+- El responsable aprobó el boceto y se pasó al sitio. Cómo funciona, en `docs/sitios/README.md`.
+- **Categorías** arriba, con foto, y las secciones de cada una debajo. **Barra de filtros** fija bajo el menú, en lugar del panel lateral; en el celular es una hoja que sube desde abajo. La búsqueda muestra resultados mientras se escribe.
+- **Tarjetas** más limpias: foto, nombre y una flecha. Al pasar el mouse muestran la segunda foto. Las que no tienen foto llevan el dibujo de la ventana.
+- **Catálogo general** agrupado por categoría, con cuatro productos de cada una. Un enlace al final lleva a la lista completa.
+- **Filtros:** solo aparecen los que achican la lista. «Estructura» y «Tela» salen de los colores de cada producto. «Apertura» se lee del nombre y está solo en los datos de prueba: falta que Aluplast la confirme (`docs/36`).
+- **API:** `structure` y `fabric`, filtros repetibles, `total` en cada filtro y segunda foto en las tarjetas. Sin migraciones.
+- **Revisión independiente:** ocho hallazgos en el código, corregidos. Los principales: la búsqueda podía quedar con resultados de un texto ya borrado, y la hoja del celular dejaba pasar el foco a lo que tapaba.
+- **Mediciones**, en celular con red y procesador limitados: contenido principal del catálogo en 0,9 s o menos y saltos de 0,001. Con un filtro elegido, 1,9 s, porque lo principal pasa a ser una foto.
+- **Evidencia:** lint, controles, tipos, unitarias, build, integración (180 pruebas) y 46 pruebas de navegador aprobadas. La imagen de Docker del sitio se construye.
+- **Sin verificar:** Firefox, Safari, teléfonos reales y lector de pantalla.
+
 ## 02/01/2027: cambios del inicio pedidos por el responsable (S9)
 
 - **Empresas:** avanzan de a una, con dos segundos de pausa. La del centro es más grande y a color, las dos de al lado a mitad de color y el resto en gris. Botón de pausa con ícono, y enlace al sitio de cada empresa (27 de 36 encontrados).

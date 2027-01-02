@@ -43,10 +43,10 @@ El listado de categorías trae cada una de primer nivel seguida de las que conti
 - Los precios solo salen si el producto tiene `showsPrice`. `priceFrom` es `null` si hay variantes en monedas distintas.
 
 ## Búsqueda pública
-`GET /sites/{site}/products` acepta `q`, `category`, `line`, `finish`, `featured`, `sort`, `page`, `pageSize` y `attr.<clave>=<valor>`, repetible.
+`GET /sites/{site}/products` acepta `q`, `category`, `line`, `structure`, `fabric`, `finish`, `featured`, `sort`, `page`, `pageSize` y `attr.<clave>=<valor>`. `line`, `structure`, `fabric` y los atributos se pueden repetir.
 - Valores del mismo atributo se suman; filtros distintos se combinan.
 - Una categoría incluye a sus hijas.
-- `facets` trae las opciones con su cantidad. Cada una se calcula sin su propio filtro, para poder cambiar la elección.
+- `facets` trae las opciones con su cantidad. Cada una se calcula sin su propio filtro, para poder cambiar la elección. `total` son los productos que tienen alguna.
 - Los filtros son los de la categoría; si no tiene, los de su madre; si tampoco, todos los atributos filtrables. Uno desconocido responde 400.
 
 ## Contenido

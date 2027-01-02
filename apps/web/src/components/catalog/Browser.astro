@@ -1,80 +1,49 @@
 ---
 import type { ProductPublicListResponse } from '@repo/schemas';
+import type { CatalogFilter } from '../../lib/catalog-filters.ts';
 import type { CatalogQuery } from '../../lib/catalog-query.ts';
-import type { NavigationLink } from '../../lib/navigation.ts';
-import Filters from './Filters.astro';
+import type { CategoryPreview } from '../../lib/category-previews.ts';
+import { formatCount } from '../../lib/format.ts';
+import FilterBar from './FilterBar.astro';
+import Groups from './Groups.astro';
 import Results from './Results.astro';
 
 /** List of products with its filters. With JavaScript, filtering does not reload the page. */
 interface Props {
-    sections: readonly (NavigationLink & { readonly total: number; readonly isCurrent: boolean })[];
     list: ProductPublicListResponse;
+    filters: readonly CatalogFilter[];
     query: CatalogQuery;
     path: string;
+    /** Categories to show one under the other instead of the list. */
+    groups: readonly CategoryPreview[] | null;
+    /** True in the whole catalog, where each product says its category. */
+    isWhole: boolean;
 }
 
-const { sections, list, query, path } = Astro.props;
-const hasFilters = sections.length > 0 || list.facets.length > 0;
+const { list, filters, query, path, groups, isWhole } = Astro.props;
+const count = formatCount({ total: list.total });
 ---
 
-<catalog-browser class="page-width block pt-3 pb-section">
+<catalog-browser class="mt-6 block pb-section">
     {/* It stays while the list is replaced, so screen readers say the new number. */}
     <p role="status" class="sr-only"></p>
-    <div
-        class:list={[
-            'split',
-            hasFilters ? 'split-filters' : 'split-whole'
-        ]}
-    >
-        {
-            hasFilters && (
-                <div>
-                    <button
-                        type="button"
-                        data-toggle
-                        aria-expanded="false"
-                        aria-controls="filtros"
-                        class="toggle min-h-12.5 w-full rounded-pill border-2 border-ink bg-surface px-7 font-strong lg:hidden"
-                    >
-                        Categorías y filtros
-                    </button>
-                    <div
-                        id="filtros"
-                        data-part="filters"
-                        class="panel tray p-6 pb-8"
-                    >
-                        <Filters {sections} facets={list.facets} {query} {path} />
-                    </div>
-                </div>
-            )
-        }
-        <div data-part="results" class="results"><Results {list} {query} {path} /></div>
+    <FilterBar {filters} {query} {count} {path} />
+    <div data-part="results" class="results">
+        <p data-count class="mt-5 font-title lg:hidden">{count}</p>
+        {groups ? <Groups previews={groups} {path} /> : <Results {list} {query} {path} {isWhole} />}
     </div>
 </catalog-browser>
 
 <style>
-    .toggle,
-    :global(.js) catalog-browser :global([data-apply]) {
-        display: none;
-    }
-
-    @media (width < 64rem) {
-        :global(.js) .toggle {
-            display: block;
-        }
-
-        :global(.js) .panel {
-            display: none;
-        }
-
-        :global(.js) .toggle[aria-expanded="true"] + .panel {
-            display: block;
-            margin-top: 0.75rem;
-        }
-    }
-
     .results {
+        padding-top: 0.25rem;
+        /* Under the menu and the bar. */
+        scroll-margin-top: 4rem;
         transition: opacity var(--time-quick);
+    }
+
+    .results :global(.group-section:first-of-type) {
+        margin-top: 1.75rem;
     }
 
     catalog-browser[aria-busy="true"] .results {

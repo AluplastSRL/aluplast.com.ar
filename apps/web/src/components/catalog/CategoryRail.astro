@@ -1,0 +1,101 @@
+---
+import type { MediaPublic } from '@repo/schemas';
+import type { CategoryPreview } from '../../lib/category-previews.ts';
+import { categoryHref, PATHS } from '../../lib/navigation.ts';
+import Picture from '../Picture.astro';
+import WindowDrawing from '../WindowDrawing.astro';
+
+/** Categories with their photo, after the one that leads to the whole catalog. */
+interface Props {
+    previews: readonly CategoryPreview[];
+    /** Top category of the page, or `null` in the whole catalog. */
+    currentId: string | null;
+    picture: MediaPublic | null;
+}
+
+const { previews, currentId, picture } = Astro.props;
+const items = [
+    {
+        name: 'Todo',
+        href: PATHS.catalog,
+        total: null,
+        photo: picture ?? previews.find(({ cover }) => cover !== null)?.cover ?? null,
+        isCurrent: currentId === null
+    },
+    ...previews.map(({ category, cover }) => ({
+        name: category.name,
+        href: categoryHref(category),
+        total: category.productCount,
+        photo: cover,
+        isCurrent: category.id === currentId
+    }))
+];
+---
+
+<nav aria-label="Categorías">
+    <ul class="rail gap-3 sm:gap-3.5">
+        {
+            items.map(({ name, href, total, photo, isCurrent }) => (
+                <li class="item">
+                    <a
+                        {href}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        class="category zooms flex flex-col gap-2 rounded-thumb hover:no-underline"
+                    >
+                        <span
+                            class:list={[
+                                'photo relative block aspect-square overflow-clip rounded-thumb border border-tray',
+                                photo ? 'bg-tray' : 'bg-navy'
+                            ]}
+                        >
+                            {photo ? (
+                                <Picture media={photo} alt="" sizes="9rem" class="trimmed" />
+                            ) : (
+                                <WindowDrawing class="absolute top-1/4 left-1/4 h-full text-navy-line" />
+                            )}
+                        </span>
+                        <span class="px-0.5">
+                            <span class="name block text-note font-strong text-balance sm:text-label">
+                                {name}
+                            </span>
+                            {total !== null && (
+                                <span class="block text-note text-muted">{total}</span>
+                            )}
+                        </span>
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+</nav>
+
+<style>
+    .item {
+        flex: 1 0 7rem;
+        max-width: 9.5rem;
+    }
+
+    /* The ring goes outside the photo. */
+    .category {
+        overflow: visible;
+    }
+
+    .category[aria-current] .photo {
+        outline: 3px solid var(--color-ink);
+        outline-offset: 2px;
+    }
+
+    .category[aria-current] .name {
+        font-weight: var(--font-weight-heavy);
+    }
+
+    .name {
+        line-height: 1.25;
+    }
+
+    @media (width < 48rem) {
+        .item {
+            flex: 0 0 5.75rem;
+        }
+    }
+</style>
