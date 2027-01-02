@@ -42,8 +42,12 @@ Una librería que usa el servidor va en `dependencies`, no en `devDependencies`:
 
 ## Catálogo
 - `/catalogo/` muestra todo y `/catalogo/<categoría>/`, una categoría con sus hijas. Los filtros y la búsqueda van en la dirección: se pueden compartir y funcionan sin JavaScript, con un botón.
-- Con JavaScript, `catalog-browser` pide la misma página y reemplaza solo la búsqueda, los filtros y los resultados. No hay una segunda forma de armar la lista.
-- Los filtros son los que devuelve la API (`facets`): línea y los atributos filtrables. Uno que no existe en la lista, o una página pasada de la última, lleva a la dirección sin filtros.
+- `/catalogo/` abre agrupado por categoría, con cuatro productos de cada una. Al buscar, filtrar u ordenar pasa a ser una sola lista.
+- **Barra** (`FilterBar`): queda fija bajo el menú, con la cantidad, un desplegable por filtro, la búsqueda y el orden. En pantallas de menos de 1024 px los filtros y el orden van en una hoja que sube desde abajo. Es el mismo HTML en los dos casos.
+- Con JavaScript, `catalog-browser` pide la misma página y reemplaza solo la cantidad, los filtros y los resultados. No hay una segunda forma de armar la lista. La búsqueda se hace mientras se escribe.
+- Los filtros son los que devuelve la API (`facets`): línea, estructura, tela y los atributos filtrables. **Solo se muestra el que sirve para achicar la lista** (`lib/catalog-filters.ts`): no aparece si tiene un solo valor, un producto por valor, los mismos productos en todos o si repite las secciones. En el catálogo general no hay filtros.
+- Una tarjeta muestra la segunda foto de la galería al pasar el mouse; el navegador la pide recién ahí. Sin foto, lleva el dibujo de la ventana.
+- Un filtro que no existe en la lista, o una página pasada de la última, lleva a la dirección sin filtros.
 - Lo que alguien busca no se guarda en los registros.
 
 ## Ficha de producto

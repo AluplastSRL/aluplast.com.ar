@@ -1,21 +1,31 @@
 ---
 import type {
     CategoryPublicResponse,
+    Facet,
     MediaPublic,
     ProductPublicListResponse
 } from '@repo/schemas';
 import Page from '../../layouts/Page.astro';
-import type { CatalogQuery } from '../../lib/catalog-query.ts';
+import { usefulFilters } from '../../lib/catalog-filters.ts';
+import { type CatalogQuery, isNarrowed } from '../../lib/catalog-query.ts';
+import { loadCategoryPreview } from '../../lib/category-previews.ts';
 import { isFiltered } from '../../lib/addresses.ts';
 import { loadFaqs } from '../../lib/faqs.ts';
 import { categoryMeta, pageTitle } from '../../lib/page-meta.ts';
 import { PAGE_TEXTS } from '../../lib/page-texts.ts';
-import { categoryHref, categorySections, PATHS } from '../../lib/navigation.ts';
-import type { SiteData } from '../../lib/site.ts';
+import {
+    categoryHref,
+    categorySections,
+    PATHS,
+    rootOf,
+    topCategories
+} from '../../lib/navigation.ts';
+import { findMedia, type SiteData } from '../../lib/site.ts';
 import Faqs from '../home/Faqs.astro';
 import Unavailable from '../Unavailable.astro';
 import Banner from './Banner.astro';
 import Browser from './Browser.astro';
+import CategoryRail from './CategoryRail.astro';
 
 /** Page with every product or with the ones of a category. Without a list, it says so. */
 interface Props {
@@ -23,10 +33,12 @@ interface Props {
     category: CategoryPublicResponse | null;
     list: ProductPublicListResponse | null;
     query: CatalogQuery;
+    /** Filters of the whole category, before choosing any. */
+    facets: readonly Facet[];
     picture: MediaPublic | null;
 }
 
-const { site, category, list, query, picture } = Astro.props;
+const { site, category, list, query, facets, picture } = Astro.props;
 const cover =
     picture ?? list?.items.find((item) => item.cover?.kind === 'image')?.cover ?? null;
 const parent = site.categories.find(({ id }) => id === category?.parentId);
@@ -43,6 +55,29 @@ const faqs =
     category && page === 1 && !isFiltered({ url: Astro.url })
         ? await loadFaqs({ categories: site.categories, category })
         : [];
+const previews = list
+    ? await Promise.all(
+          topCategories(site.categories).map((item) => loadCategoryPreview({ category: item }))
+      )
+    : [];
+const hero = findMedia({ media: site.media, id: site.contents.hero?.imageMediaId });
+const sections = categorySections({ categories: site.categories, category });
+// A whole catalog has too many lines and colors to choose from: they are offered by category.
+const filters =
+    list && category
+        ? usefulFilters({
+              facets: list.facets,
+              all: facets,
+              query,
+              sections: sections.map(({ name }) => name)
+          })
+        : [];
+const isGrouped =
+    category === null &&
+    page === 1 &&
+    query.sort === 'position' &&
+    !isNarrowed({ query }) &&
+    previews.some(({ products }) => products.length > 0);
 const links = [
     ...(category ? [{ name: 'Catálogo', href: PATHS.catalog }] : []),
     ...(parent ? [{ name: parent.name, href: categoryHref(parent) }] : [])
@@ -58,15 +93,41 @@ const links = [
                     description={category?.description ?? null}
                     picture={cover}
                     {links}
-                    {path}
-                    {query}
                 />
-                <Browser
-                    sections={categorySections({ categories: site.categories, category })}
-                    {list}
-                    {query}
-                    {path}
-                />
+                <div class="page-width pt-2">
+                    <CategoryRail
+                        {previews}
+                        currentId={
+                            category && rootOf({ categories: site.categories, category }).id
+                        }
+                        picture={hero?.kind === 'image' ? hero : null}
+                    />
+                    {sections.length > 0 && (
+                        <nav aria-label="Secciones de la categoría" class="mt-4">
+                            <ul class="rail gap-2">
+                                {sections.map(({ name, href, isCurrent }) => (
+                                    <li>
+                                        <a
+                                            {href}
+                                            aria-current={isCurrent ? 'page' : undefined}
+                                            class="choice"
+                                        >
+                                            {name}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
+                    )}
+                    <Browser
+                        {list}
+                        {filters}
+                        {query}
+                        {path}
+                        groups={isGrouped ? previews : null}
+                        isWhole={category === null}
+                    />
+                </div>
                 {faqs.length > 0 && <Faqs {faqs} />}
             </>
         ) : (

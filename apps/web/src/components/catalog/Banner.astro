@@ -1,22 +1,18 @@
 ---
 import type { MediaPublic } from '@repo/schemas';
-import type { CatalogQuery } from '../../lib/catalog-query.ts';
 import type { NavigationLink } from '../../lib/navigation.ts';
-import Icon from '../Icon.astro';
 import PageBanner from '../PageBanner.astro';
 import RichText from '../RichText.astro';
 
-/** Head of a catalog page, with its name and the search inside it. */
+/** Head of a catalog page, with its name and what it is about. */
 interface Props {
     title: string;
     description: string | null;
     picture: MediaPublic | null;
     links?: readonly NavigationLink[];
-    path: string;
-    query: CatalogQuery;
 }
 
-const { title, description, picture, links, path, query } = Astro.props;
+const { title, description, picture, links } = Astro.props;
 ---
 
 <PageBanner {title} {picture} {links}>
@@ -27,34 +23,4 @@ const { title, description, picture, links, path, query } = Astro.props;
             </div>
         )
     }
-    <search slot="aside" class="w-full sm:w-90">
-        <form action={path} data-part="search">
-            {query.line !== null && <input type="hidden" name="line" value={query.line} />}
-            {
-                Object.entries(query.attributes).flatMap(([key, values]) =>
-                    values.map((value) => <input type="hidden" name={key} {value} />)
-                )
-            }
-            <label for="buscar" class="text-label font-strong">
-                Buscar en {title.toLowerCase()}
-            </label>
-            <div class="relative mt-1.5">
-                <input
-                    id="buscar"
-                    name="q"
-                    type="search"
-                    value={query.q}
-                    maxlength="100"
-                    autocomplete="off"
-                    placeholder="Nombre del producto"
-                    class="min-h-13 w-full scroll-mt-8 rounded-pill bg-surface pr-14 pl-5.5 text-ink placeholder:text-muted"
-                />
-                <button
-                    aria-label="Buscar"
-                    class="absolute top-1 right-1 inline-flex size-11 items-center justify-center rounded-pill text-ink focus-visible:outline-accent focus-visible:-outline-offset-3"
-                    ><Icon name="search" /></button
-                >
-            </div>
-        </form>
-    </search>
 </PageBanner>

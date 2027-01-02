@@ -4,9 +4,9 @@ import {
     activeFilters,
     type CatalogQuery,
     catalogHref,
+    EMPTY_QUERY,
     pagesOf
 } from '../../lib/catalog-query.ts';
-import { formatCount } from '../../lib/format.ts';
 import { PATHS } from '../../lib/navigation.ts';
 import ButtonLink from '../ButtonLink.astro';
 import Icon from '../Icon.astro';
@@ -18,41 +18,51 @@ interface Props {
     list: ProductPublicListResponse;
     query: CatalogQuery;
     path: string;
+    /** True in the whole catalog, where each product says its category. */
+    isWhole: boolean;
 }
 
-const { list, query, path } = Astro.props;
+const { list, query, path, isWhole } = Astro.props;
 const active = activeFilters({ path, query, facets: list.facets });
 const pages = pagesOf({ total: list.total });
 const pageHref = (page: number) => catalogHref({ path, query: { ...query, page } });
 ---
 
-<div class="mb-4 flex min-h-11 flex-wrap items-center gap-2.5">
-    <p data-count class="mr-2 font-title">{formatCount({ total: list.total })}</p>
-    {
-        active.map(({ name, href }) => (
+{
+    active.length > 0 && (
+        <div class="mt-5 flex flex-wrap items-center gap-2">
+            {active.map(({ name, href }) => (
+                <a
+                    {href}
+                    data-browse
+                    aria-label={`Quitar el filtro ${name}`}
+                    class="inline-flex min-h-11 items-center gap-2 rounded-pill bg-tray px-4 text-label font-strong"
+                >
+                    {name}
+                    <Icon name="close" size={16} />
+                </a>
+            ))}
             <a
-                {href}
+                href={catalogHref({ path, query: { ...EMPTY_QUERY, sort: query.sort } })}
                 data-browse
-                aria-label={`Quitar el filtro ${name}`}
-                class="inline-flex min-h-11 items-center gap-2 rounded-pill bg-tray px-4.5 font-strong"
+                class="inline-flex min-h-11 items-center px-2.5 text-label font-strong underline underline-offset-4"
             >
-                {name}
-                <Icon name="close" size={16} />
+                Quitar todo
             </a>
-        ))
-    }
-</div>
+        </div>
+    )
+}
 {
     list.items.length > 0 ? (
-        <ul class="grid grid-cols-2 gap-cards md:grid-cols-3">
+        <ul class="products mt-7">
             {list.items.map((product) => (
                 <li class="min-w-0">
-                    <ProductCard {product} />
+                    <ProductCard {product} showsCategory={isWhole} />
                 </li>
             ))}
         </ul>
     ) : (
-        <div class="flex flex-col items-start gap-4 tray p-7">
+        <div class="tray mt-7 flex flex-col items-start gap-4 p-7">
             <h2 class="text-card">
                 {active.length > 0
                     ? 'No hay productos con esos filtros'

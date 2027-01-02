@@ -1,0 +1,88 @@
+---
+import type { CategoryPreview } from '../../lib/category-previews.ts';
+import { catalogHref, EMPTY_QUERY } from '../../lib/catalog-query.ts';
+import { categoryHref } from '../../lib/navigation.ts';
+import Icon from '../Icon.astro';
+import ProductCard from '../ProductCard.astro';
+import SectionTitle from '../SectionTitle.astro';
+
+/** The whole catalog as it opens: the first products of each category. */
+interface Props {
+    previews: readonly CategoryPreview[];
+    /** Address of the whole catalog. */
+    path: string;
+}
+
+const SHOWN = 4;
+---
+
+{
+    Astro.props.previews
+        .filter(({ products }) => products.length > 0)
+        .map(({ category, products }) => (
+            <section class="group-section" aria-labelledby={`categoria-${category.slug}`}>
+                <div class="mb-5 flex items-center justify-between gap-4">
+                    <SectionTitle id={`categoria-${category.slug}`}>{category.name}</SectionTitle>
+                    <a
+                        href={categoryHref(category)}
+                        aria-label={`Ver ${category.name}, ${category.productCount} en total`}
+                        class="inline-flex min-h-11 flex-none items-center gap-2 font-strong"
+                    >
+                        {category.productCount > SHOWN ? `Ver los ${category.productCount}` : 'Ver'}
+                        <Icon name="next" />
+                    </a>
+                </div>
+                <ul class="products row">
+                    {products.slice(0, SHOWN).map((product, index) => (
+                        <li class:list={['min-w-0', index === SHOWN - 1 && 'last']}>
+                            <ProductCard {product} level={3} />
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        ))
+}
+{/* A product without a category is only in the list. */}
+<p class="mt-12 flex justify-center">
+    <a
+        href={catalogHref({ path: Astro.props.path, query: { ...EMPTY_QUERY, sort: 'name' } })}
+        class="choice"
+    >
+        Ver todos en una sola lista
+    </a>
+</p>
+
+<style>
+    .group-section + .group-section {
+        margin-top: var(--spacing-band);
+    }
+
+    .group-section :global(.text-section) {
+        font-size: var(--text-name);
+    }
+
+    /* A phone slides the products of a category to the side. */
+    @media (width < 48rem) {
+        .row {
+            display: flex;
+            margin-inline: calc(-1 * var(--spacing-gutter));
+            padding-inline: var(--spacing-gutter);
+            overflow-x: auto;
+            scroll-padding-inline: var(--spacing-gutter);
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+
+        .row > li {
+            flex: 0 0 64%;
+            scroll-snap-align: start;
+        }
+    }
+
+    /* With three columns, the fourth would be alone in its row. */
+    @media (48rem <= width < 75rem) {
+        .last {
+            display: none;
+        }
+    }
+</style>

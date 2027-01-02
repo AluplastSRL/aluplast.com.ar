@@ -1,13 +1,16 @@
 import type { ProductPublicResponse } from '@repo/schemas';
 import { describe, expect, it } from 'vitest';
+import { usefulFilters } from '../src/lib/catalog-filters.ts';
 import {
     activeFilters,
     catalogHref,
+    EMPTY_QUERY,
     productsPath,
     readCatalogQuery
 } from '../src/lib/catalog-query.ts';
 import { formatCount, formatMeasure, formatMoney } from '../src/lib/format.ts';
 import { categorySections } from '../src/lib/navigation.ts';
+import { cardNote } from '../src/lib/product-card.ts';
 import {
     groupFinishes,
     nameVariant,
@@ -23,19 +26,21 @@ const path = '/catalogo/puertas/';
 describe('readCatalogQuery', () => {
     it('reads the filters of the address', () => {
         expect(
-            read('q= vidrio &line=linea-2000&page=2&attr.tipo=embutir&attr.tipo=rebatir')
+            read(
+                'q= vidrio &line=linea-2000&line=net&sort=-name&page=2&attr.tipo=embutir&attr.tipo=rebatir'
+            )
         ).toEqual({
             q: 'vidrio',
-            line: 'linea-2000',
+            sort: '-name',
             page: 2,
-            attributes: { 'attr.tipo': ['embutir', 'rebatir'] }
+            filters: { line: ['linea-2000', 'net'], 'attr.tipo': ['embutir', 'rebatir'] }
         });
     });
 
     it('ignores what makes no sense', () => {
-        const search = `q=${'a'.repeat(101)}&line=No Vale&page=-1&attr.tipo=<b>&attr.=x&otro=1`;
+        const search = `q=${'a'.repeat(101)}&line=No Vale&line=&sort=price&page=-1&attr.tipo=<b>&attr.=x&otro=1`;
 
-        expect(read(search)).toEqual({ q: null, line: null, page: 1, attributes: {} });
+        expect(read(search)).toEqual(EMPTY_QUERY);
     });
 });
 
@@ -53,7 +58,12 @@ describe('addresses of the catalog', () => {
 
     it('removes one filter at a time and goes back to the first page', () => {
         const facets = [
-            { key: 'line', name: 'Línea', values: [{ value: 'gamma', name: 'Gamma', count: 1 }] }
+            {
+                key: 'line',
+                name: 'Línea',
+                total: 1,
+                values: [{ value: 'gamma', name: 'Gamma', count: 1 }]
+            }
         ];
 
         const active = activeFilters({
@@ -81,25 +91,87 @@ describe('addresses of the catalog', () => {
     });
 });
 
+describe('usefulFilters', () => {
+    const facet = (name: string, total: number, counts: Readonly<Record<string, number>>) => ({
+        key: name,
+        name,
+        total,
+        values: Object.entries(counts).map(([value, count]) => ({ value, name: value, count }))
+    });
+    const namesOf = (all: ReturnType<typeof facet>[], search = '', sections: string[] = []) =>
+        usefulFilters({ facets: all, all, query: read(search), sections }).map(({ name }) => name);
+
+    it('leaves out the ones that do not divide the list', () => {
+        const all = [
+            facet('sirve', 9, { net: 6, soft: 3 }),
+            facet('un-valor', 9, { net: 9 }),
+            facet('uno-por-producto', 2, { a: 1, b: 1 }),
+            facet('los-mismos', 6, { a: 6, b: 6 }),
+            facet('secciones', 9, { 'Línea 2000': 5, 'Línea 2006': 4 })
+        ];
+
+        expect(namesOf(all, '', ['Todas', 'Línea 2000', 'Línea 2006', 'Otra'])).toEqual(['sirve']);
+    });
+
+    it('keeps the one in use, so it can be removed', () => {
+        expect(namesOf([facet('line', 9, { net: 9 })], 'line=net')).toEqual(['line']);
+    });
+
+    it('decides with the whole list and counts with the one on screen', () => {
+        const [filter] = usefulFilters({
+            facets: [facet('line', 1, { net: 1 })],
+            all: [facet('line', 9, { net: 6, soft: 2, otra: 1 })],
+            query: read('line=soft'),
+            sections: []
+        });
+
+        expect(filter).toMatchObject({
+            chosen: 1,
+            options: [
+                { value: 'net', count: 1, isChosen: false },
+                { value: 'soft', count: 0, isChosen: true }
+            ]
+        });
+    });
+});
+
+describe('cardNote', () => {
+    const product = {
+        name: 'Línea 7100 - Esquinero',
+        categories: [{ id: 'a', name: 'Mamparas', slug: 'mamparas', parentId: null }],
+        lines: ['Línea 7100', 'Línea 8000'].map((name) => ({ id: name, name, slug: 'a' }))
+    };
+
+    it('does not repeat what the name says', () => {
+        expect(cardNote({ product, showsCategory: false })).toBe('Línea 8000');
+        expect(cardNote({ product, showsCategory: true })).toBe('Mamparas');
+        expect(cardNote({ product: { ...product, lines: [] }, showsCategory: false })).toBeNull();
+    });
+});
+
 describe('categorySections', () => {
     const parent = category({ id: 'a', slug: 'a', productCount: 3 });
     const child = category({ id: 'b', slug: 'b', parentId: 'a', productCount: 2 });
     const empty = category({ id: 'c', slug: 'c', parentId: 'a', productCount: 0 });
     const alone = category({ id: 'd', slug: 'd' });
     const categories = [parent, child, empty, alone];
-    const namesFor = (current: typeof parent | null) =>
+    const hrefsFor = (current: typeof parent | null) =>
         categorySections({ categories, category: current }).map(({ href, isCurrent }) => [
             href,
             isCurrent
         ]);
 
-    it('offers the top categories and, inside one, its children with products', () => {
-        expect(namesFor(null).map(([href]) => href)).toEqual(['/catalogo/a/', '/catalogo/d/']);
-        expect(namesFor(child)).toEqual([
+    it('offers the sections with products, from the category and from any of them', () => {
+        expect(hrefsFor(parent)).toEqual([
+            ['/catalogo/a/', true],
+            ['/catalogo/b/', false]
+        ]);
+        expect(hrefsFor(child)).toEqual([
             ['/catalogo/a/', false],
             ['/catalogo/b/', true]
         ]);
-        expect(namesFor(alone)).toEqual([]);
+        expect(hrefsFor(alone)).toEqual([]);
+        expect(hrefsFor(null)).toEqual([]);
     });
 });
 

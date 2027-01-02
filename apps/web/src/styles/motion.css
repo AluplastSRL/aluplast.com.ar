@@ -33,6 +33,11 @@
         view-transition-name: header;
     }
 
+    /* Apart from the products, which move under it. */
+    .filter-bar {
+        view-transition-name: filter-bar;
+    }
+
     .site-header[data-ready] {
         transition: background-color var(--time-calm);
     }
@@ -139,6 +144,10 @@
         /* Part of the header leaves with the page, and its content stays centred in the rest. */
         .site-header {
             top: calc(-1 * var(--spacing-header-cut));
+        }
+
+        .filter-bar {
+            top: calc(var(--spacing-header) - var(--spacing-header-cut) + 0.75rem);
         }
 
         .site-header > :first-child {

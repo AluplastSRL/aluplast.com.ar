@@ -54,16 +54,21 @@ export const topCategories = (
 export const categoryHref = ({ slug }: Pick<CategoryPublicResponse, 'slug'>): string =>
     buildPagePath({ kind: 'category', slug });
 
-/** Category offered next to a list of products. */
+/** Category offered over a list of products. */
 export interface CategorySection extends NavigationLink {
-    readonly total: number;
     readonly isCurrent: boolean;
 }
 
-/**
- * Categories to go to from a catalog page: the top ones or, inside one, it and its children.
- * A category without children has nothing else to offer.
- */
+/** Top category of a page: the category itself or the one that contains it. */
+export const rootOf = ({
+    categories,
+    category
+}: {
+    readonly categories: readonly CategoryPublicResponse[];
+    readonly category: CategoryPublicResponse;
+}): CategoryPublicResponse => categories.find(({ id }) => id === category.parentId) ?? category;
+
+/** Sections inside the top category of a page, after the whole of it. Empty if it has none. */
 export function categorySections({
     categories,
     category
@@ -71,17 +76,15 @@ export function categorySections({
     readonly categories: readonly CategoryPublicResponse[];
     readonly category: CategoryPublicResponse | null;
 }): CategorySection[] {
-    const sectionOf = (item: CategoryPublicResponse): CategorySection => ({
-        name: item.name,
-        href: categoryHref(item),
-        total: item.productCount,
-        isCurrent: item.id === category?.id
-    });
-    if (category === null) return topCategories(categories).map(sectionOf);
-    const root = categories.find(({ id }) => id === category.parentId) ?? category;
+    if (category === null) return [];
+    const root = rootOf({ categories, category });
     const children = categories.filter(
         ({ parentId, productCount }) => parentId === root.id && productCount > 0
     );
     if (children.length === 0) return [];
-    return [{ ...sectionOf(root), name: 'Todos' }, ...children.map(sectionOf)];
+    return [root, ...children].map((item) => ({
+        name: item === root ? 'Todas' : item.name,
+        href: categoryHref(item),
+        isCurrent: item.id === category.id
+    }));
 }
