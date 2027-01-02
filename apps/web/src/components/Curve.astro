@@ -2,13 +2,17 @@
 /** Soft edge between two sections, with the color of the one below. */
 interface Props {
     class?: string;
+    /** Rises towards the left, so two edges in a row are not the same. */
+    isMirrored?: boolean;
 }
+
+const { class: className, isMirrored = false } = Astro.props;
 ---
 
 <svg
     viewBox="0 0 1440 48"
     preserveAspectRatio="none"
     aria-hidden="true"
-    class:list={['-mb-px block h-curve w-full', Astro.props.class]}
+    class:list={['-mb-px block h-curve w-full', isMirrored && '-scale-x-100', className]}
     ><path fill="currentColor" d="M0 44C400 44 760 8 1440 6V49H0Z"></path></svg
 >

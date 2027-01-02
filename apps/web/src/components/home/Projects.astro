@@ -3,13 +3,17 @@ import { responsiveImage } from '@repo/media';
 import { buildPagePath, type ProjectPublicResponse } from '@repo/schemas';
 import { firstImage } from '../../lib/home-selection.ts';
 import { PATHS } from '../../lib/navigation.ts';
+import type { SectionTone } from '../../lib/section-edges.ts';
 import Icon from '../Icon.astro';
 import Picture from '../Picture.astro';
+import SectionEdge from '../SectionEdge.astro';
 import SectionTitle from '../SectionTitle.astro';
 
 /** Featured projects: a large picture and the small ones that change it. */
 interface Props {
     projects: readonly ProjectPublicResponse[];
+    /** Background of the next section. */
+    next: SectionTone;
 }
 
 const items = Astro.props.projects.flatMap(({ title, slug, media }) => {
@@ -47,7 +51,7 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
                 ))
             }
         </div>
-        <div class="shade" aria-hidden="true"></div>
+        <div class="title-row relative">
         <div class="page-width relative flex flex-wrap items-end justify-between gap-4.5 pb-6.5">
             <p aria-live="polite" class="max-w-title text-title">
                 <a href={first?.href} data-title class="underlined">{first?.title}</a>
@@ -65,9 +69,11 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
                 )
             }
         </div>
+        </div>
         {
             items.length > 1 && (
-                <ul class="controls page-width relative gap-3 overflow-x-auto pt-1.5 pb-band">
+                <div class="bar relative">
+                <ul class="controls page-width gap-3 overflow-x-auto pt-5 pb-5">
                     {items.map(({ title, href, image }, index) => (
                         <li class="flex-none">
                             <button
@@ -83,8 +89,10 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
                         </li>
                     ))}
                 </ul>
+                </div>
             )
         }
+        <SectionEdge tone={Astro.props.next} />
     </project-gallery>
 </section>
 
@@ -109,12 +117,50 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
         display: flex;
     }
 
+    /* The shadow of the title ends where the bar starts: one over the other would hide the photo. */
+    .title-row::before {
+        content: "";
+        position: absolute;
+        inset: -10rem 0 0;
+        background: linear-gradient(to top, var(--color-veil), var(--color-veil) 5rem, var(--color-veil-none));
+    }
+
+    /* Dark glass behind the small pictures: it tells them apart, and the photo is seen through it. */
+    .bar {
+        padding-bottom: var(--spacing-curve);
+        border-top: 1px solid color-mix(in srgb, var(--color-on-dark) 35%, transparent);
+        background: var(--color-veil-middle);
+        backdrop-filter: blur(3px);
+    }
+
+    :global(html:not(.js)) .bar {
+        border: 0;
+        background: none;
+        backdrop-filter: none;
+    }
+
+    .thumb {
+        box-shadow: 0 0 0 1px var(--color-on-dark);
+        filter: brightness(0.7);
+        transition:
+            filter var(--time-calm),
+            scale var(--time-calm);
+    }
+
+    .thumb:hover,
+    .thumb:focus-visible {
+        filter: none;
+    }
+
     .thumb[aria-pressed="true"] {
         box-shadow: 0 0 0 3px var(--color-on-dark);
+        filter: none;
+        scale: 1.06;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .picture {
+        .picture,
+        .thumb {
             transition: none;
         }
     }

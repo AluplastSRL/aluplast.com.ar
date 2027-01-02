@@ -118,10 +118,15 @@
         }
 
         /* Taller than its section, so it can move slower than the page. */
-        .drifts > img {
-            height: 118%;
+        .drifts > :is(img, video) {
+            height: var(--drift-height, 118%);
             animation: drift linear both;
             animation-timeline: view();
+        }
+
+        .drifts.deep {
+            --drift-height: 145%;
+            --drift-start: -30%;
         }
 
         /* The leaves of the drawn window slide open as the page goes down. */
@@ -170,7 +175,7 @@
 /* Of its own height: it always covers its section. */
 @keyframes drift {
     from {
-        transform: translateY(-13%);
+        transform: translateY(var(--drift-start, -13%));
     }
 
     to {

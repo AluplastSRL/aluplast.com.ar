@@ -1,5 +1,19 @@
 # Progreso
 
+## 02/01/2027: cambios del inicio pedidos por el responsable (S9)
+
+- **Empresas:** avanzan de a una, con dos segundos de pausa. La del centro es más grande y a color, las dos de al lado a mitad de color y el resto en gris. Botón de pausa con ícono, y enlace al sitio de cada empresa (27 de 36 encontrados).
+- **Noticias:** nueva composición con fotos. Las publicaciones de redes tienen página propia, con enlace a la original. Migración `0003_news_pages`: toda novedad tiene dirección. El panel permite cargarles fotos.
+- **Trayectoria:** más alta, con foto o video de fondo que se elige en el panel y que se mueve más lento que la página.
+- **Preguntas:** diez, redactadas con datos publicados por Aluplast. Faltan validar (`docs/36`).
+- **Detalles:** franja oscura detrás de las miniaturas de obras, curvas entre secciones, títulos más gruesos con línea roja, WhatsApp en verde con su símbolo, redes con íconos en una línea y botón para volver arriba desde el 20 % de la página.
+- **Datos locales:** tres noticias llevan fotos del catálogo solo para ver el diseño; no son las de esas publicaciones. También se cargaron localmente las preguntas, los datos de las empresas y la foto de la planta.
+- **Revisión independiente:** ocho hallazgos, corregidos. El principal: con el teclado, el foco caía en logos fuera de la pantalla; ahora el logo enfocado va al centro. Se agregó una prueba de la migración con datos anteriores.
+- **Mediciones**, en celular con red y procesador limitados: contenido principal del inicio en 0,7 s y saltos de 0,001 al recorrerlo. Contraste medido con fotos blancas de 320 a 2560 px.
+- **Evidencia:** lint, controles, tipos, unitarias, build, integración (179 pruebas) y 41 pruebas de navegador aprobadas. La imagen de Docker del sitio se construye.
+- **Sin verificar:** Firefox, Safari, teléfonos reales, lector de pantalla y un video real de fondo en Trayectoria.
+- **Bloqueo:** las fotos originales de Facebook ya no se pueden descargar. Hacen falta los archivos o el acceso a la cuenta.
+
 ## 02/01/2027: el sitio institucional vuelve a los bocetos (S8)
 
 - El responsable marcó que el diseño se había alejado de los bocetos. Se compararon lado a lado inicio, catálogo, ficha y pedido, y se corrigieron las diferencias. Las páginas sin boceto siguen el mismo estilo.

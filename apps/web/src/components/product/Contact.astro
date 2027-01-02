@@ -5,7 +5,7 @@ import { formatMoney } from '../../lib/format.ts';
 import { inquiryMessage } from '../../lib/inquiry.ts';
 import { PATHS } from '../../lib/navigation.ts';
 import { AVAILABILITY_NAMES, nameVariant } from '../../lib/product-view.ts';
-import Icon from '../Icon.astro';
+import NetworkIcon from '../NetworkIcon.astro';
 
 /** Combinations, models and measures to choose, and the two ways to ask for the product. */
 interface Props {
@@ -157,7 +157,7 @@ const measures = [
                     })}
                     class="inline-flex min-h-11 items-center gap-2.5 font-strong"
                 >
-                    <Icon name="whatsapp" />
+                    <NetworkIcon name="whatsapp" />
                     Consultar por WhatsApp
                 </a>
             </div>

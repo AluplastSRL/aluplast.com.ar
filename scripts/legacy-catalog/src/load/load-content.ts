@@ -1,6 +1,8 @@
 import {
     branchAdminResponseSchema,
     branchListResponseSchema,
+    faqAdminResponseSchema,
+    faqListResponseSchema,
     newsItemAdminDetailSchema,
     newsItemListResponseSchema,
     type PublicationStatus,
@@ -20,7 +22,7 @@ import type { MediaLoader } from './files.ts';
 import type { Journal } from './journal.ts';
 import type { ContentPlan } from './plan-content.ts';
 
-/** The old site does not say the name of any of them. */
+/** For the logo of a company whose name is not known. */
 const PARTNER_ALT = 'Logo de una empresa que confía en Aluplast';
 
 /** Title of a block with a picture. */
@@ -86,7 +88,7 @@ export async function ensurePublished<TRow extends Row>({
     }
 }
 
-/** Loads projects, news, services, branches, partners and the fixed blocks. */
+/** Loads projects, news, services, branches, partners, questions and the fixed blocks. */
 export async function loadContent({
     context,
     plan
@@ -180,17 +182,32 @@ export async function loadContent({
         schema: partnerListResponseSchema
     });
     for (const { values, logoUrl } of plan.partners) {
-        // They have no name: the logo is what tells them apart, and none exists without it.
-        const logoMediaId = await coverOf(logoUrl, PARTNER_ALT);
+        // Some have no name: the logo is what tells them apart, and none exists without it.
+        const logoMediaId = await coverOf(logoUrl, values.name ?? PARTNER_ALT);
         if (logoMediaId === null) continue;
         await ensurePublished({
             context,
             what: 'Empresas',
             path: '/admin/partners',
-            name: logoUrl,
+            name: values.name ?? logoUrl,
             existing: partners.find((partner) => partner.logoMediaId === logoMediaId),
             schema: partnerAdminResponseSchema,
             prepare: async () => ({ ...values, logoMediaId })
+        });
+    }
+
+    const faqs = await api.listWithTrash({ path: '/admin/faqs', schema: faqListResponseSchema });
+    for (const values of plan.faqs) {
+        await ensurePublished({
+            context,
+            what: 'Preguntas',
+            path: '/admin/faqs',
+            name: values.question,
+            existing: faqs.find(
+                ({ site, question }) => site === values.site && question === values.question
+            ),
+            schema: faqAdminResponseSchema,
+            prepare: async () => values
         });
     }
 

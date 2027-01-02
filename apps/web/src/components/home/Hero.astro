@@ -1,10 +1,12 @@
 ---
 import type { MediaPublic, SiteContentData } from '@repo/schemas';
+import { backgroundVideo } from '../../lib/content.ts';
 import { PATHS } from '../../lib/navigation.ts';
 import ButtonLink from '../ButtonLink.astro';
 import Curve from '../Curve.astro';
 import Icon from '../Icon.astro';
-import Picture from '../Picture.astro';
+import SectionBackdrop from '../SectionBackdrop.astro';
+import VideoToggle from '../VideoToggle.astro';
 
 /** Cover of the home: its picture and, when there is one, a silent video over it. */
 interface Props {
@@ -16,19 +18,11 @@ interface Props {
 const { content, image, video } = Astro.props;
 const main = content?.primaryLink ?? { label: 'Solicitar presupuesto', href: PATHS.order };
 const second = content?.secondaryLink ?? { label: 'Ver catálogo', href: PATHS.catalog };
-/** A YouTube video cannot be a background: it brings its own controls. */
-const background = video?.kind === 'video' && video.provider !== 'youtube' ? video : null;
+const background = backgroundVideo({ video });
 ---
 
 <section class="cover on-dark relative flex min-h-svh flex-col justify-end overflow-clip bg-night text-on-dark">
-    <div class="backdrop drifts">{image && <Picture media={image} alt="" isPriority />}</div>
-    {
-        background && (
-            <cover-video class="backdrop">
-                <video src={background.url} muted loop playsinline preload="none" aria-hidden="true" />
-            </cover-video>
-        )
-    }
+    <SectionBackdrop {image} video={background} isPriority />
     <div class="backdrop cover-veil" aria-hidden="true"></div>
     <div
         class="page-width relative pt-band pb-section"
@@ -48,26 +42,8 @@ const background = video?.kind === 'video' && video.provider !== 'youtube' ? vid
             <ButtonLink href={second.href} look="outline">
                 {second.label}<Icon name="next" />
             </ButtonLink>
-            {
-                background && (
-                    <button
-                        type="button"
-                        data-cover-toggle
-                        aria-label="Pausar el video de fondo"
-                        class="round-button sm:ml-auto"
-                        hidden
-                    >
-                        <span data-when="playing"><Icon name="pause" /></span>
-                        <span data-when="paused" hidden><Icon name="play" /></span>
-                    </button>
-                )
-            }
+            {background && <VideoToggle class="sm:ml-auto" />}
         </div>
     </div>
     <Curve class="absolute bottom-0 left-0 text-canvas" />
 </section>
-
-<script>
-    import { defineCoverVideo } from '../../scripts/cover-video.ts';
-    defineCoverVideo();
-</script>

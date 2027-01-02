@@ -40,9 +40,14 @@ export const SITE_CONTENT_SCHEMAS = {
         primaryLink: linkSchema.nullable(),
         secondaryLink: linkSchema.nullable()
     }),
-    /** Company figures, such as years, people and square metres. */
+    /**
+     * Company figures, such as years, people and square metres, over a photo or a silent video.
+     * The files have a default because the first blocks were saved without them.
+     */
     track_record: z.strictObject({
         title: nameSchema.nullable(),
+        imageMediaId: idSchema.nullable().default(null),
+        videoMediaId: idSchema.nullable().default(null),
         figures: z
             .array(z.strictObject({ value: singleLine({ max: 40 }), label: nameSchema }))
             .max(6)

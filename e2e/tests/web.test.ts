@@ -81,6 +81,21 @@ test('the menu is clear over the cover of the home and dark once the page moves'
     await expect(header).toHaveCSS('background-color', 'rgb(18, 19, 21)');
 });
 
+test('a button goes back to the start of the page, once a part of it has passed', async ({
+    page
+}) => {
+    await page.goto(`${WEB_URL}/`);
+    const up = page.getByRole('button', { name: 'Volver arriba' });
+    await expect(up).toBeHidden();
+
+    await page.mouse.wheel(0, 3000);
+    await up.click();
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(up).toBeHidden();
+    await expect(page.getByRole('main')).toBeFocused();
+});
+
 test('addresses end in a slash and an unknown one says so', async ({ page, request }) => {
     const health = await request.get(`${WEB_URL}/health`, { maxRedirects: 0 });
     expect(health.status()).toBe(301);

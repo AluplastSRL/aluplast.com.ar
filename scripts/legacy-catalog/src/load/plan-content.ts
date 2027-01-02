@@ -1,5 +1,6 @@
 import {
     type BranchInsert,
+    type FaqInsert,
     type NewsItemInsert,
     type PartnerInsert,
     type ProjectInsert,
@@ -11,7 +12,9 @@ import {
 import type { ContentRecord } from '../schemas.ts';
 import { ORIGIN } from '../urls.ts';
 import type { Manifests } from './manifests.ts';
-import { toSlug } from './text.ts';
+import { planFaqs } from './plan-faqs.ts';
+import { partnerDetails } from './plan-partners.ts';
+import { toPostSlug, toSlug } from './text.ts';
 
 export interface PlannedProject {
     readonly values: ProjectInsert;
@@ -45,6 +48,7 @@ export interface ContentPlan {
     readonly services: readonly PlannedService[];
     readonly branches: readonly BranchInsert[];
     readonly partners: readonly PlannedPartner[];
+    readonly faqs: readonly FaqInsert[];
     readonly blocks: readonly PlannedBlock[];
 }
 
@@ -242,6 +246,7 @@ export function planContent({ manifests }: { readonly manifests: Manifests }): C
             kind: 'social_post',
             site: 'institutional',
             title: record.title.trim(),
+            slug: toPostSlug({ title: record.title }),
             socialNetwork: 'facebook',
             externalUrl: textOf(record, 'externalUrl') ?? record.sourceUrl,
             summary: textOf(record, 'text'),
@@ -250,8 +255,11 @@ export function planContent({ manifests }: { readonly manifests: Manifests }): C
         services: services === undefined ? [] : planServices(services),
         branches: ofType('branch').map((record, position) => toBranch({ record, position })),
         partners: ofType('partner').flatMap(({ mediaUrls: [logoUrl] }, position) =>
-            logoUrl === undefined ? [] : [{ values: { position }, logoUrl }]
+            logoUrl === undefined
+                ? []
+                : [{ values: { ...partnerDetails({ logoUrl }), position }, logoUrl }]
         ),
+        faqs: planFaqs(),
         blocks: planBlocks(manifests)
     };
 }

@@ -29,7 +29,8 @@ import { mediaAdminResponseSchema, mediaPublicSchema } from '../media/media.sche
 const newsSummarySchema = freeText({ max: 5000 });
 
 /**
- * Own article, with its page, or social network post, which only links to the network.
+ * Own article, or social network post. Both have a page in the site, and the page of a post also
+ * links to the original.
  * `publishedAt` is the date shown to visitors and can be edited.
  */
 export const newsItemSchema = z.object({
@@ -37,7 +38,7 @@ export const newsItemSchema = z.object({
     site: siteSchema,
     kind: newsKindSchema,
     title: nameSchema,
-    slug: slugSchema.nullable(),
+    slug: slugSchema,
     summary: newsSummarySchema.nullable(),
     body: markdownSchema.nullable(),
     category: nameSchema.nullable(),
@@ -70,10 +71,11 @@ export const newsArticleInsertSchema = common
     .strict();
 export type NewsArticleInsert = z.input<typeof newsArticleInsertSchema>;
 
-/** Social network post. It has no page: visitors go to the original. */
+/** Social network post: its text is the summary, and its page links to the original. */
 export const newsSocialPostInsertSchema = common
     .extend({
         kind: z.literal('social_post'),
+        slug: slugSchema,
         socialNetwork: socialNetworkSchema,
         externalUrl: webUrlSchema
     })
@@ -85,7 +87,10 @@ export const newsItemInsertSchema = z.discriminatedUnion('kind', [
 ]);
 export type NewsItemInsert = z.infer<typeof newsItemInsertSchema>;
 
-/** Only articles are edited. A post stays as it was published in its network. */
+/**
+ * Only articles are edited. The text of a post stays as it was published in its network, and only
+ * its gallery changes, because the addresses of its photos there expire.
+ */
 export const newsItemUpdateSchema = newsArticleInsertSchema
     .omit({ site: true, kind: true })
     .partial()
@@ -125,7 +130,7 @@ export const newsItemPublicResponseSchema = z
         id: idSchema,
         kind: newsKindSchema,
         title: nameSchema,
-        slug: slugSchema.nullable(),
+        slug: slugSchema,
         summary: newsSummarySchema.nullable(),
         body: markdownSchema.nullable(),
         category: nameSchema.nullable(),

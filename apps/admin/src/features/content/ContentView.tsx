@@ -12,6 +12,7 @@ export function ContentView<TRow extends ContentRow>({
     user,
     row,
     note,
+    isBlocked = false,
     children
 }: {
     readonly section: ContentKind<TRow>;
@@ -19,11 +20,13 @@ export function ContentView<TRow extends ContentRow>({
     readonly row: TRow;
     /** Why it cannot be edited. */
     readonly note: string;
+    /** True while something of the page is not saved. */
+    readonly isBlocked?: boolean;
     readonly children: ReactNode;
 }) {
     return (
         <>
-            <ContentHeader section={section} user={user} row={row} />
+            <ContentHeader section={section} user={user} row={row} isBlocked={isBlocked} />
             <Stack>
                 <Callout tone="info">{note}</Callout>
                 {children}

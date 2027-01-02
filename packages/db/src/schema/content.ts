@@ -60,7 +60,7 @@ export const newsItems = pgTable(
         site: siteEnum().notNull(),
         kind: newsKindEnum().notNull(),
         title: text().notNull(),
-        slug: text(),
+        slug: text().notNull(),
         summary: text(),
         body: text(),
         category: text(),
@@ -77,9 +77,9 @@ export const newsItems = pgTable(
         check(
             'news_items_fields_by_kind',
             sql`case ${table.kind}
-                when 'article' then ${table.slug} is not null and ${table.body} is not null
+                when 'article' then ${table.body} is not null
                     and ${table.socialNetwork} is null and ${table.externalUrl} is null
-                else ${table.slug} is null and ${table.body} is null
+                else ${table.body} is null
                     and ${table.socialNetwork} is not null and ${table.externalUrl} is not null
             end`
         )

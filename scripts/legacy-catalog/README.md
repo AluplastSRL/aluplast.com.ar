@@ -67,7 +67,7 @@ En una API local la contraseña es `Password123!`. Fuera de esta máquina no hay
 - **Precios:** el único del sitio anterior no está confirmado.
 - **Combinaciones deducidas del nombre de una foto:** solo las diez publicadas, y como «a consultar».
 - **Redirecciones:** dependen de Search Console. La dirección anterior queda anotada en cada publicación.
-- **Imágenes de las novedades:** son de Facebook y sus direcciones vencen.
+- **Imágenes de las novedades:** son de Facebook y sus direcciones vencieron. Se suben en el panel, en cada publicación.
 - **Archivos en otros sitios:** un PDF y un video.
 - **Textos de las categorías:** varios están repetidos o equivocados en el sitio anterior.
 

@@ -175,6 +175,7 @@ describe('news', () => {
         kind: 'social_post',
         site: 'institutional',
         title: 'Publicación',
+        slug: 'publicacion',
         socialNetwork: 'facebook',
         externalUrl: 'https://www.facebook.com/reel/1/'
     };
@@ -185,7 +186,7 @@ describe('news', () => {
     });
 
     it('rejects fields of the other kind', () => {
-        expect(newsItemInsertSchema.safeParse({ ...post, slug: 'a' }).success).toBe(false);
+        expect(newsItemInsertSchema.safeParse({ ...post, body: 'a' }).success).toBe(false);
         expect(newsItemInsertSchema.safeParse({ ...article, externalUrl: null }).success).toBe(
             false
         );

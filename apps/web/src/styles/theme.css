@@ -35,9 +35,12 @@
     --color-veil-strong: rgb(17 18 20 / 0.9);
     --photo-tone: saturate(0.7);
 
-    /* Red: only for the main action */
+    /* Red: the main action and the line at the end of a title */
     --color-action: #d4330f;
     --color-on-action: #ffffff;
+
+    /* Green of WhatsApp, a little darker so its white symbol is told apart (3.1:1) */
+    --color-whatsapp: #1da851;
 
     /* Blue: focus and details */
     --color-accent: #0b4a7c;
@@ -94,6 +97,7 @@
     --font-weight-emphasis: 500;
     --font-weight-strong: 600;
     --font-weight-title: 700;
+    --font-weight-heavy: 800;
 
     /* Shape */
     --radius-*: initial;
@@ -134,7 +138,6 @@
     --time-quick: 0.2s;
     --time-calm: 0.4s;
     --time-slow: 0.9s;
-    --time-strip: 70s;
 
     /* What goes over what */
     --layer-float: 10;

@@ -2,7 +2,7 @@
 import { PAGE_SEGMENTS } from '@repo/schemas';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ButtonLink from '../components/ButtonLink.astro';
-import Icon from '../components/Icon.astro';
+import NetworkIcon from '../components/NetworkIcon.astro';
 import Form from '../components/order/Form.astro';
 import Line from '../components/order/Line.astro';
 import Page from '../layouts/Page.astro';
@@ -92,7 +92,7 @@ const steps = [
                         {
                             whatsapp && (
                                 <ButtonLink href={whatsappHref({ phone: whatsapp })} look="outline">
-                                    <Icon name="whatsapp" />
+                                    <NetworkIcon name="whatsapp" />
                                     Escribir por WhatsApp
                                 </ButtonLink>
                             )

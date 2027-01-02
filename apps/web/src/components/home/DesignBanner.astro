@@ -4,18 +4,22 @@ import logo from '../../assets/aluplast-design.png';
 import anniversary from '../../assets/seal-50-years.png';
 import award from '../../assets/seal-buen-diseno.png';
 import { PATHS } from '../../lib/navigation.ts';
+import type { SectionTone } from '../../lib/section-edges.ts';
 import ButtonLink from '../ButtonLink.astro';
 import Icon from '../Icon.astro';
 import Picture from '../Picture.astro';
+import SectionEdge from '../SectionEdge.astro';
 
 /** Presents the Design site. */
 interface Props {
     content: SiteContentData['design_banner'];
     image: MediaPublic | null;
     designUrl: string;
+    /** Background of the next section. */
+    next: SectionTone;
 }
 
-const { content, image, designUrl } = Astro.props;
+const { content, image, designUrl, next } = Astro.props;
 const link = content.link ?? { label: 'Conocer Aluplast Design', href: designUrl };
 const seals = [
     { image: anniversary, alt: '50 años de trayectoria' },
@@ -61,6 +65,7 @@ const seals = [
             }
         </div>
     </div>
+    <SectionEdge tone={next} isMirrored />
 </section>
 
 <style>

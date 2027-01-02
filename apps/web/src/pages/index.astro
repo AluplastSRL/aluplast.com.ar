@@ -16,6 +16,7 @@ import Page from '../layouts/Page.astro';
 import { markUnavailable } from '../lib/api.ts';
 import { getSiteSettings } from '../lib/env.ts';
 import { loadHome } from '../lib/home.ts';
+import { toneAfter } from '../lib/section-edges.ts';
 import { findMedia, loadSite } from '../lib/site.ts';
 import { companyData } from '../lib/structured-data.ts';
 
@@ -28,6 +29,18 @@ const { webUrl } = getSiteSettings();
 // The same texts that the panel offers while nobody writes one.
 const written = defaultSeo({ name: DEFAULT_TITLE, texts: [hero?.subtitle, site.contents.about?.body] });
 const mediaOf = (id: string | null | undefined) => findMedia({ media: site.media, id });
+const factoryVideo = mediaOf(video?.videoMediaId);
+const sections = [
+    { name: 'design', tone: 'dark', isShown: banner !== undefined },
+    { name: 'projects', tone: 'canvas', isShown: (home?.projects.length ?? 0) > 0 },
+    { name: 'reviews', tone: 'surface', isShown: (home?.reviews.length ?? 0) > 0 },
+    { name: 'news', tone: 'canvas', isShown: (home?.news.length ?? 0) > 0 },
+    { name: 'video', tone: 'dark', isShown: factoryVideo !== null },
+    { name: 'record', tone: 'dark', isShown: (track_record?.figures.length ?? 0) > 0 },
+    { name: 'faqs', tone: 'surface', isShown: (home?.faqs.length ?? 0) > 0 },
+    { name: 'partners', tone: 'canvas', isShown: (home?.partners.length ?? 0) > 0 }
+] as const;
+const after = (name: (typeof sections)[number]['name']) => toneAfter({ sections, name });
 if (!site.isAvailable) {
     markUnavailable({ response: Astro.response });
 }
@@ -53,19 +66,28 @@ if (!site.isAvailable) {
                         content={banner}
                         image={mediaOf(banner.imageMediaId)}
                         designUrl={getSiteSettings().designUrl}
+                        next={after('design')}
                     />
                 )}
-                {home.projects.length > 0 && <Projects projects={home.projects} />}
+                {home.projects.length > 0 && <Projects projects={home.projects} next={after('projects')} />}
                 {home.reviews.length > 0 && <Reviews reviews={home.reviews} />}
                 {home.news.length > 0 && <News items={home.news} />}
                 {video && (
                     <FactoryVideo
                         content={video}
-                        video={mediaOf(video.videoMediaId)}
+                        video={factoryVideo}
                         poster={mediaOf(video.posterMediaId)}
+                        next={after('video')}
                     />
                 )}
-                {track_record && <TrackRecord content={track_record} />}
+                {track_record && (
+                    <TrackRecord
+                        content={track_record}
+                        image={mediaOf(track_record.imageMediaId)}
+                        video={mediaOf(track_record.videoMediaId)}
+                        next={after('record')}
+                    />
+                )}
                 {home.faqs.length > 0 && <Faqs faqs={home.faqs} />}
                 {home.partners.length > 0 && <Partners partners={home.partners} />}
             </>

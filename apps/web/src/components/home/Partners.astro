@@ -1,107 +1,156 @@
 ---
 import type { PartnerPublicResponse } from '@repo/schemas';
-import { partnerStrips } from '../../lib/partner-strips.ts';
+import { distanceTo, logoPlaceOf } from '../../scripts/carousel-position.ts';
+import Icon from '../Icon.astro';
 import Picture from '../Picture.astro';
 import SectionTitle from '../SectionTitle.astro';
 
-/** Logos of the companies that trust Aluplast, in two strips that move in opposite ways. */
+/**
+ * Logos of the companies that trust Aluplast. They go ahead one by one, and the one in the centre
+ * is larger and in color. Without movement they are all seen at once.
+ */
 interface Props {
     partners: readonly PartnerPublicResponse[];
 }
 
+/** With fewer logos they stay still: they would not fill the row. */
+const MIN_MOVING = 9;
+
 const { partners } = Astro.props;
-const { isMoving, strips, copies } = partnerStrips({ partners });
-const names = partners.flatMap(({ name }) => (name === null ? [] : [name]));
+const total = partners.length;
+const isMoving = total >= MIN_MOVING;
+const items = partners.map(({ name, logo, websiteUrl }, index) => {
+    const distance = distanceTo({ index, active: 0, total });
+    return {
+        logo,
+        name,
+        href: websiteUrl,
+        label: name ?? (websiteUrl && new URL(websiteUrl).hostname.replace(/^www\./, '')),
+        place: logoPlaceOf({ distance, total }),
+        style: `--distance: ${distance}; --side: ${Math.sign(distance)}`
+    };
+});
 ---
 
-<section aria-labelledby="empresas" class="pt-section pb-band">
-    <partner-strip class="block" data-moving={isMoving || undefined}>
-        <div class="reveals page-width mb-8 flex flex-wrap items-end justify-between gap-4">
+<section aria-labelledby="empresas" class="overflow-clip pt-section pb-band">
+    <partner-carousel class="block" data-moving={isMoving || undefined}>
+        <div class="reveals page-width mb-8 flex items-end justify-between gap-5">
             <SectionTitle id="empresas">Empresas que confían en Aluplast</SectionTitle>
             {
                 isMoving && (
-                    <button type="button" data-toggle class="toggle underlined py-2.5 font-strong">
-                        Pausar el movimiento
+                    <button
+                        type="button"
+                        data-toggle
+                        aria-label="Pausar el movimiento"
+                        class="toggle round-button"
+                    >
+                        <span data-when="playing"><Icon name="pause" /></span>
+                        <span data-when="paused" hidden><Icon name="play" /></span>
                     </button>
                 )
             }
         </div>
-        {names.length > 0 && <p class="sr-only">{names.join(', ')}</p>}
-        <div class="grid grid-cols-1 gap-6" aria-hidden="true">
+        <ul class="logos">
             {
-                strips.map((strip) => (
-                    <div class="strip">
-                        {Array.from({ length: copies }, () => (
-                            <div class="logos">
-                                {strip.map(({ logo }) => (
-                                    <Picture
-                                        sizes="9rem"
-                                        media={logo}
-                                        alt=""
-                                        class="size-33 flex-none rounded-pill bg-surface object-contain"
-                                    />
-                                ))}
-                            </div>
-                        ))}
-                    </div>
+                items.map(({ logo, name, href, label, place, style }) => (
+                    <li data-logo data-place={place} {style} class="logo">
+                        {href ? (
+                            <a {href} class="block rounded-pill">
+                                <Picture media={logo} alt={label ?? ''} sizes="11rem" class="picture" />
+                            </a>
+                        ) : (
+                            <Picture media={logo} alt={name ?? ''} sizes="11rem" class="picture" />
+                        )}
+                    </li>
                 ))
             }
-        </div>
-    </partner-strip>
+        </ul>
+    </partner-carousel>
 </section>
 
 <style>
     .logos {
+        --logo: 8.25rem;
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        --gap: 1.75rem;
-        gap: var(--gap);
+        gap: 1.75rem;
         padding-inline: var(--spacing-gutter);
     }
 
-    .logos + .logos,
+    .logo {
+        flex: none;
+        width: var(--logo);
+        height: var(--logo);
+        filter: grayscale(1);
+    }
+
+    .logo:hover,
+    .logo:focus-within {
+        filter: none;
+    }
+
+    .logo :global(.picture) {
+        width: var(--logo);
+        height: var(--logo);
+        border-radius: var(--radius-pill);
+        background: var(--color-surface);
+        object-fit: contain;
+    }
+
     .toggle {
         display: none;
     }
 
-    /* Only with the script: without it nothing could stop the movement. */
+    /* Only with the script, which also stops it. */
     @media (prefers-reduced-motion: no-preference) {
         :global(.js) [data-moving] .toggle {
-            display: block;
-        }
-
-        :global(.js) [data-moving] .strip {
-            display: flex;
-            overflow: clip;
+            display: inline-flex;
         }
 
         :global(.js) [data-moving] .logos {
-            display: flex;
-            flex: none;
-            flex-wrap: nowrap;
-            padding-inline: 0 var(--gap);
-            animation: pass var(--time-strip) linear infinite;
+            position: relative;
+            display: block;
+            height: calc(var(--logo) * 1.5);
+            padding: 0;
         }
 
-        :global(.js) [data-moving] .strip:nth-child(2) .logos {
-            animation-direction: reverse;
+        :global(.js) [data-moving] .logo {
+            --scale: 1;
+            position: absolute;
+            top: calc(var(--logo) * 0.25);
+            left: calc(50% - var(--logo) / 2);
+            transform: translateX(
+                    calc(var(--distance) * (var(--logo) + 1.75rem) + var(--side) * 1.25rem)
+                )
+                scale(var(--scale));
+            transition:
+                transform var(--time-slow) var(--ease-out-soft),
+                filter var(--time-slow),
+                opacity var(--time-calm);
         }
 
-        :global(.js) [data-moving] .strip:hover .logos,
-        :global(.js) [data-moving][data-paused] .logos {
-            animation-play-state: paused;
+        :global(.js) [data-moving] .logo[data-place="active"] {
+            --scale: 1.35;
+            filter: none;
         }
-    }
 
-    @keyframes pass {
-        to {
-            transform: translateX(-100%);
+        :global(.js) [data-moving] .logo[data-place="near"]:not(:hover, :focus-within) {
+            filter: grayscale(0.5);
+        }
+
+        /*
+         * The ends of the row, where a logo goes from one side to the other. They are still there
+         * for a screen reader and for the keyboard, which brings each one to the centre.
+         */
+        :global(.js) [data-moving] .logo[data-place="hidden"] {
+            opacity: 0;
+            pointer-events: none;
         }
     }
 </style>
 
 <script>
-    import { definePartnerStrip } from '../../scripts/partner-strip.ts';
-    definePartnerStrip();
+    import { definePartnerCarousel } from '../../scripts/partner-carousel.ts';
+    definePartnerCarousel();
 </script>

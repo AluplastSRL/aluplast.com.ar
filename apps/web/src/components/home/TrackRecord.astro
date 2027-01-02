@@ -1,28 +1,58 @@
 ---
-import type { SiteContentData } from '@repo/schemas';
+import type { MediaPublic, SiteContentData } from '@repo/schemas';
+import { backgroundVideo } from '../../lib/content.ts';
+import type { SectionTone } from '../../lib/section-edges.ts';
+import SectionBackdrop from '../SectionBackdrop.astro';
+import SectionEdge from '../SectionEdge.astro';
+import VideoToggle from '../VideoToggle.astro';
 
-/** Figures of the company. */
+/** Figures of the company over a photo or a video. Without them, over navy. */
 interface Props {
     content: SiteContentData['track_record'];
+    image: MediaPublic | null;
+    video: MediaPublic | null;
+    /** Background of the next section. */
+    next: SectionTone;
 }
 
-const { title, figures } = Astro.props.content;
+const { content, image, next } = Astro.props;
+const { title, figures } = content;
+const video = backgroundVideo({ video: Astro.props.video });
+const hasBackdrop = image !== null || video !== null;
 ---
 
 {
     figures.length > 0 && (
-        <section aria-label={title ?? 'Trayectoria'} class="bg-navy text-on-dark">
-            <div class="page-width py-band">
-                {title && <h2 class="mb-8 text-section">{title}</h2>}
-                <dl class="grid gap-columns md:grid-cols-3">
+        <section
+            aria-label={title ?? 'Trayectoria'}
+            class:list={[
+                'on-dark relative flex flex-col justify-end overflow-clip text-on-dark',
+                hasBackdrop ? 'tall bg-night' : 'bg-navy'
+            ]}
+        >
+            {hasBackdrop && (
+                <>
+                    <SectionBackdrop {image} {video} isDeep />
+                    <div class="backdrop-veil rises" aria-hidden="true" />
+                </>
+            )}
+            <div class="page-width relative pt-section pb-section">
+                {(title || video) && (
+                    <div class="mb-8 flex items-end justify-between gap-5">
+                        {title && <h2 class="text-section font-heavy">{title}</h2>}
+                        {video && <VideoToggle class="ml-auto" />}
+                    </div>
+                )}
+                <dl class="grid gap-x-columns gap-y-7 md:grid-cols-3">
                     {figures.map(({ value, label }) => (
-                        <div class="reveals flex flex-col-reverse justify-end">
-                            <dt class="mt-1.5 text-body text-navy-muted">{label}</dt>
+                        <div class="reveals flex flex-col-reverse justify-end border-t-2 border-on-dark pt-4">
+                            <dt class="mt-2 text-large">{label}</dt>
                             <dd class="text-statement">{value}</dd>
                         </div>
                     ))}
                 </dl>
             </div>
+            <SectionEdge tone={next} isMirrored />
         </section>
     )
 }

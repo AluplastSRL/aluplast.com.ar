@@ -34,11 +34,11 @@ Una librería que usa el servidor va en `dependencies`, no en `devDependencies`:
 | Aluplast Design | Bloque «Presentación de Design» | No se muestra |
 | Proyectos | Hasta nueve con foto, primero los destacados | No se muestra |
 | Reseñas | Las tres primeras con texto | No se muestra |
-| Noticias | Las cuatro últimas | No se muestra |
+| Noticias | Las cuatro últimas. Sin foto, llevan el dibujo de una ventana | No se muestra |
 | Video de la fábrica | Bloque «Video de la fábrica». El reproductor se pide al tocarlo | No se muestra |
-| Trayectoria | Bloque «Trayectoria» | No se muestra |
+| Trayectoria | Bloque «Trayectoria», con foto o video de fondo | Sin fondo cargado, es azul y más baja |
 | Preguntas | Las que no son de una categoría | No se muestra |
-| Empresas | Todos los logos. Se mueven a partir de 16 | No se muestra |
+| Empresas | Todos los logos, con enlace si tienen sitio. Desde nueve avanzan de a uno, con dos segundos de pausa | No se muestra |
 
 ## Catálogo
 - `/catalogo/` muestra todo y `/catalogo/<categoría>/`, una categoría con sus hijas. Los filtros y la búsqueda van en la dirección: se pueden compartir y funcionan sin JavaScript, con un botón.
@@ -70,7 +70,7 @@ Una librería que usa el servidor va en `dependencies`, no en `devDependencies`:
 | Dirección | Contenido |
 |---|---|
 | `/proyectos/` y cada obra | Doce por página. La ficha muestra texto, fotos, videos y otras obras |
-| `/novedades/` y cada artículo | Las publicaciones de redes llevan a la red: no tienen página |
+| `/novedades/` y cada artículo | Las publicaciones de redes también tienen página, con un enlace a la original |
 | `/servicios/` y cada servicio | La API los da todos juntos; la página busca el suyo |
 | `/sucursales/` y cada una | Solo lo cargado. «Cómo llegar» usa el mapa, la posición o la dirección |
 | `/colores/` | Estructura y telas, con su serie |
@@ -103,6 +103,7 @@ Usar siempre `RichText.astro`. `lib/rich-text.ts` lee el Markdown y lo pasa a pi
 - `motion.css` tiene todo el movimiento: `reveals` y `uncovers` (aparecer), `drifts` (foto que se mueve más lento que la página), `zooms`, `lifts`, `advances` (flecha), `unfolds` (preguntas) y el paso de una página a otra.
 - La clase `js` del documento reserva el lugar de lo que necesita JavaScript antes de dibujar, para que nada salte. Si un archivo no carga, se quita y la página funciona sin él.
 - `Picture.astro` recibe `sizes`, el ancho que ocupa. Con Cloudinary el navegador elige el tamaño; con las fotos locales hay uno solo.
-- El rojo es para la acción principal. El azul marino, para la trayectoria, el pie y las noticias sin foto.
+- **Bordes curvos:** una sección con foto termina en curva, como la portada. `lib/section-edges.ts` busca el fondo de la que sigue. Entre dos con foto no hay curva. Al sumar una sección al inicio, agregarla a la lista de `pages/index.astro`.
+- El rojo es para la acción principal y la línea de los títulos de sección (`SectionTitle`). El azul marino, para la trayectoria, el pie y las noticias sin foto.
 - El movimiento es un agregado: sin él la página está completa. Se desactiva si el sistema pide menos movimiento, y lo que se mueve solo se puede pausar.
 - Sin JavaScript, las categorías son una lista que se desplaza y los enlaces funcionan.

@@ -1,0 +1,35 @@
+---
+import type { MediaPublic } from '@repo/schemas';
+import Picture from './Picture.astro';
+
+/**
+ * Photo behind a section that moves slower than the page and, when there is one, a silent video
+ * over it. The section also needs a `VideoToggle`, which stops the video.
+ */
+interface Props {
+    image: MediaPublic | null;
+    /** From `backgroundVideo`. */
+    video: MediaPublic | null;
+    isPriority?: boolean;
+    /** For a section in the middle of the page: the photo moves more. */
+    isDeep?: boolean;
+}
+
+const { image, video, isPriority, isDeep = false } = Astro.props;
+---
+
+<div class:list={['backdrop drifts', isDeep && 'deep']}>
+    {image && <Picture media={image} alt="" {isPriority} />}
+</div>
+{
+    video && (
+        <cover-video class:list={['backdrop drifts', isDeep && 'deep']}>
+            <video src={video.url} muted loop playsinline preload="none" aria-hidden="true" />
+        </cover-video>
+    )
+}
+
+<script>
+    import { defineCoverVideo } from '../scripts/cover-video.ts';
+    defineCoverVideo();
+</script>

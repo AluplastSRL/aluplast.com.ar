@@ -1,116 +1,125 @@
 ---
 import { buildPagePath, type NewsItemPublicResponse } from '@repo/schemas';
-import { newsAction } from '../../lib/content.ts';
 import { formatDate } from '../../lib/format-date.ts';
 import { firstImage } from '../../lib/home-selection.ts';
 import { PATHS } from '../../lib/navigation.ts';
 import Icon from '../Icon.astro';
+import NetworkIcon from '../NetworkIcon.astro';
 import Picture from '../Picture.astro';
 import SectionTitle from '../SectionTitle.astro';
+import WindowDrawing from '../WindowDrawing.astro';
 
 /**
- * Last news: the own ones open their page, and the posts open the social network. With a photo in
- * all of them they are a mosaic; otherwise, a list to read.
+ * Last news: the first one large and the others next to it. One without a photo takes the drawing
+ * of a window, so the composition does not change.
  */
 interface Props {
     items: readonly NewsItemPublicResponse[];
 }
 
-const cards = Astro.props.items.flatMap((item) => {
-    const { kind, title, slug, externalUrl, media, publishedAt } = item;
-    const href =
-        kind === 'article' && slug !== null ? buildPagePath({ kind: 'news', slug }) : externalUrl;
-    if (href === null) return [];
-    return [{ title, href, action: newsAction(item), image: firstImage(media), publishedAt }];
-});
-const isMosaic = cards.length > 0 && cards.every(({ image }) => image !== null);
+const cards = Astro.props.items.map(({ title, slug, socialNetwork, media, publishedAt }, index) => ({
+    title,
+    href: buildPagePath({ kind: 'news', slug }),
+    image: firstImage(media),
+    network: socialNetwork,
+    publishedAt,
+    isFirst: index === 0
+}));
 ---
 
 <section aria-labelledby="noticias">
-    <div class:list={['page-width py-section', !isMosaic && 'split split-intro']}>
-        <div class="reveals mb-8">
-            <SectionTitle id="noticias">Noticias</SectionTitle>
-            <p class="mt-2 max-w-lead text-large text-muted">
-                Últimas publicaciones de Aluplast y de sus redes
-            </p>
-            <a href={PATHS.news} class="underlined mt-3 inline-block py-2.5 font-strong">
-                Ver todas las noticias
-            </a>
+    <div class="page-width py-section">
+        <div class="reveals mb-8 flex flex-wrap items-end justify-between gap-5">
+            <div>
+                <SectionTitle id="noticias">Noticias</SectionTitle>
+                <p class="mt-2 max-w-lead text-large text-muted">
+                    Obras, productos y novedades de Aluplast
+                </p>
+            </div>
+            <a href={PATHS.news} class="underlined py-2.5 font-strong">Ver todas las noticias</a>
         </div>
-        {
-            isMosaic ? (
-                <ul class:list={['grid gap-cards md:grid-cols-2', cards.length === 4 && 'mosaic']}>
-                    {cards.map(({ title, href, action, image }) => (
-                        <li class="reveals">
-                            <a
-                                {href}
-                                class="zooms on-dark relative flex h-full min-h-65 items-end overflow-clip rounded-card bg-night text-on-dark hover:no-underline"
+        <ul class:list={['grid gap-cards', cards.length > 1 && 'news']}>
+            {
+                cards.map(({ title, href, image, network, publishedAt, isFirst }) => (
+                    <li class:list={['reveals min-w-0', isFirst && 'first']}>
+                        <a
+                            {href}
+                            class:list={[
+                                'zooms group h-full overflow-clip rounded-card hover:no-underline',
+                                isFirst
+                                    ? 'on-dark relative flex min-h-90 items-end bg-navy text-on-dark'
+                                    : 'row bg-surface'
+                            ]}
+                        >
+                            <span
+                                class:list={[
+                                    'block overflow-clip bg-navy',
+                                    isFirst ? 'absolute inset-0' : 'relative h-full'
+                                ]}
                             >
-                                {image && (
+                                {image ? (
                                     <Picture
                                         media={image}
                                         alt=""
-                                        sizes="(min-width: 48rem) 50vw, 100vw"
+                                        sizes={isFirst ? '(min-width: 64rem) 50vw, 100vw' : '14rem'}
                                         class="absolute inset-0 size-full object-cover"
                                     />
+                                ) : (
+                                    <WindowDrawing class="absolute top-1/4 left-1/4 h-full text-navy-line" />
                                 )}
-                                <span class="shade" aria-hidden="true" />
-                                <span class="relative flex flex-col items-start gap-4 p-inset">
-                                    <span class="title line-clamp-4 text-card">{title}</span>
-                                    <span class="inline-flex min-h-11 items-center gap-2.5 rounded-pill bg-on-dark px-5.5 font-strong text-night">
-                                        {action}
-                                        <Icon name="next" />
+                                {network && !isFirst && (
+                                    <span class="absolute top-3 left-3 rounded-pill bg-night p-2 text-on-dark">
+                                        <NetworkIcon name={network} size={14} />
                                     </span>
-                                </span>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <ul class="border-b border-line">
-                    {cards.map(({ title, href, action, publishedAt }) => (
-                        <li class="reveals border-t border-line">
-                            <a {href} class="row grid items-baseline gap-x-6 gap-y-1.5 py-5 hover:no-underline">
-                                <span class="text-note text-muted">
+                                )}
+                            </span>
+                            {isFirst && <span class="shade" aria-hidden="true" />}
+                            <span
+                                class:list={[
+                                    'relative flex min-w-0 flex-col items-start gap-2',
+                                    isFirst ? 'p-inset' : 'justify-center px-inset py-5'
+                                ]}
+                            >
+                                <span class:list={['text-note', !isFirst && 'text-muted']}>
                                     {publishedAt && formatDate({ date: publishedAt })}
                                 </span>
-                                <span class="line-clamp-2 text-large font-strong wrap-anywhere">{title}</span>
-                                <span class="inline-flex items-center gap-2 font-strong">
-                                    {action}
+                                <span
+                                    class:list={[
+                                        'wrap-anywhere',
+                                        isFirst
+                                            ? 'line-clamp-4 text-name'
+                                            : 'line-clamp-3 text-large font-strong'
+                                    ]}
+                                >
+                                    {title}
+                                </span>
+                                <span class="mt-1 inline-flex items-center gap-2 font-strong">
+                                    Leer más
                                     <Icon name="next" />
                                 </span>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            )
-        }
+                            </span>
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
     </div>
 </section>
 
 <style>
-    @media (min-width: 48rem) {
-        .row {
-            grid-template-columns: 11rem minmax(0, 1fr) auto;
-        }
+    .row {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        min-height: 12rem;
     }
 
     @media (min-width: 64rem) {
-        .mosaic {
-            grid-template: minmax(18.75rem, auto) minmax(14.375rem, auto) / 5fr 4fr 4fr;
-            grid-template-areas: "first second second" "first third fourth";
+        .news {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         }
 
-        .mosaic > :nth-child(1) {
-            grid-area: first;
-        }
-
-        .mosaic > :nth-child(2) {
-            grid-area: second;
-        }
-
-        .mosaic > :nth-child(-n + 2) .title {
-            font-size: var(--text-section);
+        .first {
+            grid-row: span 3;
         }
     }
 </style>
