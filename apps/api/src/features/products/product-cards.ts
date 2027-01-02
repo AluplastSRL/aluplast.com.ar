@@ -34,8 +34,8 @@ export const isProductVisible = ({ site }: { readonly site: Site }) =>
 export const isLineVisible = and(eq(lines.status, 'published'), isNull(lines.deletedAt));
 
 /**
- * Cover of each product: the first image of its gallery. Visitors do not see the photos of
- * a hidden line or variant; the panel does.
+ * First two images of the gallery of each product: the first one is its cover. Visitors do not
+ * see the photos of a hidden line or variant; the panel does.
  */
 export async function loadCovers({
     db,
@@ -45,12 +45,9 @@ export async function loadCovers({
 }: Scope & {
     readonly productIds: readonly string[];
     readonly onlyVisible: boolean;
-}): Promise<ReadonlyMap<string, MediaPublic>> {
+}): Promise<ReadonlyMap<string, readonly MediaPublic[]>> {
     const rows = await db
-        .selectDistinctOn([productMedia.productId], {
-            productId: productMedia.productId,
-            media: mediaAssets
-        })
+        .select({ productId: productMedia.productId, media: mediaAssets })
         .from(productMedia)
         .innerJoin(mediaAssets, eq(mediaAssets.id, productMedia.mediaId))
         .leftJoin(productLines, eq(productLines.id, productMedia.productLineId))
@@ -70,7 +67,14 @@ export async function loadCovers({
             )
         )
         .orderBy(asc(productMedia.productId), asc(productMedia.position));
-    return new Map(rows.map((row) => [row.productId, toPublicMedia({ apiUrl, media: row.media })]));
+    const covers = new Map<string, MediaPublic[]>();
+    for (const { productId, media } of rows) {
+        const found = covers.get(productId) ?? [];
+        // The same photo can be in several lines.
+        if (found.length === 2 || found.some(({ id }) => id === media.id)) continue;
+        covers.set(productId, [...found, toPublicMedia({ apiUrl, media })]);
+    }
+    return covers;
 }
 
 /** Visible categories of each publication. A hidden parent hides its children. */
@@ -189,7 +193,8 @@ export async function buildCards({
         name,
         slug,
         isFeatured,
-        cover: covers.get(productId) ?? null,
+        cover: covers.get(productId)?.[0] ?? null,
+        alternateCover: covers.get(productId)?.[1] ?? null,
         categories: categoryRefs.get(publicationId) ?? [],
         lines: lineRows
             .filter((line) => line.productId === productId)

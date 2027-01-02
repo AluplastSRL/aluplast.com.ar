@@ -141,7 +141,7 @@ export async function listProducts({
             createdAt,
             updatedAt,
             deletedAt,
-            cover: covers.get(id) ?? null,
+            cover: covers.get(id)?.[0] ?? null,
             publications: present
                 .filter((publication) => publication.productId === id)
                 .map((publication) => ({

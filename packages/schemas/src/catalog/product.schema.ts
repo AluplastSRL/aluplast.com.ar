@@ -123,6 +123,12 @@ export const productAdminResponseSchema = productSchema
     .meta({ id: 'ProductAdmin' });
 export type ProductAdminResponse = z.infer<typeof productAdminResponseSchema>;
 
+/** Value of a filter that the address can repeat: a product with any of them is found. */
+const slugsFilterSchema = z
+    .union([slugSchema, z.array(slugSchema).min(1).max(20)])
+    .transform((value) => (typeof value === 'string' ? [value] : value))
+    .optional();
+
 /** Public listing parameters. `parseAttributeFilters` reads the `attr.<key>` ones. */
 export const PRODUCT_PUBLIC_SORTS = ['position', 'name', '-name', 'newest'] as const;
 
@@ -130,8 +136,11 @@ export const productPublicListQuerySchema = z.object({
     ...paginationFields,
     q: searchQuerySchema,
     category: slugSchema.optional(),
-    line: slugSchema.optional(),
+    line: slugsFilterSchema,
     finish: slugSchema.optional(),
+    /** Finishes by kind, as the facets offer them. */
+    structure: slugsFilterSchema,
+    fabric: slugsFilterSchema,
     featured: z.literal('true').optional(),
     sort: z.enum(PRODUCT_PUBLIC_SORTS).default('position')
 });
@@ -143,6 +152,8 @@ export const productCardSchema = z
         name: nameSchema,
         slug: slugSchema,
         cover: mediaPublicSchema.nullable(),
+        /** Second photo of its gallery, for a list that shows another view of it. */
+        alternateCover: mediaPublicSchema.nullable(),
         categories: z.array(categoryRefSchema),
         lines: z.array(z.object({ id: idSchema, name: nameSchema, slug: slugSchema })),
         isFeatured: z.boolean(),
@@ -157,6 +168,8 @@ export const facetSchema = z
     .object({
         key: z.string(),
         name: z.string(),
+        /** Products with any of its values. If each value has all of them, it divides nothing. */
+        total: z.int().min(0),
         values: z.array(z.object({ value: z.string(), name: z.string(), count: z.int().min(0) }))
     })
     .meta({ id: 'Facet' });

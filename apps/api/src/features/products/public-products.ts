@@ -16,25 +16,15 @@ import {
 import {
     type AttributeFilters,
     type Facet,
+    FINISH_KIND_LABELS,
+    FINISH_KINDS,
+    type FinishKind,
     type ProductPublicListQuery,
     type ProductPublicListResponse,
     type Site,
     slugSchema
 } from '@repo/schemas';
-import {
-    and,
-    asc,
-    count,
-    countDistinct,
-    desc,
-    eq,
-    exists,
-    inArray,
-    isNull,
-    or,
-    type SQL,
-    sql
-} from 'drizzle-orm';
+import { and, asc, count, desc, eq, exists, inArray, isNull, or, type SQL, sql } from 'drizzle-orm';
 import { invalidField } from '../../core/errors.ts';
 import { containsText, pageWindow } from '../../core/query.ts';
 import {
@@ -161,14 +151,16 @@ function buildConditions({
             .where(
                 and(
                     eq(productLines.productId, products.id),
-                    eq(lines.slug, query.line),
+                    inArray(lines.slug, query.line),
                     eq(lines.status, 'published'),
                     isNull(lines.deletedAt)
                 )
             );
         conditions.set('line', exists(inLine));
     }
-    if (query.finish !== undefined) {
+    for (const key of ['finish', ...FINISH_KINDS] as const) {
+        const asked = query[key];
+        if (asked === undefined) continue;
         const withFinish = db
             .select({ id: productFinishes.id })
             .from(productFinishes)
@@ -178,13 +170,14 @@ function buildConditions({
             .where(
                 and(
                     eq(productFinishes.productId, products.id),
-                    eq(finishes.slug, query.finish),
+                    inArray(finishes.slug, [asked].flat()),
+                    key === 'finish' ? undefined : eq(finishes.kind, key),
                     eq(finishes.status, 'published'),
                     isNull(finishes.deletedAt),
                     or(isNull(productFinishes.productLineId), isLineVisible)
                 )
             );
-        conditions.set('finish', exists(withFinish));
+        conditions.set(key, exists(withFinish));
     }
     for (const { id, values } of attributes) {
         const withValue = db
@@ -261,6 +254,63 @@ export async function searchProducts({
     };
 }
 
+/** Products of a value of a facet. */
+const productIds = sql<readonly string[]>`json_agg(distinct ${products.id}::text)`;
+
+/** Facet with the number of products of each value and of all of them together. */
+const toFacet = ({
+    key,
+    name,
+    rows
+}: {
+    readonly key: string;
+    readonly name: string;
+    readonly rows: readonly {
+        readonly value: string;
+        readonly name: string;
+        readonly ids: readonly string[];
+    }[];
+}): Facet => ({
+    key,
+    name,
+    total: new Set(rows.flatMap(({ ids }) => ids)).size,
+    values: rows.map(({ ids, ...value }) => ({ ...value, count: ids.length }))
+});
+
+/** Products that offer each finish of a kind. One of a hidden line does not count. */
+const countFinishes = ({
+    db,
+    kind,
+    where
+}: {
+    readonly db: Database;
+    readonly kind: FinishKind;
+    readonly where: SQL | undefined;
+}) =>
+    db
+        .select({
+            value: finishes.slug,
+            name: finishes.name,
+            ids: productIds
+        })
+        .from(productPublications)
+        .innerJoin(products, eq(products.id, productPublications.productId))
+        .innerJoin(productFinishes, eq(productFinishes.productId, products.id))
+        .innerJoin(finishes, eq(finishes.id, productFinishes.finishId))
+        .leftJoin(productLines, eq(productLines.id, productFinishes.productLineId))
+        .leftJoin(lines, eq(lines.id, productLines.lineId))
+        .where(
+            and(
+                where,
+                eq(finishes.kind, kind),
+                eq(finishes.status, 'published'),
+                isNull(finishes.deletedAt),
+                or(isNull(productFinishes.productLineId), isLineVisible)
+            )
+        )
+        .groupBy(finishes.id)
+        .orderBy(asc(finishes.position), asc(finishes.name));
+
 /** Counts the products of each value, applying every filter except its own. */
 async function buildFacets({
     db,
@@ -275,10 +325,9 @@ async function buildFacets({
     }[];
     readonly without: (key: string) => SQL | undefined;
 }): Promise<Facet[]> {
-    const total = countDistinct(products.id);
-    const [lineRows, ...attributeRows] = await Promise.all([
+    const [lineRows, finishRows, ...attributeRows] = await Promise.all([
         db
-            .select({ value: lines.slug, name: lines.name, count: total })
+            .select({ value: lines.slug, name: lines.name, ids: productIds })
             .from(productPublications)
             .innerJoin(products, eq(products.id, productPublications.productId))
             .innerJoin(productLines, eq(productLines.productId, products.id))
@@ -286,9 +335,10 @@ async function buildFacets({
             .where(and(without('line'), eq(lines.status, 'published'), isNull(lines.deletedAt)))
             .groupBy(lines.id)
             .orderBy(asc(lines.position), asc(lines.name)),
+        Promise.all(FINISH_KINDS.map((kind) => countFinishes({ db, kind, where: without(kind) }))),
         ...available.map(({ id }) =>
             db
-                .select({ value: attributeText, name: attributeOptions.name, count: total })
+                .select({ value: attributeText, name: attributeOptions.name, ids: productIds })
                 .from(productPublications)
                 .innerJoin(products, eq(products.id, productPublications.productId))
                 .innerJoin(
@@ -317,19 +367,24 @@ async function buildFacets({
         )
     ]);
     const booleanNames: Readonly<Record<string, string>> = { true: 'Sí', false: 'No' };
-    const facets = available.map(({ key, name }, index) => ({
-        key: `attr.${key}`,
-        name,
-        values: (attributeRows[index] ?? [])
-            // A decimal number has no valid form in the address.
-            .filter((row) => slugSchema.safeParse(row.value).success)
-            .map((row) => ({
-                value: row.value,
-                name: row.name ?? booleanNames[row.value] ?? row.value,
-                count: row.count
-            }))
-    }));
-    return [{ key: 'line', name: 'Línea', values: lineRows }, ...facets].filter(
-        (facet) => facet.values.length > 0
-    );
+    const facets = [
+        toFacet({ key: 'line', name: 'Línea', rows: lineRows }),
+        ...FINISH_KINDS.map((kind, index) =>
+            toFacet({ key: kind, name: FINISH_KIND_LABELS[kind], rows: finishRows[index] ?? [] })
+        ),
+        ...available.map(({ key, name }, index) =>
+            toFacet({
+                key: `attr.${key}`,
+                name,
+                rows: (attributeRows[index] ?? [])
+                    // A decimal number has no valid form in the address.
+                    .filter((row) => slugSchema.safeParse(row.value).success)
+                    .map((row) => ({
+                        ...row,
+                        name: row.name ?? booleanNames[row.value] ?? row.value
+                    }))
+            })
+        )
+    ];
+    return facets.filter(({ values }) => values.length > 0);
 }
