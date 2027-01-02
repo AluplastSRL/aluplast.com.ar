@@ -12,6 +12,7 @@ import {
 import type { Measure as LegacyMeasure, NormalizedProduct, RawProduct } from '../schemas.ts';
 import { CATALOG_PATHS } from '../urls.ts';
 import type { Manifests } from './manifests.ts';
+import { OPENING, readOpening } from './openings.ts';
 import { capitalize, htmlToMarkdown, toMatchKey, toSlug } from './text.ts';
 
 /** Categories, lines and finishes are named by slug until the API gives them an id. */
@@ -175,9 +176,18 @@ function planFinishes({ content, products }: Manifests): PlannedFinish[] {
 /** Options with several values can be filtered. The rest only describe the product. */
 const isChoice = ({ values }: NormalizedProduct['options'][number]): boolean => values.length > 1;
 
+/** What a product can be filtered by: its own options and, in doors and windows, how it opens. */
+const choicesOf = ({ title, categories, options }: NormalizedProduct) => {
+    const opening = readOpening({ title, categories });
+    return [
+        ...options.filter(isChoice),
+        ...(opening === null ? [] : [{ name: OPENING.name, values: [opening] }])
+    ];
+};
+
 function planAttributes({ products }: Manifests): PlannedAttribute[] {
     const found = new Map<string, { name: string; options: string[] }>();
-    for (const { name, values } of products.flatMap(({ options }) => options.filter(isChoice))) {
+    for (const { name, values } of products.flatMap(choicesOf)) {
         const key = toSlug({ text: name });
         const options = unique([...(found.get(key)?.options ?? []), ...values]);
         found.set(key, { name, options });
@@ -246,7 +256,7 @@ function planProduct({
             position: index
         })),
         finishSlugs,
-        attributes: options.filter(isChoice).map(({ name, values }) => ({
+        attributes: choicesOf(product).map(({ name, values }) => ({
             key: toSlug({ text: name }),
             options: values.map((text) => toSlug({ text }))
         })),

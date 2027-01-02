@@ -54,6 +54,12 @@ El sitio anterior publica los logos sin nombre ni enlace. Los nombres se leyeron
 - **Con dudas, sin cargar:** Baci (`baci.com.ar`) y Rontaltex (`rontaltex.com.ar`).
 - **Sin identificar:** el logo azul con las letras CPS.
 
+## Filtros del catálogo
+- **Apertura**, en puertas y ventanas: se leyó del nombre de cada producto («Ventana Corrediza», «Puerta Pivotante») y solo está en los datos de prueba. Confirmar los valores y completar los productos que no la dicen: «Puerta Balcón» y «Modelos - Puertas Exterior».
+- **Estructura y Tela**, en Muebles: salen de los colores de cada producto.
+- «Tipo de Puerta» no se muestra: sus dos valores tienen los mismos seis productos.
+- ¿Qué otros filtros sirven? Por ejemplo, tipo de vidrio o ambiente. Se cargan en el panel, en Atributos.
+
 ## Preguntas que solo puede responder Aluplast
 - ¿Qué garantía tienen los productos y la instalación?
 - ¿Cuánto demora la fabricación y cuánto la instalación?
