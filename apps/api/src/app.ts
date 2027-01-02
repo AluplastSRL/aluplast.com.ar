@@ -103,9 +103,7 @@ export function createApp({
         const isSiteRequest = createSiteKeyCheck({ siteKey: config.siteKey, logger });
         const limit = rateLimit({ limit: REQUESTS_PER_MINUTE, windowMs: 60_000 });
         app.use('/api/*', async (c, next) => {
-            const isSite =
-                c.req.path.startsWith(`${API_PATH}/sites/`) &&
-                isSiteRequest({ c });
+            const isSite = c.req.path.startsWith(`${API_PATH}/sites/`) && isSiteRequest({ c });
             return isSite ? next() : limit(c, next);
         });
     }
