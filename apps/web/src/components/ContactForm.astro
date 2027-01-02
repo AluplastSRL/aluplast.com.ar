@@ -14,7 +14,7 @@ const endpoint = new URL('/api/v1/inquiries', getSiteSettings().apiUrl).href;
             Un asesor le responde por correo o por teléfono.
         </p>
     </div>
-    <div class="min-w-0">
+    <div class="tray min-w-0 p-inset">
         <form method="post" aria-labelledby="escribanos" class="grid gap-5 sm:grid-cols-2">
             <div class="sm:col-span-2">
                 <Field
@@ -55,7 +55,7 @@ const endpoint = new URL('/api/v1/inquiries', getSiteSettings().apiUrl).href;
             <div class="absolute sr-only" aria-hidden="true">
                 <label>Sitio web<input name="website" tabindex="-1" autocomplete="off" /></label>
             </div>
-            <p data-problem role="alert" class="font-strong text-action empty:hidden sm:col-span-2"></p>
+            <p data-problem role="alert" class="font-strong text-alert empty:hidden sm:col-span-2"></p>
             <div class="sm:col-span-2">
                 {/* The script enables it: before, the browser would send the form to this page. */}
                 <button class="main-button px-8" disabled>Enviar la consulta</button>

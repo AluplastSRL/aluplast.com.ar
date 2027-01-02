@@ -2,6 +2,7 @@
 import type { MediaPublic } from '@repo/schemas';
 import type { CatalogQuery } from '../../lib/catalog-query.ts';
 import type { NavigationLink } from '../../lib/navigation.ts';
+import Icon from '../Icon.astro';
 import PageBanner from '../PageBanner.astro';
 import RichText from '../RichText.astro';
 
@@ -37,7 +38,7 @@ const { title, description, picture, links, path, query } = Astro.props;
             <label for="buscar" class="text-label font-strong">
                 Buscar en {title.toLowerCase()}
             </label>
-            <div class="mt-1.5 flex gap-2">
+            <div class="relative mt-1.5">
                 <input
                     id="buscar"
                     name="q"
@@ -45,11 +46,13 @@ const { title, description, picture, links, path, query } = Astro.props;
                     value={query.q}
                     maxlength="100"
                     autocomplete="off"
-                    class="min-h-13 w-full min-w-0 rounded-pill bg-surface px-5.5 text-ink"
+                    placeholder="Nombre del producto"
+                    class="min-h-13 w-full scroll-mt-8 rounded-pill bg-surface pr-14 pl-5.5 text-ink placeholder:text-muted"
                 />
                 <button
-                    class="lifts min-h-13 rounded-pill border-2 border-on-dark px-5 font-strong"
-                    >Buscar</button
+                    aria-label="Buscar"
+                    class="absolute top-1 right-1 inline-flex size-11 items-center justify-center rounded-pill text-ink focus-visible:outline-accent focus-visible:-outline-offset-3"
+                    ><Icon name="search" /></button
                 >
             </div>
         </form>

@@ -29,18 +29,18 @@ const background = video?.kind === 'video' && video.provider !== 'youtube' ? vid
             </cover-video>
         )
     }
-    <div class="backdrop-veil" aria-hidden="true"></div>
+    <div class="backdrop cover-veil" aria-hidden="true"></div>
     <div
         class="page-width relative pt-band pb-section"
     >
         <h1
-            class="settles max-w-title text-display text-balance"
+            class="settles max-w-display text-display wrap-anywhere text-balance"
         >
             {content?.title ?? 'Aberturas de aluminio y PVC'}
         </h1>
         {
             content?.subtitle && (
-                <p class="enters mt-5.5 max-w-lead text-large">{content.subtitle}</p>
+                <p class="enters mt-5.5 max-w-lead text-lead">{content.subtitle}</p>
             )
         }
         <div class="enters mt-7.5 flex flex-wrap items-center gap-3">

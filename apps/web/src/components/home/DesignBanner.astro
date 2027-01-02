@@ -25,7 +25,7 @@ const seals = [
 
 <section class="tall on-dark relative flex items-center overflow-clip bg-night text-on-dark">
     <div class="backdrop drifts">{image && <Picture media={image} alt="" />}</div>
-    <div class="backdrop-veil" aria-hidden="true"></div>
+    <div class="backdrop-veil opens" aria-hidden="true"></div>
     <div class="page-width relative flex items-center justify-between gap-8 py-20">
         <div class="reveals max-w-155">
             <img
@@ -36,7 +36,7 @@ const seals = [
                 loading="lazy"
                 class="mb-7 h-auto w-50"
             />
-            <h2 class="text-statement font-light text-balance">
+            <h2 data-wide class="wide text-statement font-light text-balance">
                 {content.title}
             </h2>
             {content.text && <p class="mt-4.5 max-w-lead text-large">{content.text}</p>}
@@ -62,3 +62,17 @@ const seals = [
         </div>
     </div>
 </section>
+
+<style>
+    /* Its letter weighs more than the one of the site: the script asks for it on getting close. */
+    .wide[data-near],
+    :global(html:not(.js)) .wide {
+        font-family: var(--font-wide);
+        font-stretch: 120%;
+    }
+</style>
+
+<script>
+    import { loadWideLetter } from '../../scripts/wide-letter.ts';
+    loadWideLetter();
+</script>

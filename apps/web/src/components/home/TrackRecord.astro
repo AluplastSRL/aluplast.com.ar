@@ -17,7 +17,7 @@ const { title, figures } = Astro.props.content;
                 <dl class="grid gap-columns md:grid-cols-3">
                     {figures.map(({ value, label }) => (
                         <div class="reveals flex flex-col-reverse justify-end">
-                            <dt class="mt-1.5 text-body">{label}</dt>
+                            <dt class="mt-1.5 text-body text-navy-muted">{label}</dt>
                             <dd class="text-statement">{value}</dd>
                         </div>
                     ))}

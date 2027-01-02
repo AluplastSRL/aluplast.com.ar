@@ -62,7 +62,7 @@ const pill =
                 >
                     <Breadcrumbs {links} current={product.name} />
                     <div class="sheet mt-5 grid">
-                        <h1 class="name text-statement text-balance">{product.name}</h1>
+                        <h1 class="name text-title text-balance wrap-anywhere">{product.name}</h1>
                         <div class="photos min-w-0 lg:sticky lg:top-28">
                             <Gallery pictures={files.pictures} name={product.name} />
                             {(files.videos.length > 0 || files.documents.length > 0) && (
@@ -100,14 +100,16 @@ const pill =
                             )}
                         </div>
                         <div class="flex min-w-0 flex-col gap-6.5">
+                            {product.description && (
+                                <div class="description text-muted">
+                                    <RichText markdown={product.description} title={product.name} />
+                                </div>
+                            )}
                             <Options {product} />
                             <Contact
                                 {product}
                                 whatsapp={site.contents.contact?.whatsapp ?? null}
                             />
-                            {product.description && (
-                                <RichText markdown={product.description} title={product.name} />
-                            )}
                         </div>
                     </div>
                 </product-view>
@@ -126,7 +128,7 @@ const pill =
                         <ul class="mt-7 grid grid-cols-2 gap-cards lg:grid-cols-4">
                             {products.map((item) => (
                                 <li class="min-w-0">
-                                    <ProductCard product={item} level={3} />
+                                    <ProductCard product={item} level={3} isPlain />
                                 </li>
                             ))}
                         </ul>
@@ -147,6 +149,11 @@ const pill =
 </script>
 
 <style>
+    /* The bold words of a long text would compete with the name and the options. */
+    .description :global(strong) {
+        font-weight: inherit;
+    }
+
     .sheet {
         align-items: start;
         gap: 1.25rem var(--spacing-columns);

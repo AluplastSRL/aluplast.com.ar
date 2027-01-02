@@ -31,7 +31,7 @@ const columns = [
 <footer class="on-dark bg-navy text-on-dark">
     <div class="page-width pt-3 pb-24 sm:pb-7">
         <div class="flex flex-wrap items-center justify-between gap-x-10 gap-y-5 pb-10">
-            <p class="max-w-title text-section">
+            <p class="max-w-title text-section text-balance">
                 Estamos a un clic de distancia
             </p>
             <div class="flex flex-wrap gap-3">
@@ -47,7 +47,7 @@ const columns = [
             </div>
         </div>
         <div
-            class="columns grid grid-cols-2 gap-x-columns gap-y-10 border-t border-navy-line py-10 text-label"
+            class="columns grid grid-cols-2 gap-x-cards xl:gap-x-columns gap-y-10 border-t border-navy-line py-10 text-label"
         >
             <div class="col-span-full flex flex-col items-start gap-4.5 lg:col-span-1">
                 <img
@@ -79,7 +79,7 @@ const columns = [
             {
                 columns.map(({ title, links }) => (
                     <div>
-                        <h2 class="mb-2 font-title">{title}</h2>
+                        <h2 class="mb-2 text-body font-title">{title}</h2>
                         <ul class="text-navy-muted">
                             {links.map(({ name, href }) => (
                                 <li>
@@ -95,7 +95,7 @@ const columns = [
             {
                 branches.length > 0 && (
                     <div class="col-span-full lg:col-span-1">
-                        <h2 class="mb-2 font-title">Fábrica y sucursales</h2>
+                        <h2 class="mb-2 text-body font-title">Fábrica y sucursales</h2>
                         <ul class="branches grid gap-x-5 gap-y-4">
                             {branches.map((branch) => (
                                 <li>
@@ -140,7 +140,7 @@ const columns = [
 
 <style>
     .branches {
-        grid-template-columns: repeat(auto-fill, minmax(9.375rem, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
     }
 
     @media (min-width: 64rem) {

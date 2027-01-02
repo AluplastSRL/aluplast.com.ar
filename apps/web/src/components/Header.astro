@@ -4,7 +4,7 @@ import { mainLinks, PATHS } from '../lib/navigation.ts';
 import ButtonLink from './ButtonLink.astro';
 import Icon from './Icon.astro';
 
-/** Main menu. Over a cover it starts transparent, where the browser allows it. */
+/** Main menu. Over the cover of the home it is transparent until the page moves. */
 interface Props {
     designUrl: string;
 }
@@ -15,7 +15,7 @@ const current = (href: string) =>
     href !== PATHS.home && Astro.url.pathname.startsWith(href) ? 'page' : undefined;
 ---
 
-<header class="site-header on-dark sticky top-0 z-(--layer-header) bg-night text-on-dark">
+<header class="site-header on-dark sticky top-0 z-(--layer-header) text-on-dark">
     <div class="page-width flex h-header items-center justify-between gap-3">
         <a href={PATHS.home} class="block min-w-0">
             <img
@@ -36,6 +36,13 @@ const current = (href: string) =>
             }
         </nav>
         <div class="flex flex-none items-center gap-2">
+            <a
+                href={`${PATHS.catalog}#buscar`}
+                aria-label="Buscar productos"
+                class="lifts see-through hidden size-11.5 items-center justify-center rounded-pill border border-current xl:inline-flex"
+            >
+                <Icon name="search" />
+            </a>
             <ButtonLink href={PATHS.order} size="small">
                 Mi pedido
                 <order-count
@@ -84,5 +91,7 @@ const current = (href: string) =>
 
 <script>
     import { defineOrderCount } from '../scripts/order-store.ts';
+    import { markMovedPage } from '../scripts/moved-page.ts';
     defineOrderCount();
+    markMovedPage();
 </script>

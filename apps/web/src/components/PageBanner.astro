@@ -20,7 +20,7 @@ const { title, picture = null, links } = Astro.props;
 ---
 
 <section
-    class:list={['cover on-dark relative overflow-clip text-on-dark', picture ? 'bg-night' : 'bg-navy']}
+    class:list={['on-dark relative overflow-clip text-on-dark', picture ? 'bg-night' : 'bg-navy']}
 >
     {
         picture ? (

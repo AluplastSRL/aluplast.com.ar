@@ -35,6 +35,15 @@ test('a visitor builds an order and it reaches the panel once', async ({ page })
     await page.reload();
     await expect(page.getByLabel('Cantidad de Ventana de ejemplo')).toHaveValue('2');
 
+    // Every control of the row fits in the narrowest phone.
+    const size = page.viewportSize();
+    await page.setViewportSize({ width: 320, height: 640 });
+    const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(extra).toBe(0);
+    if (size) await page.setViewportSize(size);
+
     // Leaving the quantity with the keyboard goes on to the next control.
     await page.getByLabel('Cantidad de Ventana de ejemplo').fill('2');
     await page.keyboard.press('Tab');
