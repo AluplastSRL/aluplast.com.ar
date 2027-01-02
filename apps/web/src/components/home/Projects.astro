@@ -51,7 +51,7 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
                 ))
             }
         </div>
-        <div class="shade" aria-hidden="true"></div>
+        <div class="title-row relative">
         <div class="page-width relative flex flex-wrap items-end justify-between gap-4.5 pb-6.5">
             <p aria-live="polite" class="max-w-title text-title">
                 <a href={first?.href} data-title class="underlined">{first?.title}</a>
@@ -68,6 +68,7 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
                     </div>
                 )
             }
+        </div>
         </div>
         {
             items.length > 1 && (
@@ -116,14 +117,24 @@ function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; 
         display: flex;
     }
 
-    /* Dark glass behind the small pictures, to tell them apart from the large one. */
+    /* The shadow of the title ends where the bar starts: one over the other would hide the photo. */
+    .title-row::before {
+        content: "";
+        position: absolute;
+        inset: -10rem 0 0;
+        background: linear-gradient(to top, var(--color-veil), var(--color-veil) 5rem, var(--color-veil-none));
+    }
+
+    /* Dark glass behind the small pictures: it tells them apart, and the photo is seen through it. */
     .bar {
         padding-bottom: var(--spacing-curve);
-        background: var(--color-veil-middle);
-        backdrop-filter: blur(10px);
+        border-top: 1px solid color-mix(in srgb, var(--color-on-dark) 35%, transparent);
+        background: var(--color-veil);
+        backdrop-filter: blur(3px);
     }
 
     :global(html:not(.js)) .bar {
+        border: 0;
         background: none;
         backdrop-filter: none;
     }
