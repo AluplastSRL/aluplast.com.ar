@@ -9,6 +9,8 @@ if (!DATABASE_URL || !E2E_ADMIN_EMAIL || !E2E_AUTH_SECRET || !E2E_MEDIA_DIRECTOR
 }
 const databaseUrl: string = DATABASE_URL;
 const authSecret: string = E2E_AUTH_SECRET;
+// Every browser and the site share one address, so the reads of the site use its key.
+const siteKey = 'e2e-site-key-'.padEnd(32, '0');
 const mediaDirectory: string = E2E_MEDIA_DIRECTORY;
 
 /** Describes one application server started from its production build. */
@@ -38,6 +40,7 @@ function server({
             AUTH_SECRET: authSecret,
             API_URL: 'http://127.0.0.1:4324',
             ADMIN_URL: 'http://127.0.0.1:4323',
+            SITE_KEY: siteKey,
             WEB_URL: 'http://127.0.0.1:4321',
             DESIGN_URL: 'http://127.0.0.1:4322',
             ASTRO_TELEMETRY_DISABLED: '1',
@@ -64,7 +67,7 @@ export default defineConfig({
             port: 4321,
             path: '/health/',
             // The tests look at what they have just loaded.
-            variables: { API_CACHE_SECONDS: '0' }
+            variables: { API_CACHE_SECONDS: '0', CLIENT_IP_HEADER: 'x-e2e-address' }
         }),
         server({ app: 'design', command: 'pnpm run start', port: 4322 }),
         server({ app: 'admin', command: 'pnpm run start', port: 4323 }),

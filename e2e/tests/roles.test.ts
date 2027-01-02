@@ -62,7 +62,7 @@ test.describe('the content editor', () => {
         await page.goto(`${PANEL_URL}/redirecciones/`);
         await expect(title(page)).toHaveText('Redirecciones');
         await expect(button(page, 'Nueva redirección')).toHaveCount(0);
-        await expectClosed(page, ['pedidos', 'usuarios', 'auditoria', 'correos']);
+        await expectClosed(page, ['pedidos', 'consultas', 'usuarios', 'auditoria', 'correos']);
 
         // The administrator sees who did it and what changed.
         const context = await browser.newContext({ storageState: ADMIN_SESSION });
@@ -96,7 +96,7 @@ test.describe('the seller', () => {
     test('works with orders and only looks at the catalog', async ({ page }) => {
         await page.goto(PANEL_URL);
         await expect(title(page)).toHaveText('Hola, Comercial de prueba');
-        expect(await menuOf(page)).toEqual(['Inicio', 'Pedidos', ...CATALOG]);
+        expect(await menuOf(page)).toEqual(['Inicio', 'Pedidos', 'Consultas', ...CATALOG]);
         await expect(page.getByText('Contenido sin publicar')).toHaveCount(0);
 
         await page.goto(`${PANEL_URL}/catalogo/productos/`);
@@ -127,6 +127,7 @@ test.describe('the administrator', () => {
         expect(await menuOf(page)).toEqual([
             'Inicio',
             'Pedidos',
+            'Consultas',
             ...CATALOG,
             ...CONTENT,
             'Usuarios',

@@ -1,0 +1,90 @@
+---
+import { getSiteSettings } from '../lib/env.ts';
+import Field from './order/Field.astro';
+import SectionTitle from './SectionTitle.astro';
+
+/** Form that sends a message to the panel. Without JavaScript the other ways remain. */
+const endpoint = new URL('/api/v1/inquiries', getSiteSettings().apiUrl).href;
+---
+
+<contact-form data-endpoint={endpoint} class="split split-text">
+    <div>
+        <SectionTitle id="escribanos">Envíenos su consulta</SectionTitle>
+        <p class="mt-3 max-w-lead text-large text-muted">
+            Un asesor le responde por correo o por teléfono.
+        </p>
+    </div>
+    <div class="min-w-0">
+        <form method="post" aria-labelledby="escribanos" class="grid gap-5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+                <Field
+                    label="Nombre y apellido"
+                    name="name"
+                    autocomplete="name"
+                    required
+                    maxlength={200}
+                />
+            </div>
+            <Field
+                label="Correo electrónico"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                maxlength={254}
+            />
+            <Field
+                label="Teléfono (opcional)"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                maxlength={30}
+                pattern="\s*\+?(?:[ \(\).\/\-]*\d){6,}[ \(\).\/\-]*"
+                title="Al menos seis números, con el código de área"
+            />
+            <label class="block text-label sm:col-span-2">
+                <span>Mensaje</span>
+                <textarea
+                    name="message"
+                    rows="5"
+                    required
+                    maxlength="3000"
+                    class="field mt-1.5 px-4.5 py-3"></textarea>
+            </label>
+            {/* People do not see it: whatever fills it is not a person. */}
+            <div class="absolute sr-only" aria-hidden="true">
+                <label>Sitio web<input name="website" tabindex="-1" autocomplete="off" /></label>
+            </div>
+            <p data-problem role="alert" class="font-strong text-action empty:hidden sm:col-span-2"></p>
+            <div class="sm:col-span-2">
+                {/* The script enables it: before, the browser would send the form to this page. */}
+                <button class="main-button px-8" disabled>Enviar la consulta</button>
+            </div>
+        </form>
+        <div data-sent hidden>
+            <h3 tabindex="-1" class="text-card outline-none">Recibimos su consulta</h3>
+            <p class="mt-3 text-large">Un asesor le va a responder a la brevedad.</p>
+            <button type="button" data-again class="main-button mt-6 px-8">Enviar otra consulta</button>
+        </div>
+        <p role="status" class="sr-only"></p>
+    </div>
+</contact-form>
+
+<style>
+    :global(html:not(.js)) contact-form {
+        display: none;
+    }
+
+    contact-form[aria-busy="true"] button {
+        opacity: 0.6;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+</style>
+
+<script>
+    import { defineContactForm } from '../scripts/contact-form.ts';
+    defineContactForm();
+</script>

@@ -1,4 +1,5 @@
 import type { OrderInsert, OrderItemInsert } from '@repo/schemas';
+import { readRejectedPath } from './rejection.ts';
 
 /** Product that a visitor wants to ask for, kept in the browser until the order is sent. */
 export interface OrderLine {
@@ -160,9 +161,7 @@ export function explainProblem({
         return general('Ya se enviaron varios pedidos desde su conexión. Espere unos minutos.');
     }
     if (status === 400) {
-        const error = isRecord(body) && isRecord(body.error) ? body.error : {};
-        const [first]: unknown[] = Array.isArray(error.fields) ? error.fields : [];
-        const path = isRecord(first) && isText(first.path) ? first.path : '';
+        const path = readRejectedPath({ body }) ?? '';
         const line = /^items\.(\d+)/.exec(path)?.[1];
         if (line !== undefined) {
             return {

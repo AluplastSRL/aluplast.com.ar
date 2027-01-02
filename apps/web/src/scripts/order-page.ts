@@ -8,8 +8,7 @@ import {
     toOrderItems
 } from '../lib/order.ts';
 import { attemptKey, endAttempt, readOrder, saveOrder, watchOrder } from './order-store.ts';
-
-const TIMEOUT_MS = 20_000;
+import { postJson } from './send.ts';
 
 type Step = 'products' | 'details' | 'sent';
 
@@ -156,7 +155,7 @@ class OrderPage extends HTMLElement {
         this.#find('[data-problem]').textContent = '';
         this.#say('Enviando el pedido.');
         const send = () =>
-            post({
+            postJson({
                 url: this.dataset.endpoint ?? '',
                 data: { ...order, idempotencyKey: attemptKey() }
             });
@@ -210,26 +209,6 @@ class OrderPage extends HTMLElement {
         this.#find('[data-problem]').textContent = text;
         field?.setAttribute('aria-invalid', 'true');
         field?.focus();
-    }
-}
-
-async function post({
-    url,
-    data
-}: {
-    readonly url: string;
-    readonly data: object;
-}): Promise<{ readonly status: number | null; readonly body: unknown }> {
-    try {
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(data),
-            signal: AbortSignal.timeout(TIMEOUT_MS)
-        });
-        return { status: response.status, body: await response.json().catch(() => null) };
-    } catch {
-        return { status: null, body: null };
     }
 }
 
