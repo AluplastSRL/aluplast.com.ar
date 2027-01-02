@@ -20,6 +20,8 @@ interface Props {
     page?: number;
     /** True if search engines must not show it, such as the order of a visitor. */
     isHidden?: boolean;
+    /** True for the home, which alternates gray and white sections. */
+    isHome?: boolean;
 }
 
 const {
@@ -29,7 +31,8 @@ const {
     image,
     kind = 'website',
     page = 1,
-    isHidden = false
+    isHidden = false,
+    isHome = false
 } = Astro.props;
 const { designUrl, webUrl, isIndexable } = getSiteSettings();
 // A page that failed or a part of a list has no address of its own.
@@ -77,7 +80,7 @@ const robots = isIndexable && isListed ? 'index, follow, max-image-preview:large
         {shared?.altText && <meta property="og:image:alt" content={shared.altText} />}
         <meta name="twitter:card" content={shared ? 'summary_large_image' : 'summary'} />
     </head>
-    <body>
+    <body class:list={[isHome && 'home']}>
         <a
             href="#contenido"
             class="fixed top-2 left-2 z-(--layer-skip) -translate-y-20 rounded-pill bg-surface px-5 py-3 font-strong focus:translate-y-0"

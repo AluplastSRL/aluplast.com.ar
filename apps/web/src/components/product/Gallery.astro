@@ -16,17 +16,17 @@ const altOf = (text: string | null) => text ?? name;
 {
     first ? (
         <div>
-            <div class="card relative aspect-square">
+            <div class="relative aspect-square overflow-clip rounded-card bg-line">
                 <Picture
                     media={first.media}
                     alt={altOf(first.media.altText)}
                     isPriority
                     sizes="(min-width: 64rem) 48rem, 100vw"
-                    class="main main-photo absolute inset-0 size-full object-contain"
+                    class="main main-photo absolute inset-0 size-full scale-101 object-contain"
                 />
             </div>
             {pictures.length > 1 && (
-                <ul class="thumbs -mx-1.5 mt-1.5 flex gap-3 overflow-x-auto p-1.5 sm:grid sm:grid-cols-5">
+                <ul class="thumbs -mx-1.5 mt-1.5 flex gap-3 overflow-x-auto p-1.5 sm:grid sm:grid-cols-4">
                     {pictures.map(({ media, lineIds }, index) => (
                         <li data-lines={lineIds?.join(' ')} class="w-18 flex-none sm:w-auto [&[hidden]]:hidden">
                             <a
@@ -35,7 +35,7 @@ const altOf = (text: string | null) => text ?? name;
                                 data-alt={altOf(media.altText)}
                                 aria-label={`Ver la foto ${index + 1} de ${pictures.length}`}
                                 aria-current={index === 0 ? 'true' : undefined}
-                                class="thumb block overflow-clip rounded-thumb border border-line bg-surface"
+                                class="thumb block overflow-clip rounded-thumb bg-line"
                             >
                                 <Picture {media} alt="" sizes="9rem" class="aspect-square w-full object-cover" />
                             </a>
@@ -45,7 +45,7 @@ const altOf = (text: string | null) => text ?? name;
             )}
         </div>
     ) : (
-        <p class="flex aspect-video items-center justify-center card text-muted">
+        <p class="flex aspect-video items-center justify-center tray text-muted">
             Foto no disponible
         </p>
     )

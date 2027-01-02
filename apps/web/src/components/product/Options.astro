@@ -33,14 +33,14 @@ const groups = groupFinishes({ finishes }).map((group) => {
             </legend>
             <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {lines.map(({ id, name, tier }) => (
-                    <label class="box relative flex min-h-16 flex-col justify-center rounded-card border-2 border-line bg-surface px-4 py-2.5">
+                    <label class="box line relative flex min-h-19 flex-col justify-center rounded-thumb border-2 border-line bg-surface px-4 py-2.5">
                         <input
                             type="radio"
                             name="linea"
                             value={id}
                             data-name={name}
                             autocomplete="off"
-                            class="absolute inset-0 appearance-none rounded-card"
+                            class="absolute inset-0 appearance-none rounded-thumb"
                         />
                         <span class="font-title">{name}</span>
                         {tier && <span class="text-note">{TIER_NAMES[tier]}</span>}
@@ -136,9 +136,26 @@ const groups = groupFinishes({ finishes }).map((group) => {
             0 0 0 6px var(--color-accent);
     }
 
+    .line:has(:checked) {
+        background: var(--color-accent);
+        color: var(--color-on-dark);
+        box-shadow: none;
+    }
+
     .box:has(:focus-visible) {
         outline: 3px solid var(--color-ink);
         outline-offset: 7px;
+    }
+
+    /* There the system paints the colors, so what is chosen needs its own mark. */
+    @media (forced-colors: active) {
+        .box:has(:checked) {
+            outline: 3px solid Highlight;
+        }
+
+        .box:has(:focus-visible) {
+            outline: 3px dashed CanvasText;
+        }
     }
 
     .box :focus-visible {

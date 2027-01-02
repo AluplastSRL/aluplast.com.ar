@@ -19,11 +19,11 @@ const data = breadcrumbData({
 ---
 
 <nav aria-label="Ruta" class="text-note">
-    <ol class="flex flex-wrap gap-x-2">
+    <ol class="flex flex-wrap gap-x-1.5">
         {
             previous.map(({ name, href }) => (
-                <li class="flex gap-x-2">
-                    <a {href} class="py-1">
+                <li class="flex gap-x-1.5">
+                    <a {href} class="py-1 underline">
                         {name}
                     </a>
                     <span aria-hidden="true" class="py-1">

@@ -45,12 +45,12 @@ const steps = [
             </p>
         </noscript>
         <div class="order min-h-message">
-            <ol class="my-7 flex flex-wrap gap-2.5">
+            <ol class="my-7 grid grid-cols-3 gap-2 sm:gap-2.5">
                 {
                     steps.map(([step, name]) => (
                         <li
                             data-mark={step}
-                            class="rounded-pill bg-surface px-5 py-2 text-label font-strong aria-[current]:bg-accent aria-[current]:text-on-dark"
+                            class="flex min-h-12.5 items-center rounded-pill bg-tray px-3.5 text-note font-strong sm:px-5.5 sm:text-body aria-[current]:bg-accent aria-[current]:text-on-dark"
                         >
                             {name}
                         </li>
@@ -59,9 +59,9 @@ const steps = [
             </ol>
             <p role="status" class="sr-only"></p>
             <div class="split split-aside">
-                <div>
+                <div class="tray p-inset">
                     <section data-step="products">
-                        <h2 tabindex="-1" class="text-card outline-none">Productos</h2>
+                        <h2 tabindex="-1" class="text-name outline-none">Productos</h2>
                         <ul data-lines></ul>
                         <template><Line /></template>
                         <p data-empty hidden class="mt-3 text-large text-muted">
@@ -75,7 +75,7 @@ const steps = [
                         </div>
                     </section>
                     <section data-step="details" hidden>
-                        <h2 tabindex="-1" class="text-card outline-none">Sus datos</h2>
+                        <h2 tabindex="-1" class="text-name outline-none">Sus datos</h2>
                         <Form />
                     </section>
                     <section data-step="sent" hidden class="flex flex-col items-start gap-4">
@@ -103,10 +103,10 @@ const steps = [
                     data-summary
                     hidden
                     aria-label="Resumen"
-                    class="on-dark flex flex-col gap-4 rounded-card bg-navy p-7 text-on-dark lg:sticky lg:top-28"
+                    class="on-dark flex flex-col gap-4 rounded-card bg-night p-7 text-on-dark lg:sticky lg:top-28"
                 >
                     <h2 class="text-card">Resumen</h2>
-                    <dl class="flex justify-between border-y border-navy-line py-3">
+                    <dl class="flex justify-between border-y border-muted py-3">
                         <dt>Unidades</dt>
                         <dd data-units class="font-title"></dd>
                     </dl>
@@ -116,7 +116,7 @@ const steps = [
                     <button type="button" data-back hidden class="min-h-11 font-strong underline">
                         Volver a los productos
                     </button>
-                    <p class="text-label text-navy-muted">
+                    <p class="text-label text-line">
                         Un asesor prepara el presupuesto. No se realiza ningún pago en el sitio.
                     </p>
                 </aside>

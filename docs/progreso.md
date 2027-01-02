@@ -1,5 +1,18 @@
 # Progreso
 
+## 02/01/2027: el sitio institucional vuelve a los bocetos (S8)
+
+- El responsable marcó que el diseño se había alejado de los bocetos. Se compararon lado a lado inicio, catálogo, ficha y pedido, y se corrigieron las diferencias. Las páginas sin boceto siguen el mismo estilo.
+- **Causas:** en pantallas de más de 1600 px todo crecía hasta un 25 %; el título de la portada usaba un ancho mayor; los velos tapaban las fotos; el menú quedaba negro en algunos navegadores; y las páginas interiores tenían fondo gris con cajas con borde.
+- **Cambios:** tamaños del boceto, portada y menú transparentes, buscador en el menú, fondo blanco con paneles grises, tarjetas con «Ver y cotizar», descripción bajo el nombre del producto, pasos y resumen del pedido, y letra ancha en el título de Design.
+- **Diferencias que dependen de los datos:** las noticias se ven como lista mientras no tengan foto; faltan las reseñas, el video de fábrica y las preguntas reales. Las fotos de obras miden 1100 x 600 px: para la portada hacen falta originales más grandes.
+- **Datos locales:** la portada de desarrollo usa el texto del boceto y la foto de una obra, y se cargaron las cifras de trayectoria de `docs/32`. No afecta a otros ambientes.
+- **Accesibilidad:** contraste medido con una foto blanca de fondo, de 320 a 2560 px. El ancho de 320 px no desborda, tampoco con productos en el pedido (antes sí).
+- **Mediciones**, en celular con red y procesador limitados: contenido principal del inicio en 0,5 s (antes 0,8 s) y saltos de 0,023 o menos en 13 páginas.
+- **Revisión independiente:** cinco hallazgos y dos problemas anteriores, todos corregidos.
+- **Evidencia:** lint, controles, tipos, unitarias, build, integración (178 pruebas) y 40 pruebas de navegador aprobadas.
+- **Sin verificar:** Firefox y Safari después de estos cambios, teléfonos reales y lector de pantalla.
+
 ## 01/01/2027: consultas, límite por visitante y Safari (S7)
 
 - El responsable aprobó cuatro puntos: repaso visual, Safari, límite de la API y formulario de contacto.

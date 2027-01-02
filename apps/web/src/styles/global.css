@@ -4,6 +4,15 @@
 @import "./theme.css";
 @import "./motion.css";
 
+/* Requested only when a title that uses it is about to be seen. */
+@font-face {
+    font-family: "Archivo Wide";
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-display: swap;
+    src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2");
+}
+
 @layer base {
     html {
         font-size: var(--size-root);
@@ -52,6 +61,10 @@
         padding-inline: var(--spacing-gutter);
     }
 
+    .home {
+        --color-canvas: var(--color-canvas-home);
+    }
+
     /* Picture that fills its section, and the dark layer that makes the text readable. */
     .backdrop,
     .backdrop-veil {
@@ -67,8 +80,50 @@
         object-fit: cover;
     }
 
+    .backdrop > :is(img, video) {
+        filter: var(--photo-tone);
+    }
+
     .backdrop-veil {
         background: linear-gradient(90deg, var(--color-veil-strong), var(--color-veil));
+    }
+
+    /* On a wide screen the text takes the left side, so the photo is seen on the right. */
+    @media (min-width: 64rem) {
+        .backdrop-veil.opens {
+            background: linear-gradient(
+                90deg,
+                var(--color-veil-strong),
+                var(--color-veil-middle) 45%,
+                var(--color-veil-soft)
+            );
+        }
+    }
+
+    /* The one of the cover: dark under the menu and where the text goes, and clear in the rest. */
+    .cover-veil {
+        background:
+            linear-gradient(to bottom, var(--color-veil), var(--color-veil-none) 32%),
+            linear-gradient(
+                to top,
+                var(--color-veil-strong),
+                var(--color-veil-middle) 26rem,
+                var(--color-veil-none) 42rem
+            );
+    }
+
+    @media (min-width: 64rem) {
+        .cover-veil {
+            background:
+                linear-gradient(to bottom, var(--color-veil), var(--color-veil-none) 32%),
+                linear-gradient(to top, var(--color-veil), var(--color-veil-none) 60%),
+                linear-gradient(
+                    90deg,
+                    var(--color-veil-strong),
+                    var(--color-veil) 45%,
+                    var(--color-veil-thin)
+                );
+        }
     }
 
     /* Dark layer from the bottom, where the text over a picture goes. */
@@ -92,14 +147,38 @@
         padding-top: var(--spacing-header);
     }
 
+    .site-header {
+        background: var(--color-night);
+    }
+
     body:has(.cover) .site-header {
         margin-bottom: calc(-1 * var(--spacing-header));
     }
 
-    /* Box of the site: products, news, forms. */
+    /* The script marks the menu when the page moves. Without it, the menu is always dark. */
+    .js body:has(.cover) .site-header:not([data-moved]) {
+        background: transparent;
+    }
+
+    .tray {
+        border-radius: var(--radius-card);
+        background: var(--color-tray);
+    }
+
+    /* The photos of the old catalog end in a line of another color. */
+    .trimmed {
+        position: absolute;
+        inset: 0;
+        width: 101%;
+        max-width: none;
+        height: 101%;
+        object-fit: cover;
+    }
+
+    /* Box of the site with a photo and its text. */
     .card {
         overflow: clip;
-        border: 1px solid var(--color-line);
+        border: 1px solid var(--color-tray);
         border-radius: var(--radius-card);
         background: var(--color-surface);
     }
@@ -154,32 +233,34 @@
         background: var(--color-surface);
     }
 
-    .on-dark .round-button {
+    .on-dark .round-button,
+    .on-dark .see-through {
         background: var(--color-veil);
     }
 
     /* Main action of a form, with the look of the red link. */
     .main-button {
-        min-height: 3.5rem;
-        padding-inline: 1.25rem;
+        min-height: 3.625rem;
+        padding-inline: 1.75rem;
         border-radius: var(--radius-pill);
         background: var(--color-action);
         color: var(--color-on-action);
+        font-size: var(--text-body);
         font-weight: var(--font-weight-strong);
     }
 
     .field {
         display: block;
         width: 100%;
-        border: 1px solid var(--color-navy-field);
+        border: 1px solid var(--color-field);
         border-radius: var(--radius-thumb);
         background: var(--color-surface);
         font-size: var(--text-body);
     }
 
     .field[aria-invalid="true"] {
-        border-color: var(--color-action);
-        box-shadow: inset 0 0 0 1px var(--color-action);
+        border-color: var(--color-alert);
+        box-shadow: inset 0 0 0 1px var(--color-alert);
     }
 
     /* Line that grows under a link. */

@@ -34,14 +34,14 @@ const hasFilters = sections.length > 0 || list.facets.length > 0;
                         data-toggle
                         aria-expanded="false"
                         aria-controls="filtros"
-                        class="toggle min-h-12.5 w-full rounded-pill border-2 bg-surface px-7 font-strong lg:hidden"
+                        class="toggle min-h-12.5 w-full rounded-pill border-2 border-ink bg-surface px-7 font-strong lg:hidden"
                     >
                         Categorías y filtros
                     </button>
                     <div
                         id="filtros"
                         data-part="filters"
-                        class="panel card p-6"
+                        class="panel tray p-6 pb-8"
                     >
                         <Filters {sections} facets={list.facets} {query} {path} />
                     </div>

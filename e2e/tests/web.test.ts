@@ -67,6 +67,20 @@ test('the menu works on a phone and the page never scrolls sideways', async ({ p
     expect(extra).toBe(0);
 });
 
+test('the menu is clear over the cover of the home and dark once the page moves', async ({
+    page
+}) => {
+    const header = page.locator('.site-header');
+    await page.goto(`${WEB_URL}/`);
+    await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+    await page.mouse.wheel(0, 400);
+
+    await expect(header).toHaveCSS('background-color', 'rgb(18, 19, 21)');
+    await page.goto(`${WEB_URL}/contacto/`);
+    await expect(header).toHaveCSS('background-color', 'rgb(18, 19, 21)');
+});
+
 test('addresses end in a slash and an unknown one says so', async ({ page, request }) => {
     const health = await request.get(`${WEB_URL}/health`, { maxRedirects: 0 });
     expect(health.status()).toBe(301);

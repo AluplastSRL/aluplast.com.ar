@@ -94,7 +94,12 @@ Usar siempre `RichText.astro`. `lib/rich-text.ts` lee el Markdown y lo pasa a pi
 ## Estilos y movimiento
 - Colores, tamaños, espacios, tiempos y niveles se cambian en `theme.css`. Las escalas de Tailwind están quitadas: solo existen esos nombres. `test/styles.test.ts` rechaza un valor escrito a mano en un componente.
 - Un título trae su alto, su espaciado y su peso: alcanza con `text-section`.
-- `global.css` tiene lo que se repite: `card` (caja), `split` y sus variantes (dos columnas), `shade` (velo bajo un texto sobre una foto), `cover` (comienzo de página que pasa por detrás del menú).
+- `global.css` tiene lo que se repite: `tray` (caja gris sin borde, para filtros, opciones y formularios), `card` (caja con foto y texto), `split` y sus variantes (dos columnas), `shade` (velo bajo un texto sobre una foto), `cover` (comienzo de página que pasa por detrás del menú, solo en el inicio).
+- **Velos:** `cover-veil` en la portada y `backdrop-veil` en las demás fotos. Dejan ver la foto donde no hay texto. Al cambiarlos, volver a medir el contraste con una foto blanca, que es el peor caso.
+- **Menú:** transparente sobre la portada hasta que la página se mueve (`scripts/moved-page.ts`). Sin JavaScript queda oscuro.
+- **Fondo:** blanco en las páginas interiores. El inicio alterna gris y blanco (`isHome` en `Page.astro`).
+- **Tamaños:** los del boceto hasta 1920 px de ancho. Después todo crece hasta un 12,5 %.
+- **Letra ancha** (`--font-wide`): solo en el título de Design. Es otro archivo, más pesado: se pide cuando el título está por verse (`scripts/wide-letter.ts`).
 - `motion.css` tiene todo el movimiento: `reveals` y `uncovers` (aparecer), `drifts` (foto que se mueve más lento que la página), `zooms`, `lifts`, `advances` (flecha), `unfolds` (preguntas) y el paso de una página a otra.
 - La clase `js` del documento reserva el lugar de lo que necesita JavaScript antes de dibujar, para que nada salte. Si un archivo no carga, se quita y la página funciona sin él.
 - `Picture.astro` recibe `sizes`, el ancho que ocupa. Con Cloudinary el navegador elige el tamaño; con las fotos locales hay uno solo.

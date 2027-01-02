@@ -34,6 +34,7 @@ const seo = defaultSeo({ name: title, texts: [about?.body, PAGE_TEXTS.about.desc
                         <RichText markdown={about.body} {title} />
                     </div>
                 )}
+                {!about && <div class="h-band" />}
                 {track_record && <TrackRecord content={track_record} />}
                 {video && (
                     <FactoryVideo

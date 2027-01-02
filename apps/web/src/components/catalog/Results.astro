@@ -34,7 +34,7 @@ const pageHref = (page: number) => catalogHref({ path, query: { ...query, page }
                 {href}
                 data-browse
                 aria-label={`Quitar el filtro ${name}`}
-                class="inline-flex min-h-11 items-center gap-2 rounded-pill border border-line bg-surface px-4.5 font-strong"
+                class="inline-flex min-h-11 items-center gap-2 rounded-pill bg-tray px-4.5 font-strong"
             >
                 {name}
                 <Icon name="close" size={16} />
@@ -52,7 +52,7 @@ const pageHref = (page: number) => catalogHref({ path, query: { ...query, page }
             ))}
         </ul>
     ) : (
-        <div class="flex flex-col items-start gap-4 card p-7">
+        <div class="flex flex-col items-start gap-4 tray p-7">
             <h2 class="text-card">
                 {active.length > 0
                     ? 'No hay productos con esos filtros'

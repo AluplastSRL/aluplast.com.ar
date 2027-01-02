@@ -33,6 +33,10 @@
         view-transition-name: header;
     }
 
+    .site-header[data-ready] {
+        transition: background-color var(--time-calm);
+    }
+
     .zooms {
         overflow: clip;
     }
@@ -42,7 +46,9 @@
     }
 
     .zooms:hover img,
-    .zooms:focus-within img {
+    .zooms:focus-within img,
+    .points:hover .zooms img,
+    .points:focus-within .zooms img {
         scale: 1.05;
     }
 
@@ -135,12 +141,6 @@
             animation-timeline: scroll(root);
             animation-range: 0 var(--spacing-header-cut);
         }
-
-        body:has(.cover) .site-header {
-            animation: darken linear both;
-            animation-timeline: scroll(root);
-            animation-range: 0 6rem;
-        }
     }
 }
 
@@ -181,12 +181,6 @@
 @keyframes slide {
     to {
         transform: translateX(var(--opening));
-    }
-}
-
-@keyframes darken {
-    from {
-        background-color: transparent;
     }
 }
 

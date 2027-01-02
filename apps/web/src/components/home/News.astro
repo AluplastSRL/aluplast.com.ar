@@ -70,11 +70,11 @@ const isMosaic = cards.length > 0 && cards.every(({ image }) => image !== null);
                 <ul class="border-b border-line">
                     {cards.map(({ title, href, action, publishedAt }) => (
                         <li class="reveals border-t border-line">
-                            <a {href} class="row grid gap-x-6 gap-y-1.5 py-6 hover:no-underline">
+                            <a {href} class="row grid items-baseline gap-x-6 gap-y-1.5 py-5 hover:no-underline">
                                 <span class="text-note text-muted">
                                     {publishedAt && formatDate({ date: publishedAt })}
                                 </span>
-                                <span class="line-clamp-3 text-card wrap-anywhere">{title}</span>
+                                <span class="line-clamp-2 text-large font-strong wrap-anywhere">{title}</span>
                                 <span class="inline-flex items-center gap-2 font-strong">
                                     {action}
                                     <Icon name="next" />
@@ -91,7 +91,7 @@ const isMosaic = cards.length > 0 && cards.every(({ image }) => image !== null);
 <style>
     @media (min-width: 48rem) {
         .row {
-            grid-template-columns: 9rem minmax(0, 1fr) auto;
+            grid-template-columns: 11rem minmax(0, 1fr) auto;
         }
     }
 
