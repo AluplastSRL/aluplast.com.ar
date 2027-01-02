@@ -3,32 +3,98 @@
  * browser that does not support it and for who asked the system for less movement.
  */
 @media (prefers-reduced-motion: no-preference) {
+    /* From one page to another. Who opens a product sees its photo grow into the next page. */
+    @view-transition {
+        navigation: auto;
+    }
+
+    ::view-transition-group(*) {
+        animation-duration: var(--time-calm);
+        animation-timing-function: var(--ease-out-soft);
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: var(--time-quick);
+    }
+
+    ::view-transition-old(photo),
+    ::view-transition-new(photo) {
+        height: 100%;
+        object-fit: cover;
+        overflow: clip;
+    }
+
+    .main-photo {
+        view-transition-name: photo;
+    }
+
+    .site-header {
+        view-transition-name: header;
+    }
+
     .zooms {
         overflow: clip;
     }
 
     .zooms img {
-        transition: transform 0.9s var(--ease-out-soft);
+        transition: scale var(--time-slow) var(--ease-out-soft);
     }
 
     .zooms:hover img,
-    .zooms:focus-visible img {
-        transform: scale(1.07);
+    .zooms:focus-within img {
+        scale: 1.05;
     }
 
     .lifts {
         transition:
-            transform 0.25s,
-            box-shadow 0.25s;
+            translate var(--time-quick),
+            box-shadow var(--time-quick);
     }
 
     .lifts:hover {
-        transform: translateY(-2px);
+        translate: 0 -2px;
         box-shadow: var(--shadow-button);
     }
 
+    /* The arrow goes ahead where the link leads. */
+    .advances {
+        transition: translate var(--time-calm) var(--ease-out-soft);
+    }
+
+    :is(a, .points):hover .advances {
+        translate: 0.3rem 0;
+    }
+
+    .settles {
+        animation: settle var(--time-slow) var(--ease-out-soft) both;
+    }
+
     .enters {
-        animation: enter 0.9s var(--ease-out-soft) both;
+        animation: enter var(--time-slow) var(--ease-out-soft) both;
+    }
+
+    /* Message that answers something the visitor did. */
+    .answers:not(:empty) {
+        animation: enter var(--time-calm) var(--ease-out-soft);
+    }
+
+    @supports (interpolate-size: allow-keywords) {
+        .unfolds {
+            interpolate-size: allow-keywords;
+        }
+
+        .unfolds::details-content {
+            height: 0;
+            overflow: clip;
+            transition:
+                height var(--time-calm) var(--ease-out-soft),
+                content-visibility var(--time-calm) allow-discrete;
+        }
+
+        .unfolds[open]::details-content {
+            height: auto;
+        }
     }
 
     @supports (animation-timeline: view()) {
@@ -38,18 +104,42 @@
             animation-range: entry 0% entry 60%;
         }
 
+        /* A photo that is uncovered from top to bottom, as a blind that opens. */
+        .uncovers {
+            animation: uncover linear both;
+            animation-timeline: view();
+            animation-range: entry 5% entry 85%;
+        }
+
         /* Taller than its section, so it can move slower than the page. */
         .drifts > img {
-            height: 126%;
-            margin-top: -6%;
+            height: 118%;
             animation: drift linear both;
             animation-timeline: view();
         }
 
-        .darkens {
+        /* The leaves of the drawn window slide open as the page goes down. */
+        .leaf {
+            animation: slide linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 32rem;
+        }
+
+        /* Part of the header leaves with the page, and its content stays centred in the rest. */
+        .site-header {
+            top: calc(-1 * var(--spacing-header-cut));
+        }
+
+        .site-header > :first-child {
+            animation: centre linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 var(--spacing-header-cut);
+        }
+
+        body:has(.cover) .site-header {
             animation: darken linear both;
             animation-timeline: scroll(root);
-            animation-range: 0 260px;
+            animation-range: 0 6rem;
         }
     }
 }
@@ -57,22 +147,51 @@
 @keyframes enter {
     from {
         opacity: 0;
-        transform: translateY(34px);
+        transform: translateY(1.5rem);
     }
 }
 
-@keyframes drift {
+@keyframes settle {
     from {
-        transform: translateY(-9%);
+        transform: translateY(1.5rem);
+    }
+}
+
+@keyframes uncover {
+    from {
+        clip-path: inset(0 0 70% 0);
     }
 
     to {
-        transform: translateY(5%);
+        clip-path: inset(0);
+    }
+}
+
+/* Of its own height: it always covers its section. */
+@keyframes drift {
+    from {
+        transform: translateY(-13%);
+    }
+
+    to {
+        transform: translateY(-1%);
+    }
+}
+
+@keyframes slide {
+    to {
+        transform: translateX(var(--opening));
     }
 }
 
 @keyframes darken {
     from {
         background-color: transparent;
+    }
+}
+
+@keyframes centre {
+    to {
+        transform: translateY(calc(var(--spacing-header-cut) / 2));
     }
 }

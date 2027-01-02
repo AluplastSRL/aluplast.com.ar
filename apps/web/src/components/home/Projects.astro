@@ -1,4 +1,5 @@
 ---
+import { responsiveImage } from '@repo/media';
 import { buildPagePath, type ProjectPublicResponse } from '@repo/schemas';
 import { firstImage } from '../../lib/home-selection.ts';
 import { PATHS } from '../../lib/navigation.ts';
@@ -16,6 +17,12 @@ const items = Astro.props.projects.flatMap(({ title, slug, media }) => {
     return image === null ? [] : [{ title, href: buildPagePath({ kind: 'project', slug }), image }];
 });
 const [first] = items;
+
+/** Only the first picture is requested with the page. The script asks for the others. */
+function sourceOf({ image, isFirst }: { image: (typeof items)[number]['image']; isFirst: boolean }) {
+    const { src, srcset } = responsiveImage(image);
+    return isFirst ? { src, srcset } : { 'data-src': src, 'data-srcset': srcset };
+}
 ---
 
 <section aria-labelledby="proyectos" class="pt-section">
@@ -26,12 +33,11 @@ const [first] = items;
     <project-gallery
         class="tall on-dark relative flex flex-col justify-end overflow-clip bg-night text-on-dark"
     >
-        <div class="backdrop">
+        <div class="backdrop drifts">
             {
                 items.map(({ image }, index) => (
                     <img
-                        src={index === 0 ? image.url : undefined}
-                        data-src={index === 0 ? undefined : image.url}
+                        {...sourceOf({ image, isFirst: index === 0 })}
                         alt=""
                         loading="lazy"
                         data-picture
@@ -43,7 +49,7 @@ const [first] = items;
         </div>
         <div class="shade" aria-hidden="true"></div>
         <div class="page-width relative flex flex-wrap items-end justify-between gap-4.5 pb-6.5">
-            <p aria-live="polite" class="max-w-[18ch] text-statement leading-[1.1] font-title tracking-tight">
+            <p aria-live="polite" class="max-w-title text-statement">
                 <a href={first?.href} data-title class="underlined">{first?.title}</a>
             </p>
             {
@@ -61,7 +67,7 @@ const [first] = items;
         </div>
         {
             items.length > 1 && (
-                <ul class="controls page-width relative gap-3 overflow-x-auto pt-1.5 pb-[clamp(1.875rem,3.6vw,3.25rem)]">
+                <ul class="controls page-width relative gap-3 overflow-x-auto pt-1.5 pb-band">
                     {items.map(({ title, href, image }, index) => (
                         <li class="flex-none">
                             <button
@@ -70,9 +76,9 @@ const [first] = items;
                                 data-href={href}
                                 aria-label={title}
                                 aria-pressed={index === 0 ? 'true' : 'false'}
-                                class="thumb zooms block aspect-3/2 w-[clamp(6.5rem,9.4vw,8.5rem)] overflow-clip rounded-thumb"
+                                class="thumb zooms block aspect-3/2 w-thumb overflow-clip rounded-thumb"
                             >
-                                <Picture media={image} alt="" class="size-full object-cover" />
+                                <Picture media={image} alt="" sizes="9rem" class="size-full object-cover" />
                             </button>
                         </li>
                     ))}
@@ -87,17 +93,11 @@ const [first] = items;
         position: absolute;
         inset: 0;
         opacity: 0;
-        transition: opacity 0.9s;
+        transition: opacity var(--time-slow);
     }
 
     .picture[data-active] {
         opacity: 1;
-    }
-
-    .shade {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(transparent 35%, var(--color-veil-strong));
     }
 
     .controls {
@@ -105,7 +105,7 @@ const [first] = items;
         scrollbar-width: none;
     }
 
-    project-gallery[data-ready] .controls {
+    :global(.js) .controls {
         display: flex;
     }
 

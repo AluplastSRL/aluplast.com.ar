@@ -1,5 +1,19 @@
 # Progreso
 
+## 01/01/2027: revisión completa del sitio institucional (S6)
+
+- El responsable pidió pulir el institucional antes de empezar Design y aprobó todos los puntos de la revisión previa. Cómo funciona cada cosa, en `docs/sitios/README.md`.
+- **Estilos:** todos los valores en `theme.css`, lo repetido en `global.css` y una prueba que rechaza valores escritos a mano.
+- **Diseño y movimiento:** páginas sin foto con el dibujo de una ventana que se abre, fotos que se mueven más lento que la página, colores en bandas, obras con grilla variada, servicios y contacto en filas, noticia destacada, paso animado de la tarjeta a la ficha y menú que se achica. Todo se desactiva si el sistema pide menos movimiento.
+- **Buscadores:** título y descripción propios, dirección canónica, datos para compartir, datos estructurados, `sitemap.xml`, `robots.txt`, redirecciones del panel y preguntas por categoría. La indexación sigue apagada hasta el lanzamiento (`ALLOW_INDEXING`).
+- **Rendimiento:** respuestas de la API en memoria por un minuto, páginas comprimidas, estilos dentro de la página y fotos pedidas al tamaño que ocupan, cuando haya Cloudinary.
+- **Variables nuevas del sitio:** `WEB_URL` (obligatoria), `ALLOW_INDEXING` y `API_CACHE_SECONDS`.
+- **Mediciones** sobre el sitio construido, en celular con red y procesador limitados: saltos del inicio de 0,465 a menos de 0,02 y del catálogo de 0,447 a 0,001; contenido principal del inicio de 2,8 s a menos de 0,8 s. Las 205 páginas del mapa responden 200, con un título principal, título único y descripción. Volviendo con el teclado, el menú ya no tapa el foco en las siete páginas probadas.
+- **Revisiones independientes:** once hallazgos en diseño y base, y diez en buscadores. Corregidos los del código, salvo el envío por partes de la página comprimida, de efecto mínimo. Quedan documentados el límite de la API compartido por todas las visitas, el aviso esperable de Search Console en los productos y las direcciones de sucursales con datos repetidos.
+- **Evidencia:** lint, controles, tipos, unitarias, build, integración (169 pruebas) y 38 pruebas de navegador aprobadas. La imagen de Docker responde 503 sin la API, también en una dirección que no existe. Firefox 161 revisado con capturas del inicio, el catálogo y los colores.
+- **Sin verificar:** Safari, teléfonos reales y lector de pantalla.
+- **Depende de otros:** el peso de las fotos (9 MB en el inicio y 15 MB en el catálogo, en escritorio) se resuelve con Cloudinary. Los borradores de textos para Aluplast están en `docs/36-textos-para-validar.md`.
+
 ## 01/01/2027: las demás páginas del sitio institucional (S4)
 
 - Hecho: proyectos, noticias, servicios, sucursales, colores, nosotros y contacto, con sus fichas. Todos los enlaces del menú y del pie llevan a una página. Cómo funcionan, en `docs/sitios/README.md`.

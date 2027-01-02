@@ -17,12 +17,17 @@ const isPicture = cover?.kind === 'image';
 ---
 
 <article
-    class="zooms relative flex h-full flex-col overflow-clip rounded-card border border-line bg-surface"
+    data-opens-photo={slug}
+    class="zooms card relative flex h-full flex-col"
 >
     <div class="relative flex aspect-square items-center justify-center overflow-clip bg-canvas">
         {
             isPicture ? (
-                <Picture media={cover} alt="" class="absolute inset-0 size-full object-cover" />
+                <Picture
+                    media={cover}
+                    alt=""
+                    sizes="(min-width: 48rem) 24rem, 50vw"
+                    class="absolute inset-0 size-full object-cover" />
             ) : (
                 <span class="text-note text-muted">Sin foto</span>
             )

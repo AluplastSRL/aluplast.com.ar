@@ -20,12 +20,13 @@ const { pictures, videos } = splitGallery({ media });
         <ul class:list={['grid gap-4', pictures.length > 1 && 'sm:grid-cols-2 first-wide']}>
             {pictures.map((picture, index) => (
                 <li class="zooms overflow-clip rounded-card bg-line">
-                    <a href={picture.url} class="block h-full">
+                    <a href={picture.url} class:list={['block h-full overflow-clip -outline-offset-4', index === 0 ? 'drifts' : 'uncovers']}>
                         <Picture
                             media={picture}
                             alt={picture.altText ?? `${title}, foto ${index + 1}`}
                             isPriority={index === 0}
-                            class="size-full object-cover"
+                            sizes="(min-width: 64rem) 58vw, 100vw"
+                            class={index === 0 ? 'main-photo size-full object-cover' : 'size-full object-cover'}
                         />
                     </a>
                 </li>

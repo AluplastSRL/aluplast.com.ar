@@ -1,0 +1,40 @@
+---
+/** Sliding window drawn with lines, for a cover without a picture. Its leaf opens on scroll. */
+interface Props {
+    class?: string;
+}
+
+const LEAVES = [
+    { x: 24, opening: '0%' },
+    { x: 276, opening: '-82%' }
+];
+---
+
+<svg
+    viewBox="0 0 540 380"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    vector-effect="non-scaling-stroke"
+    aria-hidden="true"
+    class={Astro.props.class}
+>
+    <rect x="1" y="1" width="538" height="378"></rect>
+    <rect x="14" y="14" width="512" height="352"></rect>
+    {
+        LEAVES.map(({ x, opening }) => (
+            <g class="leaf" style={`--opening: ${opening}`}>
+                <rect {x} y="24" width="240" height="332" />
+                <rect x={x + 18} y="42" width="204" height="296" />
+                <path d={`M${x + 50} 250 L${x + 150} 90 M${x + 80} 262 L${x + 170} 118`} />
+                <path d={`M${x + 9} 170 V210`} stroke-width="4" />
+            </g>
+        ))
+    }
+</svg>
+
+<style>
+    .leaf {
+        transform-box: fill-box;
+    }
+</style>

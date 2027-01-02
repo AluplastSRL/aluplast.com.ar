@@ -8,8 +8,9 @@ import Line from '../components/order/Line.astro';
 import Page from '../layouts/Page.astro';
 import { markUnavailable } from '../lib/api.ts';
 import { whatsappHref } from '../lib/contact.ts';
-import { getSiteUrls } from '../lib/env.ts';
+import { getSiteSettings } from '../lib/env.ts';
 import { PATHS } from '../lib/navigation.ts';
+import { PAGE_TEXTS } from '../lib/page-texts.ts';
 import { loadSite } from '../lib/site.ts';
 
 const site = await loadSite();
@@ -23,17 +24,17 @@ const steps = [
 ] as const;
 ---
 
-<Page title="Mi pedido | Aluplast" description={null} {site}>
+<Page title="Mi pedido | Aluplast" description={PAGE_TEXTS.order.description} {site} isHidden>
     <order-page
-        data-endpoint={new URL('/api/v1/orders', getSiteUrls().apiUrl).href}
+        data-endpoint={new URL('/api/v1/orders', getSiteSettings().apiUrl).href}
         data-products={`/${PAGE_SEGMENTS.product}/`}
         class="page-width block pt-3 pb-section"
     >
         <Breadcrumbs current="Mi pedido" />
-        <h1 class="mt-4.5 text-statement leading-none font-title tracking-tight">Mi pedido</h1>
-        {messages?.introduction && <p class="mt-3 max-w-[60ch] text-large">{messages.introduction}</p>}
+        <h1 class="mt-4.5 text-statement">Mi pedido</h1>
+        {messages?.introduction && <p class="mt-3 max-w-text text-large">{messages.introduction}</p>}
         <noscript>
-            <p class="mt-6 max-w-[50ch] text-large">
+            <p class="mt-6 max-w-text text-large">
                 Para armar un pedido, su navegador tiene que permitir JavaScript. También puede
                 consultar{' '}
                 {whatsapp ? (
@@ -43,7 +44,7 @@ const steps = [
                 )}.
             </p>
         </noscript>
-        <div class="order">
+        <div class="order min-h-message">
             <ol class="my-7 flex flex-wrap gap-2.5">
                 {
                     steps.map(([step, name]) => (
@@ -57,10 +58,10 @@ const steps = [
                 }
             </ol>
             <p role="status" class="sr-only"></p>
-            <div class="grid grid-cols-1 items-start gap-[clamp(1.5rem,4vw,4rem)] lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div class="split split-aside">
                 <div>
                     <section data-step="products">
-                        <h2 tabindex="-1" class="text-card font-title outline-none">Productos</h2>
+                        <h2 tabindex="-1" class="text-card outline-none">Productos</h2>
                         <ul data-lines></ul>
                         <template><Line /></template>
                         <p data-empty hidden class="mt-3 text-large text-muted">
@@ -74,11 +75,11 @@ const steps = [
                         </div>
                     </section>
                     <section data-step="details" hidden>
-                        <h2 tabindex="-1" class="text-card font-title outline-none">Sus datos</h2>
+                        <h2 tabindex="-1" class="text-card outline-none">Sus datos</h2>
                         <Form />
                     </section>
                     <section data-step="sent" hidden class="flex flex-col items-start gap-4">
-                        <h2 tabindex="-1" class="text-section font-title outline-none">
+                        <h2 tabindex="-1" class="text-section outline-none">
                             Pedido enviado
                         </h2>
                         <p class="text-large">
@@ -104,7 +105,7 @@ const steps = [
                     aria-label="Resumen"
                     class="on-dark flex flex-col gap-4 rounded-card bg-navy p-7 text-on-dark lg:sticky lg:top-28"
                 >
-                    <h2 class="text-card font-title">Resumen</h2>
+                    <h2 class="text-card">Resumen</h2>
                     <dl class="flex justify-between border-y border-navy-line py-3">
                         <dt>Unidades</dt>
                         <dd data-units class="font-title"></dd>
@@ -125,7 +126,7 @@ const steps = [
 </Page>
 
 <style>
-    order-page:not([data-ready]) .order {
+    :global(html:not(.js)) .order {
         display: none;
     }
 

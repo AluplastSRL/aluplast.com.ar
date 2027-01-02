@@ -13,5 +13,8 @@ export default defineConfig({
     integrations: [react()],
     server: isDev ? loadDevServerAddress({ directory: process.cwd(), defaultPort: 4321 }) : {},
     devToolbar: { enabled: false },
+    // The styles are small: inside the page they save a trip before the first paint.
+    build: { inlineStylesheets: 'always' },
+    prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
     vite: { plugins: [tailwindcss()] }
 });

@@ -19,7 +19,8 @@ const groups = groupFinishes({ finishes }).map((group) => {
 {
     lines.length === 1 && (
         <p class="text-large" data-fixed="line" data-id={lines[0]?.id} data-name={lines[0]?.name}>
-            <strong class="font-title">Línea:</strong> {lines[0]?.name}
+            {!lines[0]?.name.startsWith('Línea') && <strong class="font-title">Línea: </strong>}
+            {lines[0]?.name}
             {lines[0]?.tier && ` (${TIER_NAMES[lines[0].tier].toLowerCase()})`}
         </p>
     )
@@ -124,6 +125,10 @@ const groups = groupFinishes({ finishes }).map((group) => {
 }
 
 <style>
+    .box {
+        transition: box-shadow var(--time-quick);
+    }
+
     .box:has(:checked) {
         border-color: var(--color-accent);
         box-shadow:

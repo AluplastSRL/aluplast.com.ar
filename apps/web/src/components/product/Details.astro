@@ -17,7 +17,7 @@ const { specifications, models } = Astro.props.product;
     <div class="mt-7 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
         {
             models.map(({ code, name, measures, notes }) => (
-                <div class="rounded-card border border-line bg-surface p-6">
+                <div class="card p-6">
                     <h3 class="text-large leading-tight font-title">{name}</h3>
                     {code && !name.includes(code) && (
                         <p class="text-note text-muted">Código {code}</p>
@@ -40,7 +40,7 @@ const { specifications, models } = Astro.props.product;
         }
         {
             specifications.map(({ title, measures }) => (
-                <div class="rounded-card border border-line bg-surface p-6">
+                <div class="card p-6">
                     {title && <h3 class="text-large leading-tight font-title">{title}</h3>}
                     <dl class:list={[title && 'mt-3']}>
                         {measures.map((measure) => (

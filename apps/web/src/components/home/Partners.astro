@@ -10,11 +10,11 @@ interface Props {
 }
 
 const { partners } = Astro.props;
-const { isMoving, strips } = partnerStrips({ partners });
+const { isMoving, strips, copies } = partnerStrips({ partners });
 const names = partners.flatMap(({ name }) => (name === null ? [] : [name]));
 ---
 
-<section aria-labelledby="empresas" class="pt-section pb-[clamp(2.5rem,5vw,4.5rem)]">
+<section aria-labelledby="empresas" class="pt-section pb-band">
     <partner-strip class="block" data-moving={isMoving || undefined}>
         <div class="reveals page-width mb-8 flex flex-wrap items-end justify-between gap-4">
             <SectionTitle id="empresas">Empresas que confían en Aluplast</SectionTitle>
@@ -31,10 +31,11 @@ const names = partners.flatMap(({ name }) => (name === null ? [] : [name]));
             {
                 strips.map((strip) => (
                     <div class="strip">
-                        {[strip, ...(isMoving ? [strip] : [])].map((logos) => (
+                        {Array.from({ length: copies }, () => (
                             <div class="logos">
-                                {logos.map(({ logo }) => (
+                                {strip.map(({ logo }) => (
                                     <Picture
+                                        sizes="9rem"
                                         media={logo}
                                         alt=""
                                         class="size-33 flex-none rounded-pill bg-surface object-contain"
@@ -54,7 +55,8 @@ const names = partners.flatMap(({ name }) => (name === null ? [] : [name]));
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: 1.75rem;
+        --gap: 1.75rem;
+        gap: var(--gap);
         padding-inline: var(--spacing-gutter);
     }
 
@@ -65,29 +67,29 @@ const names = partners.flatMap(({ name }) => (name === null ? [] : [name]));
 
     /* Only with the script: without it nothing could stop the movement. */
     @media (prefers-reduced-motion: no-preference) {
-        [data-ready] .toggle {
+        :global(.js) [data-moving] .toggle {
             display: block;
         }
 
-        [data-ready] .strip {
+        :global(.js) [data-moving] .strip {
             display: flex;
             overflow: clip;
         }
 
-        [data-ready] .logos {
+        :global(.js) [data-moving] .logos {
             display: flex;
             flex: none;
             flex-wrap: nowrap;
-            padding-inline: 0 1.75rem;
-            animation: pass 70s linear infinite;
+            padding-inline: 0 var(--gap);
+            animation: pass var(--time-strip) linear infinite;
         }
 
-        [data-ready] .strip:nth-child(2) .logos {
+        :global(.js) [data-moving] .strip:nth-child(2) .logos {
             animation-direction: reverse;
         }
 
-        [data-ready] .strip:hover .logos,
-        [data-paused] .logos {
+        :global(.js) [data-moving] .strip:hover .logos,
+        :global(.js) [data-moving][data-paused] .logos {
             animation-play-state: paused;
         }
     }

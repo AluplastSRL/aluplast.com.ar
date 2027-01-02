@@ -437,6 +437,9 @@ importers:
       '@repo/logger':
         specifier: workspace:*
         version: link:../../packages/logger
+      '@repo/media':
+        specifier: workspace:*
+        version: link:../../packages/media
       '@repo/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas

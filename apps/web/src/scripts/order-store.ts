@@ -1,4 +1,5 @@
 import { countUnits, type OrderLine, parseOrder } from '../lib/order.ts';
+import { acceptsMovement } from './movement.ts';
 
 const KEY = 'aluplast-pedido';
 const ATTEMPT_KEY = 'aluplast-pedido-envio';
@@ -86,8 +87,14 @@ class OrderCount extends HTMLElement {
 
     connectedCallback(): void {
         this.#left = new AbortController();
+        let shown: number | null = null;
         const show = () => {
             const units = countUnits({ lines: readOrder() });
+            // Something was added in this page: the number calls the attention once.
+            if (shown !== null && units > shown && acceptsMovement()) {
+                this.animate([{ scale: 1 }, { scale: 1.45 }, { scale: 1 }], 400);
+            }
+            shown = units;
             this.hidden = units === 0;
             this.textContent = units > 99 ? '99+' : String(units);
         };

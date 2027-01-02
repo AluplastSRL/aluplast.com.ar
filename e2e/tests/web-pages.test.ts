@@ -158,3 +158,46 @@ test('every link of the menu and the footer leads to a page', async ({ page, req
         expect(extra, `${address}`).toBe(0);
     }
 });
+
+test('search engines find each page once, and old addresses lead to the new ones', async ({
+    page,
+    request
+}) => {
+    const project = { site: 'institutional', title: 'Obra buscada', slug: 'obra-buscada' };
+    const { id } = await send({ request, path: 'projects', data: project });
+    await send({ request, path: `projects/${id}/publish` });
+    await send({
+        request,
+        path: 'redirects',
+        data: {
+            site: 'institutional',
+            fromPath: '/obra-vieja.html',
+            toPath: '/proyectos/obra-buscada/'
+        }
+    });
+
+    const moved = await request.get(`${WEB_URL}/obra-vieja.html?utm_source=x`, { maxRedirects: 0 });
+    expect(moved.status()).toBe(301);
+    expect(moved.headers().location).toBe('/proyectos/obra-buscada/?utm_source=x');
+
+    const sitemap = await request.get(`${WEB_URL}/sitemap.xml`);
+    expect(sitemap.headers()['content-type']).toContain('application/xml');
+    expect(await sitemap.text()).toContain('/proyectos/obra-buscada/</loc>');
+    expect((await request.get(`${WEB_URL}/robots.txt`)).status()).toBe(200);
+
+    const answer = await page.goto(`${WEB_URL}/proyectos/obra-buscada/?utm_source=x`);
+    // Only the published site can appear in a search engine, and this one is a copy.
+    expect(answer?.headers()['x-robots-tag']).toContain('noindex');
+    expect(answer?.headers()['content-encoding']).toBe('gzip');
+    const canonical = page.locator('link[rel="canonical"]');
+    await expect(canonical).toHaveAttribute('href', /\/proyectos\/obra-buscada\/$/);
+    await expect(page).toHaveTitle('Obra buscada | Proyectos | Aluplast');
+    const data = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(data.map((text) => JSON.parse(text)['@type'])).toContain('BreadcrumbList');
+
+    // Only a list has pages.
+    await page.goto(`${WEB_URL}/contacto/?page=2`);
+    await expect(canonical).toHaveAttribute('href', /\/contacto\/$/);
+    await page.goto(`${WEB_URL}/catalogo/?q=puerta`);
+    await expect(canonical).toHaveCount(0);
+});

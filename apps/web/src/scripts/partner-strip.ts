@@ -7,7 +7,6 @@ class PartnerStrip extends HTMLElement {
             const isPaused = this.toggleAttribute('data-paused');
             button.textContent = isPaused ? 'Reanudar el movimiento' : 'Pausar el movimiento';
         });
-        this.dataset.ready = '';
     }
 }
 

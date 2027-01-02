@@ -29,5 +29,5 @@ const { name, size = 20 } = Astro.props;
     stroke-linecap={name === 'pause' ? 'butt' : 'round'}
     stroke-linejoin="round"
     aria-hidden="true"
-    class="flex-none"><path d={SHAPES[name]}></path></svg
+    class:list={['flex-none', name === 'next' && 'advances']}><path d={SHAPES[name]}></path></svg
 >

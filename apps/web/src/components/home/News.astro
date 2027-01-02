@@ -1,76 +1,98 @@
 ---
 import { buildPagePath, type NewsItemPublicResponse } from '@repo/schemas';
-import { NETWORK_NAMES } from '../../lib/contact.ts';
+import { newsAction } from '../../lib/content.ts';
+import { formatDate } from '../../lib/format-date.ts';
 import { firstImage } from '../../lib/home-selection.ts';
+import { PATHS } from '../../lib/navigation.ts';
 import Icon from '../Icon.astro';
 import Picture from '../Picture.astro';
 import SectionTitle from '../SectionTitle.astro';
 
-/** Last news: the own ones open their page, and the posts open the social network. */
+/**
+ * Last news: the own ones open their page, and the posts open the social network. With a photo in
+ * all of them they are a mosaic; otherwise, a list to read.
+ */
 interface Props {
     items: readonly NewsItemPublicResponse[];
 }
 
-const cards = Astro.props.items.flatMap(
-    ({ kind, title, slug, socialNetwork, externalUrl, media }) => {
-        const href =
-            kind === 'article' && slug !== null ? buildPagePath({ kind: 'news', slug }) : externalUrl;
-        if (href === null) return [];
-        const action = socialNetwork === null ? 'Leer más' : `Ver en ${NETWORK_NAMES[socialNetwork]}`;
-        return [{ title, href, action, image: firstImage(media) }];
-    }
-);
+const cards = Astro.props.items.flatMap((item) => {
+    const { kind, title, slug, externalUrl, media, publishedAt } = item;
+    const href =
+        kind === 'article' && slug !== null ? buildPagePath({ kind: 'news', slug }) : externalUrl;
+    if (href === null) return [];
+    return [{ title, href, action: newsAction(item), image: firstImage(media), publishedAt }];
+});
+const isMosaic = cards.length > 0 && cards.every(({ image }) => image !== null);
 ---
 
 <section aria-labelledby="noticias">
-    <div class="page-width py-section">
+    <div class:list={['page-width py-section', !isMosaic && 'split split-intro']}>
         <div class="reveals mb-8">
             <SectionTitle id="noticias">Noticias</SectionTitle>
-            <p class="mt-2 text-large text-muted">Últimas publicaciones de Aluplast y de sus redes</p>
+            <p class="mt-2 max-w-lead text-large text-muted">
+                Últimas publicaciones de Aluplast y de sus redes
+            </p>
+            <a href={PATHS.news} class="underlined mt-3 inline-block py-2.5 font-strong">
+                Ver todas las noticias
+            </a>
         </div>
-        <ul class:list={['grid gap-5.5 md:grid-cols-2', cards.length === 4 && 'mosaic']}>
-            {
-                cards.map(({ title, href, action, image }) => (
-                    <li class="reveals">
-                        <a
-                            {href}
-                            class:list={[
-                                'zooms on-dark relative flex h-full min-h-65 items-end overflow-clip rounded-card text-on-dark hover:no-underline',
-                                image ? 'bg-night' : 'bg-navy'
-                            ]}
-                        >
-                            {image && (
-                                <>
+        {
+            isMosaic ? (
+                <ul class:list={['grid gap-cards md:grid-cols-2', cards.length === 4 && 'mosaic']}>
+                    {cards.map(({ title, href, action, image }) => (
+                        <li class="reveals">
+                            <a
+                                {href}
+                                class="zooms on-dark relative flex h-full min-h-65 items-end overflow-clip rounded-card bg-night text-on-dark hover:no-underline"
+                            >
+                                {image && (
                                     <Picture
                                         media={image}
                                         alt=""
+                                        sizes="(min-width: 48rem) 50vw, 100vw"
                                         class="absolute inset-0 size-full object-cover"
                                     />
-                                    <span class="shade" aria-hidden="true" />
-                                </>
-                            )}
-                            <span class="relative flex flex-col items-start gap-4 p-[clamp(1.375rem,2.6vw,2.375rem)]">
-                                <span class="title line-clamp-4 text-card leading-[1.15] font-title tracking-tight">
-                                    {title}
+                                )}
+                                <span class="shade" aria-hidden="true" />
+                                <span class="relative flex flex-col items-start gap-4 p-inset">
+                                    <span class="title line-clamp-4 text-card">{title}</span>
+                                    <span class="inline-flex min-h-11 items-center gap-2.5 rounded-pill bg-on-dark px-5.5 font-strong text-night">
+                                        {action}
+                                        <Icon name="next" />
+                                    </span>
                                 </span>
-                                <span class="inline-flex min-h-11 items-center gap-2.5 rounded-pill bg-on-dark px-5.5 font-strong text-night">
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <ul class="border-b border-line">
+                    {cards.map(({ title, href, action, publishedAt }) => (
+                        <li class="reveals border-t border-line">
+                            <a {href} class="row grid gap-x-6 gap-y-1.5 py-6 hover:no-underline">
+                                <span class="text-note text-muted">
+                                    {publishedAt && formatDate({ date: publishedAt })}
+                                </span>
+                                <span class="line-clamp-3 text-card wrap-anywhere">{title}</span>
+                                <span class="inline-flex items-center gap-2 font-strong">
                                     {action}
                                     <Icon name="next" />
                                 </span>
-                            </span>
-                        </a>
-                    </li>
-                ))
-            }
-        </ul>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )
+        }
     </div>
 </section>
 
 <style>
-    .shade {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(transparent, var(--color-veil-strong));
+    @media (min-width: 48rem) {
+        .row {
+            grid-template-columns: 9rem minmax(0, 1fr) auto;
+        }
     }
 
     @media (min-width: 64rem) {

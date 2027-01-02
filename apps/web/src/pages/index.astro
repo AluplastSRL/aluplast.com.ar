@@ -1,4 +1,5 @@
 ---
+import { defaultSeo } from '@repo/schemas';
 import Categories from '../components/home/Categories.astro';
 import DesignBanner from '../components/home/DesignBanner.astro';
 import FactoryVideo from '../components/home/FactoryVideo.astro';
@@ -9,18 +10,23 @@ import Partners from '../components/home/Partners.astro';
 import Projects from '../components/home/Projects.astro';
 import Reviews from '../components/home/Reviews.astro';
 import TrackRecord from '../components/home/TrackRecord.astro';
+import JsonLd from '../components/JsonLd.astro';
 import Unavailable from '../components/Unavailable.astro';
 import Page from '../layouts/Page.astro';
 import { markUnavailable } from '../lib/api.ts';
-import { getSiteUrls } from '../lib/env.ts';
+import { getSiteSettings } from '../lib/env.ts';
 import { loadHome } from '../lib/home.ts';
 import { findMedia, loadSite } from '../lib/site.ts';
+import { companyData } from '../lib/structured-data.ts';
 
 const DEFAULT_TITLE = 'Aluplast | Aberturas de aluminio y PVC';
 
 const site = await loadSite();
 const home = site.isAvailable ? await loadHome({ categories: site.categories }) : null;
 const { hero, design_banner: banner, factory_video: video, track_record, home_seo } = site.contents;
+const { webUrl } = getSiteSettings();
+// The same texts that the panel offers while nobody writes one.
+const written = defaultSeo({ name: DEFAULT_TITLE, texts: [hero?.subtitle, site.contents.about?.body] });
 const mediaOf = (id: string | null | undefined) => findMedia({ media: site.media, id });
 if (!site.isAvailable) {
     markUnavailable({ response: Astro.response });
@@ -29,9 +35,8 @@ if (!site.isAvailable) {
 
 <Page
     title={home_seo?.seoTitle ?? DEFAULT_TITLE}
-    description={home_seo?.seoDescription}
+    description={home_seo?.seoDescription ?? written.description}
     {site}
-    isOverCover={site.isAvailable}
 >
     {
         home !== null ? (
@@ -46,7 +51,7 @@ if (!site.isAvailable) {
                     <DesignBanner
                         content={banner}
                         image={mediaOf(banner.imageMediaId)}
-                        designUrl={getSiteUrls().designUrl}
+                        designUrl={getSiteSettings().designUrl}
                     />
                 )}
                 {home.projects.length > 0 && <Projects projects={home.projects} />}
@@ -67,4 +72,5 @@ if (!site.isAvailable) {
             <Unavailable />
         )
     }
+    {site.isAvailable && <JsonLd data={companyData({ site, webUrl, logoUrl: `${webUrl}/favicon.png` })} />}
 </Page>

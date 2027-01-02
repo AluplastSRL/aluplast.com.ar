@@ -4,7 +4,7 @@ import Icon from '../Icon.astro';
 /** Row of a product of the order. The script fills it with what the browser kept. */
 ---
 
-<li class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 border-b border-line py-5 sm:grid-cols-[7rem_minmax(0,1fr)_auto]">
+<li class="line grid gap-4 border-b border-line py-5">
     <div class="aspect-square overflow-clip rounded-thumb border border-line bg-surface">
         <img alt="" width="112" height="112" class="size-full object-cover" />
     </div>
@@ -33,3 +33,15 @@ import Icon from '../Icon.astro';
         </button>
     </div>
 </li>
+
+<style>
+    .line {
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+    }
+
+    @media (min-width: 40rem) {
+        .line {
+            grid-template-columns: 7rem minmax(0, 1fr) auto;
+        }
+    }
+</style>

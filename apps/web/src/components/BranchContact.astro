@@ -6,9 +6,10 @@ import { fullAddress, mapHref } from '../lib/content.ts';
 /** How to reach a branch: only what is loaded. */
 interface Props {
     branch: BranchPublicResponse;
+    isOnDark?: boolean;
 }
 
-const { branch } = Astro.props;
+const { branch, isOnDark = false } = Astro.props;
 const { phone, whatsapp, email, openingHours } = branch;
 const address = fullAddress(branch);
 const map = mapHref({ ...branch, address: branch.address && address });
@@ -23,7 +24,7 @@ const links = [
 
 <address class="flex flex-col items-start gap-1 not-italic">
     <p>{address}</p>
-    {openingHours && <p class="whitespace-pre-line text-muted">{openingHours}</p>}
+    {openingHours && <p class:list={['whitespace-pre-line', isOnDark ? 'text-navy-muted' : 'text-muted']}>{openingHours}</p>}
     {
         links.map(({ name, label, href }) => (
             <p>

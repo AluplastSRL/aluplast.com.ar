@@ -35,7 +35,7 @@ export function FaqPage({
                         <SiteField control={form.control} name="site" isNew={row === null} />
                         <TextField
                             label="Tema"
-                            hint="Opcional. Escríbalo siempre igual para agrupar las preguntas."
+                            hint="Opcional. Con el nombre de una categoría, la pregunta aparece en esa categoría. Sin tema, en el inicio."
                             autoComplete="off"
                             error={form.formState.errors.topic?.message}
                             {...form.register('topic', OPTIONAL_TEXT)}

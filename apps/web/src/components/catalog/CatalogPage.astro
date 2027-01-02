@@ -1,10 +1,18 @@
 ---
-import { type CategoryPublicResponse, defaultSeo, type MediaPublic } from '@repo/schemas';
+import type {
+    CategoryPublicResponse,
+    MediaPublic,
+    ProductPublicListResponse
+} from '@repo/schemas';
 import Page from '../../layouts/Page.astro';
 import type { CatalogQuery } from '../../lib/catalog-query.ts';
-import type { ProductPublicListResponse } from '@repo/schemas';
+import { isFiltered } from '../../lib/addresses.ts';
+import { loadFaqs } from '../../lib/faqs.ts';
+import { categoryMeta, pageTitle } from '../../lib/page-meta.ts';
+import { PAGE_TEXTS } from '../../lib/page-texts.ts';
 import { categoryHref, categorySections, PATHS } from '../../lib/navigation.ts';
 import type { SiteData } from '../../lib/site.ts';
+import Faqs from '../home/Faqs.astro';
 import Unavailable from '../Unavailable.astro';
 import Banner from './Banner.astro';
 import Browser from './Browser.astro';
@@ -23,18 +31,25 @@ const cover =
     picture ?? list?.items.find((item) => item.cover?.kind === 'image')?.cover ?? null;
 const parent = site.categories.find(({ id }) => id === category?.parentId);
 const path = category ? categoryHref(category) : PATHS.catalog;
-const seo = defaultSeo({ name: category?.name ?? 'Catálogo', texts: [category?.description] });
+const { page } = query;
+const meta = category
+    ? categoryMeta({ category, categories: site.categories, page })
+    : {
+          title: pageTitle({ name: PAGE_TEXTS.catalog.seoTitle, page }),
+          description: PAGE_TEXTS.catalog.description
+      };
+// The questions go once, with the first page of the whole category.
+const faqs =
+    category && page === 1 && !isFiltered({ url: Astro.url })
+        ? await loadFaqs({ categories: site.categories, category })
+        : [];
 const links = [
     ...(category ? [{ name: 'Catálogo', href: PATHS.catalog }] : []),
     ...(parent ? [{ name: parent.name, href: categoryHref(parent) }] : [])
 ];
 ---
 
-<Page
-    title={`${category?.seoTitle ?? seo.title} | Aluplast`}
-    description={category?.seoDescription ?? seo.description}
-    {site}
->
+<Page {...meta} {site} {page} image={cover}>
     {
         list ? (
             <>
@@ -52,6 +67,7 @@ const links = [
                     {query}
                     {path}
                 />
+                {faqs.length > 0 && <Faqs {faqs} />}
             </>
         ) : (
             <Unavailable />

@@ -38,7 +38,7 @@ import Field from './Field.astro';
         ></textarea>
     </label>
     {/* People do not see it: whatever fills it is not a person. */}
-    <div class="absolute -left-[999rem]" aria-hidden="true">
+    <div class="absolute sr-only" aria-hidden="true">
         <label>Sitio web<input name="website" tabindex="-1" autocomplete="off" /></label>
     </div>
 </form>

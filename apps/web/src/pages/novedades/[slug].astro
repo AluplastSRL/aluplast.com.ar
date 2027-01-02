@@ -1,15 +1,20 @@
 ---
-import { defaultSeo, newsItemPublicResponseSchema } from '@repo/schemas';
+import { newsItemPublicResponseSchema } from '@repo/schemas';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Gallery from '../../components/Gallery.astro';
 import RichText from '../../components/RichText.astro';
+import JsonLd from '../../components/JsonLd.astro';
 import Unavailable from '../../components/Unavailable.astro';
 import Page from '../../layouts/Page.astro';
 import { markUnavailable, requestSite } from '../../lib/api.ts';
 import { newsAction } from '../../lib/content.ts';
 import { formatDate } from '../../lib/format-date.ts';
+import { getSiteSettings } from '../../lib/env.ts';
+import { firstImage } from '../../lib/home-selection.ts';
 import { PATHS } from '../../lib/navigation.ts';
+import { newsMeta, pageTitle } from '../../lib/page-meta.ts';
 import { loadSite } from '../../lib/site.ts';
+import { newsData } from '../../lib/structured-data.ts';
 
 const [site, answer] = await Promise.all([
     loadSite(),
@@ -23,20 +28,16 @@ if (answer.status === 'missing' || answer.status === 'invalid') {
 }
 const item = answer.status === 'ok' ? answer.data : null;
 if (item === null || !site.isComplete) markUnavailable({ response: Astro.response });
-const seo = defaultSeo({ name: item?.title ?? 'Noticia', texts: [item?.summary, item?.body] });
+const meta = item ? newsMeta({ item }) : { title: pageTitle({ name: 'Noticia' }), description: null };
 ---
 
-<Page
-    title={`${item?.seoTitle ?? seo.title} | Aluplast`}
-    description={item?.seoDescription ?? seo.description}
-    {site}
->
+<Page {...meta} {site} image={item && firstImage(item.media)} kind="article">
     {
         item ? (
             <div class="page-width pt-3 pb-section">
                 <Breadcrumbs links={[{ name: 'Noticias', href: PATHS.news }]} current={item.title} />
-                <article class="mx-auto mt-5 max-w-200">
-                    <h1 class="text-statement leading-[1.03] font-title tracking-tight text-balance wrap-anywhere">
+                <article class="mx-auto mt-5 max-w-article">
+                    <h1 class="text-statement text-balance wrap-anywhere">
                         {item.title}
                     </h1>
                     <p class="mt-3 flex flex-wrap gap-x-3 text-muted">
@@ -67,4 +68,5 @@ const seo = defaultSeo({ name: item?.title ?? 'Noticia', texts: [item?.summary, 
             <Unavailable />
         )
     }
+    {item && <JsonLd data={newsData({ item, description: meta.description ?? '', webUrl: getSiteSettings().webUrl })} />}
 </Page>

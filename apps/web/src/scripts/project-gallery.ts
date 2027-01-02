@@ -17,7 +17,6 @@ class ProjectGallery extends HTMLElement {
                 this.#show(this.#active + Number(button.dataset.step))
             );
         }
-        this.dataset.ready = '';
     }
 
     #show(index: number): void {
@@ -26,6 +25,7 @@ class ProjectGallery extends HTMLElement {
             const isActive = position === this.#active;
             // Each large picture is assigned when it is first asked for.
             if (isActive && picture.dataset.src) {
+                picture.srcset = picture.dataset.srcset ?? '';
                 picture.src = picture.dataset.src;
                 delete picture.dataset.src;
             }

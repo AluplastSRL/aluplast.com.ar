@@ -2,6 +2,7 @@
 import { buildPagePath } from '@repo/schemas';
 import type { HomeCategory } from '../../lib/home.ts';
 import { PATHS } from '../../lib/navigation.ts';
+import { distanceTo, placeOf } from '../../scripts/carousel-position.ts';
 import ButtonLink from '../ButtonLink.astro';
 import Icon from '../Icon.astro';
 import Picture from '../Picture.astro';
@@ -14,12 +15,15 @@ interface Props {
 
 const { items } = Astro.props;
 const MAX_CHILDREN = 3;
+const isCarousel = items.length > 1;
+const distanceOf = (index: number) => distanceTo({ index, active: 0, total: items.length });
 const productsOf = (count: number) => (count === 1 ? '1 producto' : `${count} productos`);
 ---
 
-<section aria-labelledby="categorias" class="pt-[clamp(2.5rem,4.6vw,4.5rem)] pb-section">
+<section aria-labelledby="categorias" class="pt-band pb-section">
     <category-carousel
-        class="page-width grid items-center gap-[clamp(1.5rem,4vw,4rem)] lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+        data-carousel={isCarousel || undefined}
+        class="page-width split split-intro items-center"
     >
         <div class="reveals">
             <SectionTitle id="categorias">Categorías destacadas</SectionTitle>
@@ -50,23 +54,26 @@ const productsOf = (count: number) => (count === 1 ? '1 producto' : `${count} pr
                 class="stage"
             >
                 {
-                    items.map(({ category, cover, children }) => (
+                    items.map(({ category, cover, children }, index) => (
                         <a
                             href={buildPagePath({ kind: 'category', slug: category.slug })}
                             data-card={category.name}
+                            data-place={placeOf({ distance: distanceOf(index) })}
+                            style={`--distance: ${distanceOf(index)}`}
                             draggable="false"
-                            class="card on-dark rounded-card bg-night text-on-dark hover:no-underline"
+                            class="slide on-dark rounded-card bg-navy text-on-dark hover:no-underline"
                         >
                             {cover && (
                                 <Picture
                                     media={cover}
                                     alt=""
+                                    sizes="(min-width: 64rem) 36rem, 85vw"
                                     class="absolute inset-0 size-full object-cover"
                                 />
                             )}
                             <span class="shade" aria-hidden="true" />
-                            <span class="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-[clamp(1.25rem,2vw,1.875rem)]">
-                                <span class="text-name leading-[1.1] font-title tracking-tight">
+                            <span class="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-inset">
+                                <span class="text-name">
                                     {category.name}
                                 </span>
                                 <span>{productsOf(category.productCount)}</span>
@@ -88,7 +95,7 @@ const productsOf = (count: number) => (count === 1 ? '1 producto' : `${count} pr
                 <button type="button" data-step="-1" aria-label="Categoría anterior" class="round-button">
                     <Icon name="previous" />
                 </button>
-                <span data-status aria-hidden="true" class="min-w-16 text-center font-strong"></span>
+                <span data-status aria-hidden="true" class="min-w-16 text-center font-strong">1 / {items.length}</span>
                 <span data-live role="status" class="sr-only"></span>
                 <button type="button" data-step="1" aria-label="Categoría siguiente" class="round-button">
                     <Icon name="next" />
@@ -106,22 +113,16 @@ const productsOf = (count: number) => (count === 1 ? '1 producto' : `${count} pr
         position: relative;
         display: flex;
         gap: 1rem;
-        height: clamp(26.875rem, 36vw, 33.75rem);
+        height: var(--spacing-stage);
         overflow-x: auto;
     }
 
-    .card {
+    .slide {
         position: relative;
         flex: none;
         width: min(82%, 24rem);
         height: 100%;
         overflow: hidden;
-    }
-
-    .shade {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(transparent 34%, var(--color-veil) 60%, var(--color-veil-strong));
     }
 
     .names,
@@ -135,7 +136,7 @@ const productsOf = (count: number) => (count === 1 ? '1 producto' : `${count} pr
         font-weight: var(--font-weight-strong);
     }
 
-    category-carousel[data-ready] {
+    :global(.js) category-carousel[data-carousel] {
         .stage {
             display: block;
             overflow: clip visible;
@@ -146,7 +147,7 @@ const productsOf = (count: number) => (count === 1 ? '1 producto' : `${count} pr
             display: flex;
         }
 
-        .card {
+        .slide {
             --scale: 0.88;
             position: absolute;
             top: 0;
@@ -155,25 +156,25 @@ const productsOf = (count: number) => (count === 1 ? '1 producto' : `${count} pr
             transform: translateX(calc(var(--distance) * 98%)) scale(var(--scale));
             filter: blur(4px);
             transition:
-                transform 0.55s var(--ease-out-soft),
-                filter 0.4s,
-                opacity 0.35s;
+                transform var(--time-calm) var(--ease-out-soft),
+                filter var(--time-calm),
+                opacity var(--time-calm);
         }
 
-        .card[data-place="active"] {
+        .slide[data-place="active"] {
             --scale: 1;
             z-index: 1;
             filter: none;
             box-shadow: var(--shadow-card);
         }
 
-        .card[data-place="far"] {
+        .slide[data-place="far"] {
             opacity: 0;
             pointer-events: none;
         }
 
         @media (min-width: 40rem) {
-            .card {
+            .slide {
                 left: 18%;
                 width: 64%;
             }
@@ -184,14 +185,14 @@ const productsOf = (count: number) => (count === 1 ? '1 producto' : `${count} pr
                 display: block;
             }
 
-            .card {
+            .slide {
                 left: 22%;
                 width: 56%;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .card {
+            .slide {
                 transition: none;
             }
         }

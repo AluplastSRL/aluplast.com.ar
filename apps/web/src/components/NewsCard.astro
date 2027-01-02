@@ -9,11 +9,14 @@ import Picture from './Picture.astro';
 /** News item of a list: the own ones open their page, and the posts open the social network. */
 interface Props {
     item: NewsItemPublicResponse;
+    /** The first of the list, over a dark background and with a larger title. */
+    isFeatured?: boolean;
 }
 
-const { item } = Astro.props;
+const { item, isFeatured = false } = Astro.props;
 const { title, slug, category, publishedAt } = item;
 const image = firstImage(item.media);
+const quiet = isFeatured ? 'text-navy-muted' : 'text-muted';
 const excerpt =
     item.kind === 'article'
         ? excerptOf(item.summary, item.body)
@@ -25,7 +28,10 @@ const href =
 ---
 
 <article
-    class="zooms relative flex h-full flex-col overflow-clip rounded-card border border-line bg-surface"
+    class:list={[
+        'zooms points relative flex h-full flex-col overflow-clip',
+        isFeatured ? 'on-dark rounded-card bg-navy text-on-dark' : 'card'
+    ]}
 >
     {
         image && (
@@ -34,12 +40,14 @@ const href =
             </div>
         )
     }
-    <div class="flex grow flex-col gap-2.5 p-[clamp(1.25rem,2vw,1.75rem)]">
-        <p class="flex flex-wrap gap-x-3 text-note text-muted">
+    <div class="flex grow flex-col gap-2.5 p-inset">
+        <p class:list={['flex flex-wrap gap-x-3 text-note', quiet]}>
             {publishedAt && <time datetime={publishedAt}>{formatDate({ date: publishedAt })}</time>}
             {category && <span>{category}</span>}
         </p>
-        <h2 class="line-clamp-4 text-card leading-tight font-title wrap-anywhere">
+        <h2
+            class:list={['line-clamp-4 wrap-anywhere', isFeatured ? 'mt-auto text-section' : 'text-card']}
+        >
             {
                 href ? (
                     <a {href} class="after:absolute after:inset-0">
@@ -50,10 +58,10 @@ const href =
                 )
             }
         </h2>
-        {excerpt && <p class="line-clamp-4 text-muted wrap-anywhere">{excerpt}</p>}
+        {excerpt && <p class:list={['line-clamp-4 max-w-text wrap-anywhere', quiet]}>{excerpt}</p>}
         {
             href && (
-                <p class="mt-auto inline-flex items-center gap-2 pt-2 font-strong">
+                <p class:list={[!isFeatured && 'mt-auto', 'inline-flex items-center gap-2 pt-2 font-strong']}>
                     {newsAction(item)}
                     <Icon name="next" />
                 </p>

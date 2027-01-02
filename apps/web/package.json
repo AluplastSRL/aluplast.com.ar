@@ -27,6 +27,7 @@
     "@astrojs/check": "0.9.12",
     "@repo/config": "workspace:*",
     "@repo/logger": "workspace:*",
+    "@repo/media": "workspace:*",
     "@repo/schemas": "workspace:*",
     "@repo/testing": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
