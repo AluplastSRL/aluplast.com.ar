@@ -1,8 +1,8 @@
 # Textos para validar con Aluplast
 
-**Estado: borrador. Nada de esto está publicado.** Cada texto sale solo de lo que Aluplast ya tiene publicado en su sitio: nombres de productos, servicios y sucursales. Alguien de Aluplast tiene que leerlos, corregirlos y cargarlos en el panel. Donde falta un dato, lo dice.
+**Estado: borrador. Nada de esto está publicado.** Las preguntas y los datos de las empresas se cargan con `pnpm legacy:load` solo en entornos de prueba. Una empresa que ya estaba cargada no cambia: sus datos se completan en el panel. Cada texto sale solo de lo que Aluplast ya tiene publicado en su sitio: nombres de productos, servicios y sucursales. Alguien de Aluplast tiene que leerlos, corregirlos y cargarlos en el panel. Donde falta un dato, lo dice.
 
-Para qué sirven: hoy ninguna categoría tiene descripción y la única pregunta frecuente es de ejemplo. Son los textos que más usan los buscadores y los asistentes para entender qué ofrece la empresa.
+Para qué sirven: hoy ninguna categoría tiene descripción y las preguntas frecuentes de prueba están sin validar. Son los textos que más usan los buscadores y los asistentes para entender qué ofrece la empresa.
 
 ## Cómo se cargan
 - **Categorías:** en el panel, «Categorías», el campo «Descripción». El texto aparece debajo del título de la página y en el resultado del buscador.
@@ -41,7 +41,18 @@ Para confirmar:
 | ¿Dónde puedo ver los productos? | En los showrooms de Entre Ríos. La dirección y el teléfono de cada uno están en «Sucursales». | Servicio «Showrooms» y sucursales |
 | ¿Dónde se fabrican? | En la planta industrial de Urdinarrain, Entre Ríos. | Sucursal «Planta industrial» |
 | ¿Cómo pido un presupuesto? | Elija los productos en el catálogo, agréguelos a «Mi pedido» y envíelo. Un vendedor lo contacta. También puede escribir por WhatsApp. | Funcionamiento del sitio |
+| ¿Qué fabrica Aluplast? | Ver `plan-faqs.ts` | Categorías del catálogo |
+| ¿En qué colores se hacen las aberturas? | Ver `plan-faqs.ts` | Página «Colores» |
+| ¿Qué tipos de vidrio ofrecen? | Ver `plan-faqs.ts` | Productos de «Vidrios» |
 | ¿Puedo pagar en el sitio? | No. El pedido es una solicitud de presupuesto: un vendedor confirma el precio y las condiciones. | Funcionamiento del sitio |
+
+La redacción completa está en `scripts/legacy-catalog/src/load/plan-faqs.ts`. El año 1970 y los 5.000 m² salen de `docs/32`.
+
+## Empresas que confían en Aluplast
+El sitio anterior publica los logos sin nombre ni enlace. Los nombres se leyeron de cada logo y los sitios se buscaron a mano el 02/01/2027. Están en `plan-partners.ts`. Confirmar los 27 enlaces y completar:
+- **Sin sitio encontrado:** Sarandí, Agrinsur, Hornus, Imperial Cord, Cardenal Constructora y Agrother.
+- **Con dudas, sin cargar:** Baci (`baci.com.ar`) y Rontaltex (`rontaltex.com.ar`).
+- **Sin identificar:** el logo azul con las letras CPS.
 
 ## Preguntas que solo puede responder Aluplast
 - ¿Qué garantía tienen los productos y la instalación?
