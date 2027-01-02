@@ -50,7 +50,7 @@ La API permite cinco ingresos por minuto y por dirección. Las pruebas del admin
 Código en `features/sections`, `features/sites` y `features/redirects`.
 - **Siete secciones:** obras, novedades, servicios, sucursales, empresas, preguntas y reseñas usan la base común. Lo que cambia está en `features/sections/sections.ts`.
 - **Nombre de cada fila:** la base identifica todo por `name`. Donde la API lo llama de otra manera, el schema de la fila lo agrega. Una empresa sin nombre se lista como «Empresa sin nombre», y ese texto nunca se guarda.
-- **Novedades:** el panel solo crea y edita artículos. Lo que viene de una red se muestra con `SocialPostView`: se puede publicar, archivar u ordenar, no editar. La API también lo rechaza. La fecha ordena el listado, pero una fecha futura no demora la publicación.
+- **Novedades:** el panel solo crea y edita artículos. Lo que viene de una red se muestra con `SocialPostView`: se puede publicar, archivar y cambiar sus fotos, porque las direcciones de Facebook vencen. El texto no se edita, y la API también lo rechaza. La fecha ordena el listado, pero una fecha futura no demora la publicación.
 - **Reseñas:** llegan solo de Google, así que no hay alta ni edición. Hasta conectar la cuenta, el listado lo explica.
 - **Fotos y videos:** `GalleryCard` guarda la galería de obras y novedades aparte de los datos, después del primer guardado. El primer archivo es la portada.
 - **Textos de los sitios:** portada, trayectoria, contacto y otras partes fijas. No tienen borrador: guardar es publicar. La API reemplaza el bloque completo, así que el panel vuelve a leerlo y envía solo lo que cambió sobre lo último guardado. Dos personas que guarden en el mismo instante todavía pueden pisarse.

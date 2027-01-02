@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import {
     branchInsertSchema,
     categoryInsertSchema,
+    faqInsertSchema,
     finishInsertSchema,
     lineInsertSchema,
     newsItemInsertSchema,
@@ -18,7 +19,7 @@ import { readType } from '../src/load/files.ts';
 import { createLoadPlan, readManifests } from '../src/load/index.ts';
 import { parseDate } from '../src/load/plan-content.ts';
 import { parseTarget } from '../src/load/target.ts';
-import { htmlToMarkdown, toSlug } from '../src/load/text.ts';
+import { htmlToMarkdown, toPostSlug, toSlug } from '../src/load/text.ts';
 
 const DATA = join(fileURLToPath(new URL('../../..', import.meta.url)), 'data/legacy');
 const { catalog, content } = createLoadPlan({ manifests: await readManifests({ dir: DATA }) });
@@ -86,6 +87,7 @@ describe('plan', () => {
         for (const { values } of content.services) {
             serviceInsertSchema.parse({ ...values, ...image });
         }
+        for (const values of content.faqs) faqInsertSchema.parse(values);
         for (const values of content.branches) branchInsertSchema.parse(values);
         for (const { values } of content.partners) {
             partnerInsertSchema.parse({ ...values, logoMediaId: ID });
@@ -129,6 +131,19 @@ describe('plan', () => {
             'Concepción del Uruguay'
         );
         expect(content.partners).toHaveLength(36);
+        expect(content.partners[35]?.values).toMatchObject({
+            name: 'Bourlot',
+            websiteUrl: 'https://www.bourlot.com.ar/'
+        });
+    });
+
+    it('gives each post an address of its own', () => {
+        const slugs = content.news.map(({ slug }) => slug);
+
+        expect(new Set(slugs).size).toBe(slugs.length);
+        expect(slugs).toContain('sillones-de-exterior-100-aluminio-directo-de-fabrica');
+        expect(toPostSlug({ title: '✨🏢' })).toBe('publicacion');
+        expect(toPostSlug({ title: 'palabra '.repeat(20) }).length).toBeLessThanOrEqual(80);
     });
 
     it('does not merge repeated products nor make up combinations or prices', () => {

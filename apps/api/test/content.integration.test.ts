@@ -114,13 +114,18 @@ describe('news', () => {
         kind: 'social_post',
         site,
         title: 'Publicación',
+        slug: 'publicacion',
         socialNetwork: 'instagram',
         externalUrl: 'https://example.com/p/1'
     };
 
     it('mix own articles and social posts, most recent first', async () => {
         const slug = unique('nota');
-        const older = await add('/news', { ...post, publishedAt: '2025-01-01T00:00:00.000Z' });
+        const older = await add('/news', {
+            ...post,
+            slug: unique('publicacion'),
+            publishedAt: '2025-01-01T00:00:00.000Z'
+        });
         const newer = await add('/news', article(slug));
 
         const { items } = newsItemPublicListResponseSchema.parse(await read('/news'));
@@ -142,19 +147,24 @@ describe('news', () => {
         await editor('PATCH', `/news/${id}`, { kind: 'article', title: 'X' });
     });
 
-    it('keep a social post as it was published', async () => {
-        const id = await add('/news', post);
+    it('keep the text of a social post as it was published, and let its photos change', async () => {
+        const slug = unique('publicacion');
+        const id = await add('/news', { ...post, slug });
         const mediaIds = [await addImage()];
 
         await editor('PATCH', `/news/${id}`, { kind: 'social_post', title: 'X' }, 400);
         await editor('PATCH', `/news/${id}`, { kind: 'article', title: 'X' }, 400);
-        await editor('PUT', `/news/${id}/media`, { mediaIds }, 400);
+        await editor('PUT', `/news/${id}/media`, { mediaIds });
+        const page = newsItemPublicResponseSchema.parse(await read(`/news/${slug}`));
         await editor('POST', `/news/${id}/archive`);
+
+        expect(page).toMatchObject({ kind: 'social_post', externalUrl: post.externalUrl });
+        expect(page.media.map((media) => media.id)).toEqual(mediaIds);
 
         expect(await editor('GET', `/news/${id}`)).toMatchObject({
             title: post.title,
             status: 'archived',
-            media: []
+            media: [{ id: mediaIds[0] }]
         });
     });
 });

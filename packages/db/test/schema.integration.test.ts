@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { productSchema } from '@repo/schemas';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -246,7 +247,7 @@ describe('catalog constraints', () => {
 
 describe('content constraints', () => {
     it('require the fields of each kind of news', async () => {
-        const values = { site: 'design' as const, title: 'Novedad' };
+        const values = { site: 'design' as const, title: 'Novedad', slug: 'novedad' };
         const post = {
             ...values,
             kind: 'social_post' as const,
@@ -257,8 +258,65 @@ describe('content constraints', () => {
             errorCode(database.db.insert(newsItems).values(row));
 
         expect(await add({ ...values, kind: 'article' })).toBe(CHECK);
-        expect(await add({ ...post, slug: 'x' })).toBe(CHECK);
+        expect(await add({ ...post, body: 'x' })).toBe(CHECK);
         expect(await add(post)).toBeNull();
+    });
+
+    it('give an address to the posts that were saved before they had one', async () => {
+        const migration = await readFile(
+            new URL('../migrations/0003_news_pages.sql', import.meta.url),
+            'utf8'
+        );
+        const titles = [
+            '¡Chau, baño!',
+            '¡Chau, baño!',
+            '✨🏢',
+            '𝐒𝐈𝐋𝐋𝐎𝐍𝐄𝐒',
+            'palabra '.repeat(20),
+            'Nota'
+        ];
+        const old = await createTestDatabase();
+        try {
+            const { db } = old;
+            await db.insert(newsItems).values({
+                site: 'design',
+                kind: 'article',
+                title: 'Nota',
+                slug: 'nota',
+                body: 'Texto'
+            });
+            await db.execute(
+                sql`alter table news_items alter column slug drop not null, drop constraint news_items_fields_by_kind`
+            );
+            for (const title of titles) {
+                await db.execute(sql`insert into news_items (site, kind, title, social_network, external_url)
+                    values ('design', 'social_post', ${title}, 'facebook', 'https://example.com/')`);
+            }
+            await db.execute(
+                sql`alter table news_items add constraint news_items_fields_by_kind check (true)`
+            );
+
+            for (const statement of migration.split('--> statement-breakpoint')) {
+                await db.execute(sql.raw(statement));
+            }
+
+            const posts = await db
+                .select()
+                .from(newsItems)
+                .where(eq(newsItems.kind, 'social_post'));
+            const slugsOf = (title: string) =>
+                posts.filter((post) => post.title === title).map((post) => post.slug);
+            expect(slugsOf('¡Chau, baño!').toSorted()).toEqual([
+                'chau-bano',
+                expect.stringMatching(/^chau-bano-[a-f0-9]{8}$/)
+            ]);
+            expect(slugsOf('✨🏢')).toEqual([expect.stringMatching(/^publicacion-[a-f0-9]{8}$/)]);
+            expect(slugsOf('𝐒𝐈𝐋𝐋𝐎𝐍𝐄𝐒')).toEqual(['sillones']);
+            expect(slugsOf('Nota')).toEqual([expect.stringMatching(/^nota-[a-f0-9]{8}$/)]);
+            expect(slugsOf('palabra '.repeat(20))[0]).toMatch(/^palabra(-palabra){9}$/);
+        } finally {
+            await old.drop();
+        }
     });
 
     it.each(['/a', '/a.html/', '/old/'])('reject the redirect target %s', async (toPath) => {

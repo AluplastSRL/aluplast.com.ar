@@ -1,14 +1,15 @@
-import { type CurrentUserResponse, SITE_LABELS } from '@repo/schemas';
+import { buildPagePath, type CurrentUserResponse, SITE_LABELS } from '@repo/schemas';
+import { useState } from 'react';
 import { DetailList } from '../../components/ui/details.tsx';
 import { Card } from '../../components/ui/layout.tsx';
-import { FilePicture, Picture } from '../../components/ui/media.tsx';
 import { ExternalLink, Quote } from '../../components/ui/text.tsx';
 import { formatDay } from '../../lib/dates.ts';
 import { SOCIAL_NETWORK_LABELS } from '../../lib/labels.ts';
 import { ContentView } from '../content/ContentView.tsx';
+import { GalleryCard } from './GalleryCard.tsx';
 import { type NewsRow, newsSection } from './sections.ts';
 
-/** Shows a post as it was published in its network. */
+/** Shows a post as it was published in its network. Only its photos and videos can be changed. */
 export function SocialPostView({
     row,
     user
@@ -16,7 +17,9 @@ export function SocialPostView({
     readonly row: NewsRow;
     readonly user: CurrentUserResponse;
 }) {
-    const { socialNetwork, externalUrl, summary, publishedAt, site, title, media = [] } = row;
+    const { socialNetwork, externalUrl, summary, publishedAt, site, slug, title } = row;
+    const [isDirty, setIsDirty] = useState(false);
+    const canWrite = user.permissions.includes(newsSection.permissions.write);
     const network =
         socialNetwork === null ? 'una red social' : SOCIAL_NETWORK_LABELS[socialNetwork];
     return (
@@ -24,7 +27,8 @@ export function SocialPostView({
             section={newsSection}
             user={user}
             row={row}
-            note={`Viene de ${network}, por eso no se edita acá. Puede elegir si se ve en el sitio.`}
+            isBlocked={isDirty}
+            note={`Viene de ${network}, por eso su texto no se edita acá. Puede elegir si se ve en el sitio y qué fotos la acompañan.`}
         >
             <Card title="Publicación">
                 <DetailList
@@ -44,6 +48,10 @@ export function SocialPostView({
                         },
                         { label: 'Sitio', value: SITE_LABELS[site] },
                         {
+                            label: 'Dirección en el sitio',
+                            value: buildPagePath({ kind: 'news', slug })
+                        },
+                        {
                             label: 'Enlace',
                             value: externalUrl && (
                                 <ExternalLink href={externalUrl} isNewTab>
@@ -54,27 +62,12 @@ export function SocialPostView({
                     ]}
                 />
             </Card>
-            {media.length > 0 && (
-                <Card title="Fotos y videos">
-                    <DetailList
-                        items={media.map(({ id, kind, url, altText, originalName }, index) => ({
-                            id,
-                            label: `${kind === 'image' ? 'Foto' : 'Video'} ${index + 1}`,
-                            value:
-                                kind === 'image' ? (
-                                    <Picture url={url} alt={altText ?? originalName} />
-                                ) : (
-                                    <>
-                                        <FilePicture kind={kind} url={url} />
-                                        <ExternalLink href={url} isNewTab>
-                                            {altText ?? originalName}
-                                        </ExternalLink>
-                                    </>
-                                )
-                        }))}
-                    />
-                </Card>
-            )}
+            <GalleryCard
+                api={newsSection.api}
+                row={row}
+                isReadOnly={!canWrite || row.deletedAt !== null}
+                onDirty={setIsDirty}
+            />
         </ContentView>
     );
 }

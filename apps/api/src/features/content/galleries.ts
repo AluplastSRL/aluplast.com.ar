@@ -2,7 +2,6 @@ import { type Database, mediaAssets, newsItems, newsMedia, projectMedia, project
 import type { MediaKind } from '@repo/schemas';
 import { asc, eq, inArray } from 'drizzle-orm';
 import { diffRows, recordAudit } from '../../core/audit.ts';
-import { invalidField } from '../../core/errors.ts';
 import { assertUsableMedia, type MediaRow } from '../media/media.service.ts';
 import { newsService, projectService } from './content-services.ts';
 
@@ -59,10 +58,7 @@ export async function replaceGallery({
         if (owner === 'project') {
             await projectService.lock({ db: tx, id, isDeleted: false });
         } else {
-            const { kind } = await newsService.lock({ db: tx, id, isDeleted: false });
-            if (kind === 'social_post') {
-                throw invalidField({ path: 'mediaIds', message: 'A post cannot be edited' });
-            }
+            await newsService.lock({ db: tx, id, isDeleted: false });
         }
         const before = await loadGalleries({ db: tx, owner, ids: [id] });
         await assertUsableMedia({ db: tx, ids: mediaIds, kinds: KINDS, path: 'mediaIds' });

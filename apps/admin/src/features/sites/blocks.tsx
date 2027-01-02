@@ -79,20 +79,41 @@ function HeroFields({
 }
 
 function TrackRecordFields({
-    form: { control, register, formState }
+    form: { control, register, formState },
+    isDisabled
 }: BlockFields<SiteContentData['track_record']>) {
     return (
-        <Card title="Datos">
-            <Stack>
-                <TextField
-                    label="Título"
-                    hint="Opcional."
-                    error={formState.errors.title?.message}
-                    {...register('title', OPTIONAL_TEXT)}
-                />
-                <FiguresControl control={control} name="figures" />
-            </Stack>
-        </Card>
+        <>
+            <Card title="Datos">
+                <Stack>
+                    <TextField
+                        label="Título"
+                        hint="Opcional."
+                        error={formState.errors.title?.message}
+                        {...register('title', OPTIONAL_TEXT)}
+                    />
+                    <FiguresControl control={control} name="figures" />
+                </Stack>
+            </Card>
+            <Card title="Fondo">
+                <Stack>
+                    <ImageControl
+                        control={control}
+                        name="imageMediaId"
+                        label="Imagen"
+                        hint="Opcional. Conviene una foto de la fábrica o del equipo. Sin imagen, el fondo es azul."
+                        isDisabled={isDisabled}
+                    />
+                    <VideoControl
+                        control={control}
+                        name="videoMediaId"
+                        label="Video"
+                        hint="Opcional. Se reproduce de fondo y sin sonido, sobre la imagen. Conviene que sea corto y liviano."
+                        isDisabled={isDisabled}
+                    />
+                </Stack>
+            </Card>
+        </>
     );
 }
 
@@ -302,7 +323,7 @@ export const BLOCKS: { readonly [Key in SiteContentKey]: Block<SiteContentData[K
     },
     track_record: {
         ...BLOCK_INFO.track_record,
-        empty: { title: null, figures: [] },
+        empty: { title: null, imageMediaId: null, videoMediaId: null, figures: [] },
         Fields: TrackRecordFields
     },
     design_banner: {

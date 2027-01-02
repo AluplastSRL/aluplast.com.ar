@@ -9,6 +9,18 @@ export const toSlug = ({ text }: { readonly text: string }): string =>
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
 
+const MAX_POST_SLUG = 80;
+
+/**
+ * Address of a post from its title, which can be a long sentence and have letters such as the bold
+ * ones of Facebook. The migration `0003_news_pages` cuts the titles in the same way.
+ */
+export function toPostSlug({ title }: { readonly title: string }): string {
+    const slug = toSlug({ text: title.normalize('NFKD') });
+    if (slug === '') return 'publicacion';
+    return slug.length > MAX_POST_SLUG ? slug.slice(0, MAX_POST_SLUG).replace(/-[^-]*$/, '') : slug;
+}
+
 /** Same key for spellings such as «Símil Cedro» and «Simil cedro». */
 export const toMatchKey = ({ text }: { readonly text: string }): string =>
     toSlug({ text }).replaceAll('-', '');

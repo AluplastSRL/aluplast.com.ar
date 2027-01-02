@@ -52,7 +52,7 @@ El listado de categorías trae cada una de primer nivel seguida de las que conti
 ## Contenido
 Usan el ciclo común: `projects`, `news`, `services`, `branches`, `partners`, `faqs` y `reviews`, en `features/content`.
 - Obras y novedades tienen galería: `PUT /admin/projects/{id}/media` reemplaza la lista y el primer archivo es la portada.
-- Novedades: `article` tiene página propia; `social_post` solo enlaza a la red. El tipo no cambia y va siempre en el `PATCH`, que solo acepta artículos: una publicación de una red no se edita ni lleva galería. La fecha visible es `publishedAt` y se puede editar.
+- Novedades: las dos clases tienen página, así que `slug` es obligatorio. `social_post` guarda además la dirección original. El tipo no cambia y va siempre en el `PATCH`, que solo acepta artículos: de una publicación de una red solo cambia la galería. La fecha visible es `publishedAt` y se puede editar.
 - Reseñas: no tienen `PATCH`. Se crean, publican, ordenan y borran, pero nadie cambia lo que escribió un cliente.
 - Sucursales, empresas y reseñas son comunes a los dos sitios. Una reseña de una sucursal oculta se ve sin nombrarla.
 - Bloques fijos (portada, trayectoria, contacto y otros): `PUT /admin/sites/{site}/contents/{key}` reemplaza el bloque y se ve de inmediato. No tienen borrador. Cada clave tiene su forma en `SITE_CONTENT_SCHEMAS`; para sumar uno se agrega ahí y su componente en el sitio.
