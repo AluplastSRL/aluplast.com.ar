@@ -39,7 +39,7 @@ test('a product is found with the filters and asked for with what was chosen', a
     };
     const id = await publishProduct('Puerta del recorrido', 'puerta-del-recorrido', {
         description:
-            '### Puerta del recorrido\n\n**Fuerte** y [trampa](javascript:alert(1))\n\n<b>etiqueta</b>'
+            '### Puerta del recorrido\n\nAbre fácil.\n\n- **Fuerte** y [trampa](javascript:alert(1))\n\n<b>etiqueta</b>'
     });
     const path = `products/${id}`;
     await send({ request, path: `${path}/lines`, data: { lineId: low.id } });

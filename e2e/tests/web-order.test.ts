@@ -17,9 +17,7 @@ async function fillDetails(page: Page, email: string): Promise<void> {
 
 test('a visitor builds an order and it reaches the panel once', async ({ page }) => {
     await page.goto(`${WEB_URL}/productos/ventana-ejemplo/`);
-    await page
-        .getByRole('combobox', { name: 'Modelo' })
-        .selectOption({ label: 'Modelo de ejemplo' });
+    await page.getByRole('button', { name: 'Elegir Modelo de ejemplo' }).click();
     await page.getByLabel('Ancho (cm)').fill('150,5');
     await page.getByRole('button', { name: 'Agregar al pedido' }).click();
     await expect(page.getByText('Agregado a su pedido.')).toBeVisible();

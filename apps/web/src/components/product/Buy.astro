@@ -1,0 +1,170 @@
+---
+import type { ProductPublicResponse } from '@repo/schemas';
+import { PATHS } from '../../lib/navigation.ts';
+import type { Combinations as Pairs } from '../../lib/product-combinations.ts';
+import { acceptsMeasures } from '../../lib/product-facts.ts';
+import Icon from '../Icon.astro';
+import Choices from './Choices.astro';
+import Combinations from './Combinations.astro';
+import Variants from './Variants.astro';
+
+/** What a visitor chooses of a product before adding it to the order. */
+interface Props {
+    product: ProductPublicResponse;
+    combinations: Pairs | null;
+    category: string | null;
+}
+
+const { product, combinations, category } = Astro.props;
+const { models, lines } = product;
+const hasMeasures = acceptsMeasures(product);
+const subject = [category, lines[0]?.name].filter(Boolean).join(', línea ');
+const measures = [
+    ['Ancho', 'width'],
+    ['Alto', 'height']
+] as const;
+---
+
+<form id="agregar" data-add-form class="tray flex flex-col gap-4.5 p-inset">
+    {combinations && <Combinations {combinations} {subject} />}
+    <Variants {product} />
+    <Choices {product} hasCombinations={combinations !== null} />
+    <div data-only-script class="flex flex-col gap-4.5">
+        {
+            models.length > 0 && (
+                <div>
+                    <p id="modelo" class="mb-1.5 text-label font-strong">Modelo</p>
+                    <input type="hidden" name="model" value="" autocomplete="off" />
+                    <a
+                        href="#modelos"
+                        aria-describedby="modelo"
+                        class="field flex min-h-13 items-center justify-between gap-3 px-4 hover:no-underline"
+                    >
+                        <span data-model-name class="truncate font-strong">
+                            Sin definir
+                        </span>
+                        <span data-model-action class="flex-none text-note font-strong text-accent">
+                            {models.length === 1 ? 'Ver' : `Ver los ${models.length}`}
+                        </span>
+                    </a>
+                </div>
+            )
+        }
+        <div class:list={['measures', hasMeasures && 'all']}>
+            {
+                hasMeasures &&
+                    measures.map(([label, name]) => (
+                        <label class="text-label font-strong">
+                            {label}
+                            <span class="sr-only"> (cm)</span>
+                            <span class="measure mt-1.5">
+                                <input
+                                    {name}
+                                    inputmode="decimal"
+                                    autocomplete="off"
+                                    maxlength="7"
+                                    pattern="\s*(?!0+(?:[.,]0)?\s*$)\d{1,4}(?:[.,]\d)?\s*"
+                                    title="Un número en centímetros, por ejemplo 150"
+                                    class="field min-h-13 pl-4"
+                                />
+                                <span aria-hidden="true" class="unit text-note text-muted">
+                                    cm
+                                </span>
+                            </span>
+                        </label>
+                    ))
+            }
+            <div class="quantity text-label font-strong">
+                <label for="cantidad">Cantidad</label>
+                <div class="field mt-1.5 flex min-h-13 items-center px-1">
+                    <button type="button" data-more="-1" aria-label="Uno menos" class="stepper">
+                        <Icon name="minus" size={18} />
+                    </button>
+                    <input
+                        id="cantidad"
+                        name="quantity"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        maxlength="4"
+                        value="1"
+                        required
+                        pattern="\s*[1-9]\d{0,3}\s*"
+                        title="Un número entero, desde 1"
+                        class="min-w-0 flex-1 self-stretch rounded-thumb text-center text-body"
+                    />
+                    <button type="button" data-more="1" aria-label="Uno más" class="stepper">
+                        <Icon name="plus" size={18} />
+                    </button>
+                </div>
+            </div>
+        </div>
+        <button class="main-button" data-add-label>Agregar al pedido</button>
+        <p data-add-note class="text-center text-note text-balance text-muted">
+            {hasMeasures && 'Si todavía no sabe las medidas, déjelas vacías. '}
+            Sin pago en línea. Un vendedor le responde con el presupuesto.
+        </p>
+        <div class="text-center empty:hidden">
+            <p role="status" data-added class="answers font-strong empty:hidden"></p>
+            <a href={PATHS.order} data-go-order hidden class="font-strong underline">
+                Ver mi pedido y enviarlo
+            </a>
+        </div>
+    </div>
+</form>
+
+<style>
+    .measures {
+        display: grid;
+        grid-template-columns: minmax(0, 11rem);
+        gap: 0.625rem;
+    }
+
+    .all {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .all .quantity {
+        grid-column: 1 / -1;
+    }
+
+    .measure {
+        position: relative;
+        display: block;
+    }
+
+    .measure .field {
+        padding-right: 2.5rem;
+    }
+
+    .unit {
+        position: absolute;
+        top: 50%;
+        right: 1rem;
+        translate: 0 -50%;
+        pointer-events: none;
+    }
+
+    .stepper {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: var(--radius-thumb);
+    }
+
+    .stepper:hover {
+        background: var(--color-tray);
+    }
+
+    @media (width >= 30rem) {
+        .all {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 9.5rem;
+        }
+
+        .all .quantity {
+            grid-column: auto;
+        }
+    }
+</style>

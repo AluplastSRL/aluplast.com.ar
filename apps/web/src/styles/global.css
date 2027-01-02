@@ -181,6 +181,13 @@
         background: var(--color-tray);
     }
 
+    /* Bar that floats over the page, which is seen through it. */
+    .glass {
+        background: var(--color-glass);
+        box-shadow: var(--shadow-bar);
+        backdrop-filter: blur(16px) saturate(1.4);
+    }
+
     /* The photos of the old catalog end in a line of another color. */
     .trimmed {
         position: absolute;
@@ -404,5 +411,36 @@
 
     .rich-text hr {
         border-color: var(--color-line);
+    }
+
+    /* Options of a product: its name on the left and, on the right, something about it. */
+    .option-group {
+        position: relative;
+        min-width: 0;
+        font-size: var(--text-label);
+    }
+
+    /* As a float it is one more block of its group, so what goes at its right shares its row. */
+    .option-group > legend {
+        float: left;
+        width: 100%;
+        margin-bottom: 0.625rem;
+        color: var(--color-muted);
+    }
+
+    .option-group > legend ~ * {
+        clear: both;
+    }
+
+    .option-group > .aside {
+        position: absolute;
+        top: 0;
+        right: 0;
+        color: var(--color-muted);
+        font-size: var(--text-note);
+    }
+
+    .option-group:disabled {
+        opacity: 0.6;
     }
 }

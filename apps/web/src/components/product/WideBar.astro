@@ -1,0 +1,93 @@
+---
+import type { MediaPublic } from '@repo/schemas';
+import type { NavigationLink } from '../../lib/navigation.ts';
+import Picture from '../Picture.astro';
+
+/** Bar of a wide screen that follows the visitor once the form is left behind. */
+interface Props {
+    name: string;
+    picture: MediaPublic | null;
+    sections: readonly NavigationLink[];
+}
+
+const { name, picture, sections } = Astro.props;
+---
+
+<div data-only-script class="holder">
+    <div class="page-width">
+        <div class="bar glass">
+            {
+                picture && (
+                    <span class="relative size-11.5 flex-none overflow-clip rounded-pill bg-tray">
+                        <Picture media={picture} alt="" sizes="3rem" class="trimmed" />
+                    </span>
+                )
+            }
+            <p class="min-w-0 truncate font-title">{name}</p>
+            <nav aria-label="Partes de la página" class="ml-auto flex flex-none gap-5.5">
+                {
+                    sections.map(({ name: section, href }) => (
+                        <a {href} class="underlined py-2 text-label font-strong">
+                            {section}
+                        </a>
+                    ))
+                }
+            </nav>
+            <button form="agregar" data-add-label class="main-button compact flex-none">
+                Agregar al pedido
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Without height, so it takes no room. It leaves with the page of the product. */
+    .holder {
+        position: sticky;
+        top: calc(var(--spacing-header) + 0.75rem);
+        z-index: var(--layer-bar);
+        display: none;
+        height: 0;
+    }
+
+    .bar {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.5rem;
+        border-radius: var(--radius-pill);
+        visibility: hidden;
+        opacity: 0;
+        translate: 0 -1.5rem;
+        transition:
+            translate var(--time-calm) var(--ease-out-soft),
+            opacity var(--time-quick),
+            visibility var(--time-quick);
+    }
+
+    :global([data-form="above"]) .bar {
+        visibility: visible;
+        opacity: 1;
+        translate: 0;
+    }
+
+    .compact {
+        min-height: 2.875rem;
+        padding-inline: 1.375rem;
+        font-size: var(--text-label);
+    }
+
+    @media (width >= 64rem) {
+        .holder {
+            display: block;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: view()) {
+            .holder {
+                top: calc(var(--spacing-header) - var(--spacing-header-cut) + 0.75rem);
+            }
+        }
+    }
+</style>

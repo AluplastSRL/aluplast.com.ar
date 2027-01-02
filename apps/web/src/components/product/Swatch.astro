@@ -1,0 +1,121 @@
+---
+import type { ProductPublicResponse } from '@repo/schemas';
+
+/** Color or fabric to choose, with its sample or, without one, with its name. */
+interface Props {
+    finish: ProductPublicResponse['finishes'][number]['finish'];
+    /** Name of the group in the form. */
+    group: string;
+    lines?: string | undefined;
+    isChecked?: boolean;
+    /** True if what goes with it is not made together, as far as the catalog says. */
+    isUncommon?: boolean;
+}
+
+const { finish, group, lines, isChecked = false, isUncommon } = Astro.props;
+const { id, name, series, swatch, colorHex } = finish;
+const picture = swatch?.kind === 'image' ? swatch.url : null;
+const hasSample = picture !== null || colorHex !== null;
+---
+
+<label
+    title={name}
+    data-lines={lines}
+    data-uncommon={isUncommon || undefined}
+    class:list={['swatch relative overflow-clip', hasSample ? 'round' : 'named']}
+    style={colorHex && `background:${colorHex}`}
+>
+    {picture && <img src={picture} alt="" loading="lazy" class="size-full scale-150 object-cover" />}
+    <input
+        type="radio"
+        name={group}
+        value={id}
+        data-name={name}
+        data-series={series}
+        checked={isChecked}
+        autocomplete="off"
+        class="absolute inset-0 appearance-none rounded-pill"
+    />
+    <span class:list={[hasSample && 'sr-only']}>
+        {name}{isUncommon !== undefined && <span data-uncommon-note class="sr-only">{isUncommon ? ' (a consultar)' : ''}</span>}
+    </span>
+</label>
+
+<style>
+    .swatch {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-pill);
+        background: var(--color-surface);
+        box-shadow: 0 0 0 1px var(--color-field);
+        transition: box-shadow var(--time-quick);
+    }
+
+    .swatch[hidden] {
+        display: none;
+    }
+
+    .round {
+        width: 100%;
+        aspect-ratio: 1;
+    }
+
+    .named {
+        min-height: 2.875rem;
+        padding-inline: 1rem;
+        font-size: var(--text-label);
+        font-weight: var(--font-weight-strong);
+    }
+
+    .swatch:hover {
+        box-shadow: 0 0 0 2px var(--color-ink);
+    }
+
+    .swatch:has(:checked) {
+        box-shadow:
+            0 0 0 3px var(--color-tray),
+            0 0 0 6px var(--color-ink);
+    }
+
+    .swatch:has(:focus-visible) {
+        outline: 3px solid var(--color-accent);
+        outline-offset: 7px;
+    }
+
+    .swatch :focus-visible {
+        outline: none;
+    }
+
+    /* A line across it: it can be chosen to ask for it. */
+    .swatch[data-uncommon]::after {
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        background: linear-gradient(
+            to top right,
+            transparent calc(50% - 2.5px),
+            var(--color-surface) calc(50% - 2.5px) calc(50% - 1px),
+            var(--color-ink) calc(50% - 1px) calc(50% + 1px),
+            var(--color-surface) calc(50% + 1px) calc(50% + 2.5px),
+            transparent calc(50% + 2.5px)
+        );
+        content: "";
+        pointer-events: none;
+    }
+
+    /* There the system paints the colors, so what is chosen needs its own mark. */
+    @media (forced-colors: active) {
+        .swatch {
+            border: 1px solid ButtonBorder;
+        }
+
+        .swatch:has(:checked) {
+            outline: 3px solid Highlight;
+        }
+
+        .swatch:has(:focus-visible) {
+            outline: 3px dashed CanvasText;
+        }
+    }
+</style>

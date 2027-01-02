@@ -128,14 +128,14 @@ const columns = [
         <p class="border-t border-navy-line pt-5 text-note text-navy-muted">Aluplast SRL</p>
     </div>
 </footer>
-<div class="pointer-events-none fixed right-5 bottom-5 z-(--layer-float) flex flex-col items-center gap-3">
+<div class="floats pointer-events-none fixed right-5 bottom-5 z-(--layer-float) flex flex-col items-center gap-3">
     <BackToTop />
     {
         contact?.whatsapp && (
             <a
                 href={whatsappHref({ phone: contact.whatsapp })}
                 aria-label="Escribir por WhatsApp"
-                class="lifts pointer-events-auto inline-flex size-14.5 items-center justify-center rounded-pill bg-whatsapp text-on-dark shadow-button"
+                class="whatsapp lifts pointer-events-auto inline-flex size-14.5 items-center justify-center rounded-pill bg-whatsapp text-on-dark shadow-button"
             >
                 <NetworkIcon name="whatsapp" size={30} />
             </a>
@@ -144,6 +144,17 @@ const columns = [
 </div>
 
 <style>
+    /* The page of a product has its own bar at the foot of a phone. */
+    @media (width < 64rem) {
+        :global(body:has(product-view[data-form])) .floats {
+            bottom: 6.5rem;
+        }
+
+        :global(body:has(product-view[data-form])) .whatsapp {
+            display: none;
+        }
+    }
+
     .branches {
         grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
     }

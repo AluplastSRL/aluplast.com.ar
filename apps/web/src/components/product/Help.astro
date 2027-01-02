@@ -1,0 +1,60 @@
+---
+import { PATHS } from '../../lib/navigation.ts';
+import ButtonLink from '../ButtonLink.astro';
+import NetworkIcon from '../NetworkIcon.astro';
+
+/** Who answers a doubt before asking for the product. */
+interface Props {
+    whatsapp: string | null;
+    hasMeasures: boolean;
+}
+
+const { whatsapp, hasMeasures } = Astro.props;
+---
+
+<section class="page-width pt-section" aria-labelledby="titulo-ayuda">
+    <div class="tray flex flex-wrap items-center justify-between gap-x-10 gap-y-5 p-band">
+        <div>
+            <h2 id="titulo-ayuda" class="text-name">
+                {hasMeasures ? '¿Tiene dudas con las medidas?' : '¿Quiere verlo en persona?'}
+            </h2>
+            <p class="mt-2 text-large text-muted">
+                {
+                    hasMeasures
+                        ? 'Escríbanos o véalo en persona en un showroom.'
+                        : 'Lo esperamos en un showroom, o escríbanos.'
+                }
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+            {
+                whatsapp ? (
+                    <a href={whatsapp} data-inquiry-link class="solid lifts hover:no-underline">
+                        <NetworkIcon name="whatsapp" />
+                        Escribir por WhatsApp
+                    </a>
+                ) : (
+                    <a href={PATHS.contact} class="solid lifts hover:no-underline">
+                        Escribirnos
+                    </a>
+                )
+            }
+            <ButtonLink href={PATHS.branches} look="outline">Ver showrooms</ButtonLink>
+        </div>
+    </div>
+</section>
+
+<style>
+    .solid {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.625rem;
+        min-height: 3.125rem;
+        padding-inline: 1.5rem;
+        border-radius: var(--radius-pill);
+        background: var(--color-ink);
+        color: var(--color-on-dark);
+        font-weight: var(--font-weight-strong);
+    }
+</style>

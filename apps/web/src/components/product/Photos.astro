@@ -1,0 +1,59 @@
+---
+import type { ProductFiles } from '../../lib/product-view.ts';
+import Picture from '../Picture.astro';
+import SectionTitle from '../SectionTitle.astro';
+
+/** Photos of a product that has no text to tell about it. Each one opens in the window. */
+interface Props {
+    pictures: ProductFiles['pictures'];
+}
+
+const MAX_PHOTOS = 6;
+/** The first one already opens the page. */
+const photos = Astro.props.pictures.slice(1, MAX_PHOTOS);
+---
+
+<section id="fotos" class="page-width pt-section" aria-labelledby="titulo-fotos">
+    <SectionTitle id="titulo-fotos">Mírelo de cerca</SectionTitle>
+    <ul class="photos mt-6.5">
+        {
+            photos.map(({ media }, index) => (
+                <li>
+                    <a
+                        href={media.url}
+                        data-open-viewer
+                        aria-label={`Ver en grande la foto ${index + 2}`}
+                        class="zooms relative block size-full overflow-clip rounded-card bg-tray"
+                    >
+                        <Picture {media} alt="" sizes="(min-width: 48rem) 58vw, 100vw" class="trimmed" />
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+</section>
+
+<style>
+    .photos {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 44vw;
+        gap: var(--spacing-cards);
+    }
+
+    .photos > :first-child {
+        grid-column: span 2;
+    }
+
+    /* It is cut at the top and the bottom, and what it shows stands on the floor. */
+    .photos > :first-child :global(img) {
+        object-position: 50% 80%;
+    }
+
+    @media (width >= 48rem) {
+        .photos {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-auto-rows: min(29vw, 26.5rem);
+        }
+    }
+</style>

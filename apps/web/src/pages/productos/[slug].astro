@@ -2,22 +2,33 @@
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import Contact from '../../components/product/Contact.astro';
+import NetworkIcon from '../../components/NetworkIcon.astro';
+import About from '../../components/product/About.astro';
+import Advantages from '../../components/product/Advantages.astro';
+import Buy from '../../components/product/Buy.astro';
 import Details from '../../components/product/Details.astro';
-import Features from '../../components/product/Features.astro';
 import Gallery from '../../components/product/Gallery.astro';
-import Options from '../../components/product/Options.astro';
-import RichText from '../../components/RichText.astro';
+import Help from '../../components/product/Help.astro';
+import Models from '../../components/product/Models.astro';
+import PhoneBar from '../../components/product/PhoneBar.astro';
+import Photos from '../../components/product/Photos.astro';
+import WideBar from '../../components/product/WideBar.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import JsonLd from '../../components/JsonLd.astro';
 import Unavailable from '../../components/Unavailable.astro';
 import VideoDialog from '../../components/VideoDialog.astro';
 import Page from '../../layouts/Page.astro';
 import { markUnavailable } from '../../lib/api.ts';
+import { whatsappHref } from '../../lib/contact.ts';
 import { getSiteSettings } from '../../lib/env.ts';
+import { inquiryMessage } from '../../lib/inquiry.ts';
 import { categoryHref, PATHS } from '../../lib/navigation.ts';
 import { loadProduct, loadSuggestions, mainCategory } from '../../lib/product.ts';
-import { formatAttribute, sortFiles } from '../../lib/product-view.ts';
+import { loadCombinations } from '../../lib/product-combinations.ts';
+import { acceptsMeasures, productFacts } from '../../lib/product-facts.ts';
+import { readModels } from '../../lib/product-models.ts';
+import { sortFeatures, splitDescription } from '../../lib/product-text.ts';
+import { colorPictures, sortFiles } from '../../lib/product-view.ts';
 import { pageTitle, productMeta } from '../../lib/page-meta.ts';
 import { loadSite } from '../../lib/site.ts';
 import { productData } from '../../lib/structured-data.ts';
@@ -34,7 +45,12 @@ if (product === null) markUnavailable({ response: Astro.response });
 
 const category = product && mainCategory({ product, categories: site.categories });
 const parent = site.categories.find(({ id }) => id === category?.parentId);
-const suggestions = product ? await loadSuggestions({ product, category }) : [];
+const [suggestions, combinations] = product
+    ? await Promise.all([
+          loadSuggestions({ product, category }),
+          loadCombinations({ product, categorySlug: category?.slug })
+      ])
+    : [[], null];
 const files = sortFiles({ media: product?.media ?? [], lines: product?.lines ?? [] });
 const meta = product
     ? productMeta({ product, category: category?.name ?? null })
@@ -45,87 +61,160 @@ const links = [
         item ? [{ name: item.name, href: categoryHref(item) }] : []
     )
 ];
-const pill =
-    'inline-flex min-h-12.5 items-center gap-2.5 rounded-pill border-2 bg-surface px-7 font-strong';
+const description = splitDescription({
+    markdown: product?.description ?? null,
+    title: product?.name ?? ''
+});
+const features = sortFeatures({
+    features: product?.features ?? [],
+    lines: product?.lines ?? []
+});
+const models = readModels({ models: product?.models ?? [] });
+const { facts, others } = productFacts({ product, models });
+const [cover, second] = files.pictures;
+const has = {
+    text: description.statement !== null || description.rest.length > 0,
+    details:
+        others.length +
+            features.data.length + features.points.length + (product?.specifications.length ?? 0) > 0
+};
+const showsPhotos = !has.text && files.pictures.length > 3;
+const sections = [
+    has.text && { name: 'El producto', href: '#producto' },
+    models.rows.length > 0 && { name: 'Modelos', href: '#modelos' },
+    features.advantages.length > 0 && { name: 'Ventajas', href: '#ventajas' },
+    has.details && { name: 'En detalle', href: '#detalles' },
+    showsPhotos && { name: 'Fotos', href: '#fotos' }
+].filter((section) => section !== false);
+const phone = site.contents.contact?.whatsapp ?? null;
+const whatsapp =
+    product && phone
+        ? whatsappHref({
+              phone,
+              message: inquiryMessage({ product: product.name, choices: [] })
+          })
+        : null;
+const link = 'inline-flex min-h-11 items-center gap-2.5 font-strong';
 ---
 
 <Page {...meta} {site} image={product?.media.find(({ media }) => media.kind === 'image')?.media}>
     {
         product ? (
-            <>
-                <product-view
-                    data-id={product.id}
-                    data-slug={product.slug}
-                    data-name={product.name}
-                    data-image={files.pictures[0]?.media.url}
-                    class="page-width block pt-3"
-                >
+            <product-view
+                data-id={product.id}
+                data-slug={product.slug}
+                data-name={product.name}
+                data-image={cover?.media.url}
+                data-whatsapp={phone && whatsappHref({ phone })}
+                class="block"
+            >
+                <WideBar name={product.name} picture={cover?.media ?? null} {sections} />
+                <div class="page-width pt-3">
                     <Breadcrumbs {links} current={product.name} />
-                    <div class="sheet mt-5 grid">
-                        <h1 class="name text-title text-balance wrap-anywhere">{product.name}</h1>
-                        <div class="photos min-w-0 lg:sticky lg:top-28">
-                            <Gallery pictures={files.pictures} name={product.name} />
-                            {(files.videos.length > 0 || files.documents.length > 0) && (
-                                <div class="mt-5.5 flex flex-wrap gap-3">
+                    <div class="sheet mt-3.5 grid">
+                        <div class="min-w-0">
+                            <Gallery
+                                pictures={files.pictures}
+                                colors={colorPictures(product)}
+                                name={product.name}
+                            />
+                            {files.videos.length > 0 && (
+                                <div class="mt-4 flex flex-wrap gap-2.5">
                                     {files.videos.map((video, index) => (
                                         <VideoDialog
                                             {video}
                                             title={`Cómo funciona: ${product.name}`}
                                             label={`Ver cómo funciona${index > 0 ? ` (video ${index + 1})` : ''}`}
-                                            class={pill}
+                                            class="choice"
                                         >
-                                            <Icon name="play" />
+                                            <Icon name="play" size={16} />
                                             Ver cómo funciona
                                             {index > 0 && ` ${index + 1}`}
                                         </VideoDialog>
                                     ))}
-                                    {files.documents.map(({ media, name }) => (
-                                        <a href={media.url} class={pill}>
-                                            {name} (PDF)
-                                        </a>
-                                    ))}
                                 </div>
                             )}
-                            {product.attributes.length > 0 && (
-                                <dl class="mt-7.5">
-                                    {product.attributes.map((attribute) => (
-                                        <div class="flex justify-between gap-5 border-t border-line py-3.5">
-                                            <dt class="text-muted">{attribute.name}</dt>
-                                            <dd class="text-right font-strong">
-                                                {formatAttribute({ attribute })}
-                                            </dd>
+                        </div>
+                        <div class="info min-w-0">
+                            {category && (
+                                <p class="text-label font-strong text-muted">{category.name}</p>
+                            )}
+                            <h1 class="mt-1.5 text-section text-balance wrap-anywhere">
+                                {product.name}
+                            </h1>
+                            {description.lead && (
+                                <p class="mt-3.5 text-large text-pretty text-muted">
+                                    {description.lead}
+                                </p>
+                            )}
+                            {facts.length > 0 && (
+                                <dl class="mt-5 flex flex-wrap gap-x-7.5 gap-y-3.5 border-t border-line pt-5">
+                                    {facts.map(({ name, value }) => (
+                                        <div>
+                                            <dt class="text-note text-muted">{name}</dt>
+                                            <dd class="font-title">{value}</dd>
                                         </div>
                                     ))}
                                 </dl>
                             )}
-                        </div>
-                        <div class="flex min-w-0 flex-col gap-6.5">
-                            {product.description && (
-                                <div class="description text-muted">
-                                    <RichText markdown={product.description} title={product.name} />
-                                </div>
-                            )}
-                            <Options {product} />
-                            <Contact
-                                {product}
-                                whatsapp={site.contents.contact?.whatsapp ?? null}
-                            />
+                            <div class="mt-6">
+                                <Buy
+                                    {product}
+                                    {combinations}
+                                    category={category?.name ?? null}
+                                />
+                            </div>
+                            <div class="mt-3 flex flex-wrap gap-x-6.5">
+                                {whatsapp ? (
+                                    <a href={whatsapp} data-inquiry-link class={link}>
+                                        <NetworkIcon name="whatsapp" />
+                                        Consultar por WhatsApp
+                                    </a>
+                                ) : (
+                                    <a href={PATHS.contact} class={link}>
+                                        Consultar
+                                    </a>
+                                )}
+                                {files.documents.map(({ media, name }) => (
+                                    <a href={media.url} class={link}>
+                                        <Icon name="download" size={18} />
+                                        {name} (PDF)
+                                    </a>
+                                ))}
+                            </div>
                         </div>
                     </div>
-                </product-view>
-                {product.features.length > 0 && (
-                    <Features
-                        features={product.features}
-                        picture={files.pictures.at(-1)?.media ?? null}
+                </div>
+                {has.text && (
+                    <About {description} picture={(second ?? cover)?.media ?? null} />
+                )}
+                {models.rows.length > 0 && <Models table={models} />}
+                {features.advantages.length > 0 && (
+                    <Advantages advantages={features.advantages} />
+                )}
+                {has.details && (
+                    <Details
+                        data={[...others, ...features.data.map(({ title, text }) => ({ name: title, value: text }))]}
+                        points={features.points}
+                        specifications={product.specifications}
                     />
                 )}
-                {(product.specifications.length > 0 || product.models.length > 0) && (
-                    <Details {product} />
-                )}
-                {suggestions.map(({ title, products }) => (
+                {showsPhotos && <Photos pictures={files.pictures} />}
+                <Help {whatsapp} hasMeasures={acceptsMeasures(product)} />
+                {suggestions.map(({ title, products, category: whole }) => (
                     <section class="page-width pt-section">
-                        <SectionTitle>{title}</SectionTitle>
-                        <ul class="products mt-7">
+                        <div class="mb-6 flex items-end justify-between gap-4">
+                            <SectionTitle>{title}</SectionTitle>
+                            {whole && (
+                                <a
+                                    href={categoryHref(whole)}
+                                    class="underlined flex flex-none items-center gap-2 py-2 font-strong"
+                                >
+                                    Ver todos <Icon name="next" />
+                                </a>
+                            )}
+                        </div>
+                        <ul class="products">
                             {products.map((item) => (
                                 <li class="min-w-0">
                                     <ProductCard product={item} level={3} />
@@ -135,7 +224,8 @@ const pill =
                     </section>
                 ))}
                 <div class="h-section" />
-            </>
+                <PhoneBar {whatsapp} />
+            </product-view>
         ) : (
             <Unavailable />
         )
@@ -149,32 +239,32 @@ const pill =
 </script>
 
 <style>
-    /* The bold words of a long text would compete with the name and the options. */
-    .description :global(strong) {
-        font-weight: inherit;
-    }
-
     .sheet {
         align-items: start;
-        gap: 1.25rem var(--spacing-columns);
+        gap: 1.5rem var(--spacing-columns);
         grid-template-columns: minmax(0, 1fr);
     }
 
     @media (min-width: 64rem) {
         .sheet {
-            grid-template: "photos name" auto "photos options" 1fr / minmax(0, 6fr) minmax(0, 5fr);
+            grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
         }
 
-        .name {
-            grid-area: name;
-        }
-
-        .photos {
-            grid-area: photos;
+        /* It follows the page while the photos are longer, and it is seen whole when it fits. */
+        .info {
+            position: sticky;
+            top: calc(var(--spacing-header) + 1rem);
         }
     }
 
     :global(html:not(.js)) product-view :global([data-only-script]) {
+        display: none;
+    }
+
+    /* Without JavaScript and with nothing to read in it, the form would be an empty box. */
+    :global(html:not(.js))
+        product-view
+        :global(form:not(:has(> :not([data-only-script], [hidden], input)))) {
         display: none;
     }
 </style>
