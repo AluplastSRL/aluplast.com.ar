@@ -20,6 +20,8 @@ import { Route as PanelCorreosRouteImport } from './routes/_panel/correos'
 import { Route as PanelMiCuentaRouteImport } from './routes/_panel/mi-cuenta'
 import { Route as PanelRedireccionesRouteImport } from './routes/_panel/redirecciones'
 import { Route as PanelUsuariosRouteImport } from './routes/_panel/usuarios'
+import { Route as PanelConsultasIndexRouteImport } from './routes/_panel/consultas/index'
+import { Route as PanelConsultasIdRouteImport } from './routes/_panel/consultas/$id'
 import { Route as PanelPedidosIndexRouteImport } from './routes/_panel/pedidos/index'
 import { Route as PanelPedidosIdRouteImport } from './routes/_panel/pedidos/$id'
 import { Route as PanelSitiosIndexRouteImport } from './routes/_panel/sitios/index'
@@ -111,6 +113,16 @@ const PanelRedireccionesRoute = PanelRedireccionesRouteImport.update({
 const PanelUsuariosRoute = PanelUsuariosRouteImport.update({
   id: '/usuarios',
   path: '/usuarios',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelConsultasIndexRoute = PanelConsultasIndexRouteImport.update({
+  id: '/consultas/',
+  path: '/consultas/',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelConsultasIdRoute = PanelConsultasIdRouteImport.update({
+  id: '/consultas/$id',
+  path: '/consultas/$id',
   getParentRoute: () => PanelRoute,
 } as any)
 const PanelPedidosIndexRoute = PanelPedidosIndexRouteImport.update({
@@ -350,7 +362,9 @@ export interface FileRoutesByFullPath {
   '/mi-cuenta': typeof PanelMiCuentaRoute
   '/redirecciones': typeof PanelRedireccionesRoute
   '/usuarios': typeof PanelUsuariosRoute
+  '/consultas/$id': typeof PanelConsultasIdRoute
   '/pedidos/$id': typeof PanelPedidosIdRoute
+  '/consultas/': typeof PanelConsultasIndexRoute
   '/pedidos/': typeof PanelPedidosIndexRoute
   '/sitios/': typeof PanelSitiosIndexRoute
   '/catalogo/atributos/$id': typeof PanelCatalogoAtributosIdRoute
@@ -400,7 +414,9 @@ export interface FileRoutesByTo {
   '/mi-cuenta': typeof PanelMiCuentaRoute
   '/redirecciones': typeof PanelRedireccionesRoute
   '/usuarios': typeof PanelUsuariosRoute
+  '/consultas/$id': typeof PanelConsultasIdRoute
   '/pedidos/$id': typeof PanelPedidosIdRoute
+  '/consultas': typeof PanelConsultasIndexRoute
   '/pedidos': typeof PanelPedidosIndexRoute
   '/sitios': typeof PanelSitiosIndexRoute
   '/catalogo/atributos/$id': typeof PanelCatalogoAtributosIdRoute
@@ -453,7 +469,9 @@ export interface FileRoutesById {
   '/_panel/redirecciones': typeof PanelRedireccionesRoute
   '/_panel/usuarios': typeof PanelUsuariosRoute
   '/_panel/': typeof PanelIndexRoute
+  '/_panel/consultas/$id': typeof PanelConsultasIdRoute
   '/_panel/pedidos/$id': typeof PanelPedidosIdRoute
+  '/_panel/consultas/': typeof PanelConsultasIndexRoute
   '/_panel/pedidos/': typeof PanelPedidosIndexRoute
   '/_panel/sitios/': typeof PanelSitiosIndexRoute
   '/_panel/catalogo/atributos/$id': typeof PanelCatalogoAtributosIdRoute
@@ -505,7 +523,9 @@ export interface FileRouteTypes {
     | '/mi-cuenta'
     | '/redirecciones'
     | '/usuarios'
+    | '/consultas/$id'
     | '/pedidos/$id'
+    | '/consultas/'
     | '/pedidos/'
     | '/sitios/'
     | '/catalogo/atributos/$id'
@@ -555,7 +575,9 @@ export interface FileRouteTypes {
     | '/mi-cuenta'
     | '/redirecciones'
     | '/usuarios'
+    | '/consultas/$id'
     | '/pedidos/$id'
+    | '/consultas'
     | '/pedidos'
     | '/sitios'
     | '/catalogo/atributos/$id'
@@ -607,7 +629,9 @@ export interface FileRouteTypes {
     | '/_panel/redirecciones'
     | '/_panel/usuarios'
     | '/_panel/'
+    | '/_panel/consultas/$id'
     | '/_panel/pedidos/$id'
+    | '/_panel/consultas/'
     | '/_panel/pedidos/'
     | '/_panel/sitios/'
     | '/_panel/catalogo/atributos/$id'
@@ -730,6 +754,20 @@ declare module '@tanstack/react-router' {
       path: '/usuarios'
       fullPath: '/usuarios'
       preLoaderRoute: typeof PanelUsuariosRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/consultas/': {
+      id: '/_panel/consultas/'
+      path: '/consultas'
+      fullPath: '/consultas/'
+      preLoaderRoute: typeof PanelConsultasIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/consultas/$id': {
+      id: '/_panel/consultas/$id'
+      path: '/consultas/$id'
+      fullPath: '/consultas/$id'
+      preLoaderRoute: typeof PanelConsultasIdRouteImport
       parentRoute: typeof PanelRoute
     }
     '/_panel/pedidos/': {
@@ -1030,7 +1068,9 @@ interface PanelRouteChildren {
   PanelRedireccionesRoute: typeof PanelRedireccionesRoute
   PanelUsuariosRoute: typeof PanelUsuariosRoute
   PanelIndexRoute: typeof PanelIndexRoute
+  PanelConsultasIdRoute: typeof PanelConsultasIdRoute
   PanelPedidosIdRoute: typeof PanelPedidosIdRoute
+  PanelConsultasIndexRoute: typeof PanelConsultasIndexRoute
   PanelPedidosIndexRoute: typeof PanelPedidosIndexRoute
   PanelSitiosIndexRoute: typeof PanelSitiosIndexRoute
   PanelCatalogoAtributosIdRoute: typeof PanelCatalogoAtributosIdRoute
@@ -1078,7 +1118,9 @@ const PanelRouteChildren: PanelRouteChildren = {
   PanelRedireccionesRoute: PanelRedireccionesRoute,
   PanelUsuariosRoute: PanelUsuariosRoute,
   PanelIndexRoute: PanelIndexRoute,
+  PanelConsultasIdRoute: PanelConsultasIdRoute,
   PanelPedidosIdRoute: PanelPedidosIdRoute,
+  PanelConsultasIndexRoute: PanelConsultasIndexRoute,
   PanelPedidosIndexRoute: PanelPedidosIndexRoute,
   PanelSitiosIndexRoute: PanelSitiosIndexRoute,
   PanelCatalogoAtributosIdRoute: PanelCatalogoAtributosIdRoute,

@@ -7,6 +7,7 @@ import {
     EMAIL_KINDS,
     EMAIL_STATUSES,
     FINISH_KINDS,
+    INQUIRY_STATUSES,
     LINE_TIERS,
     MEDIA_KINDS,
     MEDIA_PROVIDERS,
@@ -49,6 +50,7 @@ export const redirectOriginEnum = pgEnum('redirect_origin', REDIRECT_ORIGINS);
 export const orderStatusEnum = pgEnum('order_status', ORDER_STATUSES);
 export const orderOutcomeEnum = pgEnum('order_outcome', ORDER_OUTCOMES);
 export const orderEventTypeEnum = pgEnum('order_event_type', ORDER_EVENT_TYPES);
+export const inquiryStatusEnum = pgEnum('inquiry_status', INQUIRY_STATUSES);
 export const customerTypeEnum = pgEnum('customer_type', CUSTOMER_TYPES);
 export const userRoleEnum = pgEnum('user_role', USER_ROLES);
 export const auditActionEnum = pgEnum('audit_action', AUDIT_ACTIONS);

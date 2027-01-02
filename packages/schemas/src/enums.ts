@@ -116,6 +116,11 @@ export const ORDER_EVENT_TYPES = [
 export const orderEventTypeSchema = z.enum(ORDER_EVENT_TYPES);
 export type OrderEventType = z.infer<typeof orderEventTypeSchema>;
 
+/** Follow-up of a message of the contact form. */
+export const INQUIRY_STATUSES = ['new', 'answered'] as const;
+export const inquiryStatusSchema = z.enum(INQUIRY_STATUSES);
+export type InquiryStatus = z.infer<typeof inquiryStatusSchema>;
+
 export const CUSTOMER_TYPES = ['individual', 'company'] as const;
 export const customerTypeSchema = z.enum(CUSTOMER_TYPES);
 export type CustomerType = z.infer<typeof customerTypeSchema>;
@@ -155,7 +160,8 @@ export const EMAIL_KINDS = [
     'order_notification',
     'order_copy',
     'user_invitation',
-    'password_reset'
+    'password_reset',
+    'inquiry_notification'
 ] as const;
 export const emailKindSchema = z.enum(EMAIL_KINDS);
 export type EmailKind = z.infer<typeof emailKindSchema>;

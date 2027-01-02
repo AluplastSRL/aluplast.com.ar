@@ -5,6 +5,7 @@ import {
     ClipboardList,
     Inbox,
     type LucideIcon,
+    MessageSquareText,
     Newspaper,
     Package,
     PanelsTopLeft,
@@ -18,6 +19,7 @@ import { ShortList } from '../../components/ui/ShortList.tsx';
 import { CardLink, FigureLink, Hint, TextLink } from '../../components/ui/text.tsx';
 import { formatDateTime } from '../../lib/dates.ts';
 import { emailsQuery } from '../emails/emails.api.ts';
+import { inquiriesQuery } from '../inquiries/inquiries.api.ts';
 import { type OrderFilters, ordersQuery } from '../orders/orders.api.ts';
 import { productsQuery } from '../products/products.api.ts';
 import { ContentDrafts } from './ContentDrafts.tsx';
@@ -78,6 +80,7 @@ export function HomePage({ user }: { readonly user: CurrentUserResponse }) {
                             />
                         </>
                     )}
+                    {permissions.includes('inquiries:read') && <InquiriesFigure />}
                     {permissions.includes('catalog:read') && <CatalogFigures />}
                 </FigureGrid>
                 {shortcuts.length > 0 && (
@@ -131,6 +134,23 @@ function OrdersFigure({
                 search={filters}
                 label={label}
                 icon={icon}
+                value={data?.total}
+            />
+        </li>
+    );
+}
+
+const NEW_INQUIRIES = { estado: 'new' } as const;
+
+function InquiriesFigure() {
+    const { data } = useQuery(inquiriesQuery({ filters: NEW_INQUIRIES, pageSize: 1 }));
+    return (
+        <li>
+            <FigureLink
+                to="/consultas/"
+                search={NEW_INQUIRIES}
+                label="Consultas nuevas"
+                icon={MessageSquareText}
                 value={data?.total}
             />
         </li>

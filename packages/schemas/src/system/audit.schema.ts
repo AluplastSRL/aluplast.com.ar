@@ -22,6 +22,7 @@ export const AUDIT_ENTITIES = [
     'site_content',
     'redirect',
     'order',
+    'inquiry',
     'user',
     'email'
 ] as const;

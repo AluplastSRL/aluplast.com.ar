@@ -16,6 +16,8 @@ export const PERMISSIONS = [
     'orders:read',
     'orders:write',
     'orders:export',
+    'inquiries:read',
+    'inquiries:write',
     'users:manage',
     'audit:read',
     'emails:manage'
@@ -38,7 +40,15 @@ export const ROLE_PERMISSIONS: Readonly<Record<UserRole, readonly Permission[]>>
         'media:write',
         'redirects:read'
     ],
-    comercial: ['catalog:read', 'media:read', 'orders:read', 'orders:write', 'orders:export']
+    comercial: [
+        'catalog:read',
+        'media:read',
+        'orders:read',
+        'orders:write',
+        'orders:export',
+        'inquiries:read',
+        'inquiries:write'
+    ]
 };
 
 /** Tells whether a role has a permission. */

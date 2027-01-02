@@ -49,6 +49,7 @@ const pairs = {
     orders: pair(tables.orders, schemas.orderSchema, true),
     orderItems: pair(tables.orderItems, schemas.orderItemSchema, true),
     orderEvents: pair(tables.orderEvents, schemas.orderEventSchema, true),
+    inquiries: pair(tables.inquiries, schemas.inquirySchema, true),
     auditEvents: pair(tables.auditEvents, schemas.auditEventSchema, true),
     emailOutbox: pair(tables.emailOutbox, schemas.emailOutboxSchema, true)
 };

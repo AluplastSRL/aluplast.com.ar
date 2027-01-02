@@ -40,6 +40,7 @@ export const AUDIT_ENTITY_LABELS: Readonly<Record<AuditEntity, string>> = {
     site_content: 'Texto de un sitio',
     redirect: 'Redirección',
     order: 'Pedido',
+    inquiry: 'Consulta',
     user: 'Usuario',
     email: 'Correo'
 };
@@ -197,6 +198,8 @@ const VALUE_LABELS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     status: {
         ...ORDER_STATUS_LABELS,
         ...PUBLICATION_STATUS_LABELS,
+        // `new` is shared with the orders, so it says the same for both.
+        answered: 'Respondida',
         pending: 'Pendiente',
         ready: 'Listo'
     },

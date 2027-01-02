@@ -25,8 +25,8 @@ export const ROLE_LABELS: Readonly<Record<UserRole, string>> = {
 
 export const ROLE_DESCRIPTIONS: Readonly<Record<UserRole, string>> = {
     admin: 'Acceso completo, incluidos usuarios y papelera.',
-    user: 'Productos, archivos y contenido de los sitios. No ve pedidos.',
-    comercial: 'Pedidos. Ve los productos, pero no los modifica.'
+    user: 'Productos, archivos y contenido de los sitios. No ve pedidos ni consultas.',
+    comercial: 'Pedidos y consultas. Ve los productos, pero no los modifica.'
 };
 
 export const USER_STATUS_LABELS: Readonly<Record<UserStatus, string>> = {
@@ -112,7 +112,8 @@ export const EMAIL_KIND_LABELS: Readonly<Record<EmailKind, string>> = {
     order_notification: 'Aviso de pedido',
     order_copy: 'Copia al cliente',
     user_invitation: 'Invitación',
-    password_reset: 'Recuperación de contraseña'
+    password_reset: 'Recuperación de contraseña',
+    inquiry_notification: 'Aviso de consulta'
 };
 
 export const EMAIL_STATUS_LABELS: Readonly<Record<EmailStatus, string>> = {
