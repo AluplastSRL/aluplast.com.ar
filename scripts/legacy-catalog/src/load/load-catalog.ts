@@ -7,6 +7,7 @@ import {
     finishListResponseSchema,
     lineAdminResponseSchema,
     lineListResponseSchema,
+    type ProductAdminResponse,
     productAdminListResponseSchema,
     productAdminResponseSchema
 } from '@repo/schemas';
@@ -113,6 +114,77 @@ async function discard({
     await api.send({ method: 'POST', path: `${path}/purge`, schema: doneSchema });
 }
 
+type Save = (method: 'POST' | 'PUT', path: string, body: unknown) => Promise<ProductAdminResponse>;
+
+interface Choices {
+    readonly lineIds: readonly string[];
+    readonly finishIds: readonly string[];
+    readonly isCombination: boolean;
+}
+
+const findChoices = ({
+    ids,
+    product: { lineSlugs, finishSlugs, isCombination }
+}: {
+    readonly ids: CatalogIds;
+    readonly product: PlannedProduct;
+}): Choices => ({
+    lineIds: lineSlugs.map((slug) => required(ids.lines, slug)),
+    finishIds: finishSlugs.map((slug) => required(ids.finishes, slug)),
+    isCombination
+});
+
+/** Adds the lines, colors and fabrics of a product. */
+async function saveChoices({
+    save,
+    choices: { lineIds, finishIds, isCombination }
+}: {
+    readonly save: Save;
+    readonly choices: Choices;
+}): Promise<void> {
+    let productLineId: string | null = null;
+    for (const [position, lineId] of lineIds.entries()) {
+        const { lines } = await save('POST', '/lines', { lineId, position });
+        productLineId ??= lines[0]?.id ?? null;
+    }
+    if (finishIds.length === 0) return;
+    const finishes = finishIds.map((finishId) => ({ finishId, productLineId: null }));
+    await save('PUT', '/finishes', { finishes });
+    if (!isCombination) return;
+    // Without a price, the combination can only be consulted.
+    await save('POST', '/variants', { productLineId, availability: 'consult_only', finishIds });
+}
+
+/**
+ * Gives its lines and colors to a door or window that an earlier run loaded without colors. The
+ * colors are saved last, so a run that is cut between both is finished by the next one.
+ */
+async function completeChoices({
+    context: { api, journal },
+    ids,
+    product,
+    id
+}: {
+    readonly context: LoadContext;
+    readonly ids: CatalogIds;
+    readonly product: PlannedProduct;
+    readonly id: string;
+}): Promise<void> {
+    if (product.isCombination || product.finishSlugs.length === 0) return;
+    const path = `/admin/products/${id}`;
+    const schema = productAdminResponseSchema;
+    const { lines, finishes, variants } = await api.send({ method: 'GET', path, schema });
+    const choices = findChoices({ ids, product });
+    const isEdited = lines.some(({ lineId }) => !choices.lineIds.includes(lineId));
+    if (isEdited || finishes.length + variants.length > 0) return;
+    const saved = new Set(lines.map(({ lineId }) => lineId));
+    await saveChoices({
+        save: (method, part, body) => api.send({ method, path: `${path}${part}`, body, schema }),
+        choices: { ...choices, lineIds: choices.lineIds.filter((id) => !saved.has(id)) }
+    });
+    journal.created('Completados con sus líneas y colores');
+}
+
 /** Creates a product with all its parts and adds it to its site at the end. */
 async function createProduct({
     context: { api, media, journal },
@@ -128,8 +200,7 @@ async function createProduct({
     const categoryIds = product.categorySlugs.map((key) =>
         required(ids.categories, `${site}/${key}`)
     );
-    const lineId = product.lineSlug === null ? null : required(ids.lines, product.lineSlug);
-    const finishIds = product.finishSlugs.map((key) => required(ids.finishes, key));
+    const choices = findChoices({ ids, product });
     const values = product.attributes.map(({ key, options }) => {
         const attribute = required(ids.attributes, key);
         const optionIds = options.map((option) => required(attribute.options, option));
@@ -145,22 +216,11 @@ async function createProduct({
         schema
     });
     const base = `/admin/products/${id}`;
-    const save = (method: 'POST' | 'PUT', path: string, body: unknown) =>
+    const save: Save = (method, path, body) =>
         api.send({ method, path: `${base}${path}`, body, schema });
     try {
-        const { lines } =
-            lineId === null ? { lines: [] } : await save('POST', '/lines', { lineId });
         for (const model of product.models) await save('POST', '/models', model);
-        if (finishIds.length > 0) {
-            const finishes = finishIds.map((finishId) => ({ finishId, productLineId: null }));
-            await save('PUT', '/finishes', { finishes });
-            // Without a price, the combination can only be consulted.
-            await save('POST', '/variants', {
-                productLineId: lines[0]?.id ?? null,
-                availability: 'consult_only',
-                finishIds
-            });
-        }
+        await saveChoices({ save, choices });
         if (values.length > 0) await save('PUT', '/attributes', { values });
         if (files.length > 0) await save('PUT', '/media', { media: files });
         await save('POST', '/publications', {
@@ -286,7 +346,12 @@ export async function loadCatalog({
                     journal.note(`A la papelera, sin terminar de cargar: ${name}`);
                 }
                 await createProduct({ context, ids, product });
-            } else if (
+                continue;
+            }
+            if (current.deletedAt === null) {
+                await completeChoices({ context, ids, product, id: current.id });
+            }
+            if (
                 isPublished &&
                 current.deletedAt === null &&
                 current.publications.some((item) => item.site === site && item.status === 'draft')

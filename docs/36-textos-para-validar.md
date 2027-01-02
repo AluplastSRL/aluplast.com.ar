@@ -60,6 +60,16 @@ El sitio anterior publica los logos sin nombre ni enlace. Los nombres se leyeron
 - «Tipo de Puerta» no se muestra: sus dos valores tienen los mismos seis productos.
 - ¿Qué otros filtros sirven? Por ejemplo, tipo de vidrio o ambiente. Se cargan en el panel, en Atributos.
 
+## Líneas y colores de puertas y ventanas
+Están solo en los datos de prueba (`opening-choices.ts`). Confirmar:
+- **Colores:** el sitio anterior muestra los 16 colores de estructura para las aberturas en general, sin decir cuáles tiene cada una. Se cargaron todos en las 14. ¿Hay alguno que no esté en todas, o que dependa de la línea?
+- **Líneas:** salen de lo publicado en cada producto. «Puerta Pivotante» no las nombra: se supuso que tiene Gamma, Mónaco y Mediterránea.
+- **Herrero:** las puertas plegadizas se publican en Gamma y Herrero. Falta su prestación.
+- **Prestación:** se muestra baja para Gamma, media para Mónaco y alta para Mediterránea. ¿Son las palabras correctas?
+- **Muebles:** la ficha no pide medidas. ¿Se fabrican a medida?
+- **Modelos de Línea 5000:** tres llevan una ventaja como nombre («Segura y Funcional», «Apertura hacia el exterior» y «Ventilación eficiente»). ¿Cómo se llaman?
+- **Fotos:** cuál corresponde a cada línea y a cada modelo.
+
 ## Preguntas que solo puede responder Aluplast
 - ¿Qué garantía tienen los productos y la instalación?
 - ¿Cuánto demora la fabricación y cuánto la instalación?

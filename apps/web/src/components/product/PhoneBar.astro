@@ -1,0 +1,54 @@
+---
+import NetworkIcon from '../NetworkIcon.astro';
+
+/** Bar at the foot of a phone, while the form is not on the screen. */
+interface Props {
+    whatsapp: string | null;
+}
+
+const { whatsapp } = Astro.props;
+---
+
+<div data-only-script class="bar">
+    <button form="agregar" data-add-label class="main-button grow">Agregar al pedido</button>
+    {
+        whatsapp && (
+            <a
+                href={whatsapp}
+                data-inquiry-link
+                aria-label="Consultar por WhatsApp"
+                class="inline-flex size-14 flex-none items-center justify-center rounded-pill bg-whatsapp text-on-dark"
+            >
+                <NetworkIcon name="whatsapp" size={26} />
+            </a>
+        )
+    }
+</div>
+
+<style>
+    .bar {
+        position: sticky;
+        bottom: 0;
+        z-index: var(--layer-bar);
+        display: flex;
+        gap: 0.625rem;
+        padding: 0.625rem var(--spacing-gutter) calc(0.875rem + env(safe-area-inset-bottom));
+        background: var(--color-glass);
+        box-shadow: 0 -1px 0 var(--color-line);
+        backdrop-filter: blur(16px);
+        transition:
+            translate var(--time-calm) var(--ease-out-soft),
+            visibility var(--time-calm);
+    }
+
+    :global([data-form="seen"]) .bar {
+        visibility: hidden;
+        translate: 0 100%;
+    }
+
+    @media (width >= 64rem) {
+        .bar {
+            display: none;
+        }
+    }
+</style>

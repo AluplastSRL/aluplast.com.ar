@@ -1,0 +1,253 @@
+---
+import type { ModelTable } from '../../lib/product-models.ts';
+import SectionTitle from '../SectionTitle.astro';
+
+/** Models of a product. When all of them have a width, the visitor finds the ones that fit. */
+interface Props {
+    table: ModelTable;
+}
+
+const { rows, widths } = Astro.props.table;
+const hasHeights = rows.some(({ height }) => height !== null);
+const place = (value: number) =>
+    widths && widths.max > widths.min
+        ? ((value - widths.min) / (widths.max - widths.min)) * 100
+        : 0;
+const centimetres = (value: number) => `${(value / 10).toLocaleString('es-AR')} cm`;
+---
+
+<section
+    id="modelos"
+    data-models
+    data-min={widths?.min}
+    data-max={widths?.max}
+    class="page-width pt-section"
+    aria-labelledby="titulo-modelos"
+>
+    <SectionTitle id="titulo-modelos">{rows.length > 1 ? 'Elija su modelo' : 'Modelo'}</SectionTitle>
+    {
+        widths && (
+            <div data-only-script class="mt-5.5 flex flex-wrap items-center gap-x-4.5 gap-y-3">
+                <label class="flex flex-wrap items-center gap-x-3 gap-y-2 font-strong">
+                    ¿Qué ancho tiene su espacio?
+                    <span class="space relative">
+                        <input
+                            data-space
+                            inputmode="decimal"
+                            autocomplete="off"
+                            maxlength="7"
+                            aria-label="Ancho de su espacio en centímetros"
+                            class="field rounded-pill min-h-12 pr-12 pl-5"
+                        />
+                        <span aria-hidden="true" class="unit text-note text-muted">
+                            cm
+                        </span>
+                    </span>
+                </label>
+                <p role="status" data-fitting class="font-strong text-muted">
+                    Le marcamos los que entran.
+                </p>
+            </div>
+        )
+    }
+    <div class:list={['listing mt-5.5', widths && 'scaled', hasHeights && 'tall-column']} role="table" aria-labelledby="titulo-modelos">
+        <div role="row" class:list={['row head text-note text-muted', !widths && 'sr-only']}>
+            <span role="columnheader">Modelo</span>
+            {
+                widths ? (
+                    <>
+                        <span role="columnheader">Ancho posible</span>
+                        <span aria-hidden="true" class="flex justify-between">
+                            <span>{centimetres(widths.min)}</span>
+                            <span>{centimetres(widths.max)}</span>
+                        </span>
+                        {hasHeights && <span role="columnheader">Alto</span>}
+                    </>
+                ) : (
+                    <span role="columnheader">Medidas</span>
+                )
+            }
+            <span role="columnheader"><span class="sr-only">Elegir</span></span>
+        </div>
+        {
+            rows.map(({ id, fullName, name, code, width, height, measures, notes }) => (
+                <div role="row" data-model={id} data-from={width?.min} data-to={width?.max} class="row">
+                    <div role="cell" class="name">
+                        <strong class="font-title">{name}</strong>
+                        {code && <span class="block text-note text-muted">{code}</span>}
+                        {width && measures.length > 0 && (
+                            <span class="block text-note text-muted">{measures.join(' · ')}</span>
+                        )}
+                        {notes && <span class="block text-note whitespace-pre-line text-muted">{notes}</span>}
+                    </div>
+                    {width ? (
+                        <>
+                            <span role="cell" class="range font-strong">
+                                {width.text}
+                                {height && <span class="narrow"> de ancho, {height} de alto</span>}
+                            </span>
+                            <span aria-hidden="true" class="bar">
+                                <span
+                                    class="span"
+                                    style={`left:${place(width.min)}%;right:${100 - place(width.max)}%`}
+                                />
+                                <span class="mark" />
+                            </span>
+                            {hasHeights && <span role="cell" class="height font-strong">{height}</span>}
+                        </>
+                    ) : (
+                        <span role="cell" class="range">{measures.join(' · ')}</span>
+                    )}
+                    <span role="cell" class="action">
+                        <button type="button" data-choose-model data-name={fullName} data-only-script class="choice">
+                            <span data-choose-label>Elegir</span>
+                            <span class="sr-only">{fullName}</span>
+                        </button>
+                    </span>
+                </div>
+            ))
+        }
+    </div>
+</section>
+
+<style>
+    .space {
+        width: 8.5rem;
+    }
+
+    .space .field {
+        border-radius: var(--radius-pill);
+    }
+
+    .unit {
+        position: absolute;
+        top: 50%;
+        right: 1.125rem;
+        translate: 0 -50%;
+        pointer-events: none;
+    }
+
+    .listing {
+        border-top: 1px solid var(--color-line);
+    }
+
+    .row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.625rem 0.875rem;
+        padding-block: 0.8125rem;
+        transition: opacity var(--time-quick);
+    }
+
+    .row + .row {
+        border-top: 1px solid var(--color-line);
+    }
+
+    .row[data-fits="no"] {
+        opacity: 0.45;
+    }
+
+    .row[data-fits="no"]:is(:hover, :focus-within, [data-chosen]) {
+        opacity: 1;
+    }
+
+    .head,
+    .height {
+        display: none;
+    }
+
+    .range,
+    .bar {
+        grid-column: 1 / -1;
+    }
+
+    .action {
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    .action .choice {
+        min-width: 6.5rem;
+        justify-content: center;
+    }
+
+    .row[data-chosen] .choice {
+        border-color: var(--color-ink);
+        background: var(--color-ink);
+        color: var(--color-on-dark);
+    }
+
+    .bar {
+        position: relative;
+        height: 0.75rem;
+        margin-bottom: 0.5rem;
+        border-radius: var(--radius-pill);
+        background: var(--color-tray);
+    }
+
+    .span {
+        position: absolute;
+        inset-block: 0;
+        border-radius: var(--radius-pill);
+        background: var(--color-ink);
+        transition: background-color var(--time-quick);
+    }
+
+    .row[data-fits="yes"] .span {
+        background: var(--color-action);
+    }
+
+    .mark {
+        position: absolute;
+        inset-block: -0.5625rem;
+        left: var(--place, 0%);
+        display: none;
+        width: 2px;
+        margin-left: -1px;
+        background: var(--color-ink);
+        box-shadow: 0 0 0 2px var(--color-surface);
+    }
+
+    [data-marked] .mark {
+        display: block;
+    }
+
+    @media (width >= 48rem) {
+        .row {
+            grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 7rem;
+            column-gap: 1.75rem;
+        }
+
+        .scaled .row {
+            grid-template-columns: minmax(0, 5fr) 7.5rem minmax(0, 5fr) 7rem;
+        }
+
+        .scaled.tall-column .row {
+            grid-template-columns: minmax(0, 5fr) 7.5rem minmax(0, 5fr) 6.5rem 7rem;
+        }
+
+        .head:not(.sr-only) {
+            display: grid;
+        }
+
+        .height {
+            display: block;
+        }
+
+        .narrow {
+            display: none;
+        }
+
+        .range,
+        .bar,
+        .action {
+            grid-row: auto;
+            grid-column: auto;
+        }
+
+        .bar {
+            margin-bottom: 0;
+        }
+    }
+</style>

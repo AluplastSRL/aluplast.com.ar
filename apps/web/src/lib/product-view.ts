@@ -5,10 +5,11 @@ import type {
     VariantAvailability
 } from '@repo/schemas';
 
+/** Performance of a line. */
 export const TIER_NAMES: Readonly<Record<LineTier, string>> = {
-    low: 'Prestación baja',
-    medium: 'Prestación media',
-    high: 'Prestación alta'
+    low: 'Baja',
+    medium: 'Media',
+    high: 'Alta'
 };
 
 export const AVAILABILITY_NAMES: Readonly<Record<VariantAvailability, string>> = {
@@ -104,6 +105,34 @@ export function sortFiles({
     };
 }
 
+/** Sample of a color, to see it among the photos once it is chosen. */
+export interface ColorPicture {
+    readonly finishId: string;
+    readonly media: MediaPublic;
+    readonly caption: string;
+}
+
+/** Samples of the colors and fabrics that can be chosen. A single one has nothing to compare. */
+export function colorPictures({
+    finishes
+}: Pick<ProductPublicResponse, 'finishes'>): ColorPicture[] {
+    return groupFinishes({ finishes })
+        .map(({ series }) => series.flatMap(({ options }) => options))
+        .filter((options) => options.length > 1)
+        .flat()
+        .flatMap(({ finish: { id, kind, name, swatch } }) =>
+            swatch?.kind === 'image'
+                ? [
+                      {
+                          finishId: id,
+                          media: swatch,
+                          caption: kind === 'structure' ? `Color ${name.toLowerCase()}` : name
+                      }
+                  ]
+                : []
+        );
+}
+
 /** Name of a combination: its own one or the names of what it is made of. */
 export function nameVariant({
     variant,
@@ -134,28 +163,4 @@ export function formatAttribute({
             return attribute.unit === null ? text : `${text} ${attribute.unit}`;
         })
         .join(', ');
-}
-
-/**
- * Whether the notes of a model already say every one of its measures: each name and each value,
- * as many times as it is used. With any doubt the page shows both.
- */
-export function notesCoverMeasures({
-    notes,
-    measures
-}: Pick<ProductPublicResponse['models'][number], 'notes' | 'measures'>): boolean {
-    if (notes === null) return false;
-    const text = notes.toLowerCase();
-    const plain = notes.replace(/(\d)\.(?=\d{3}\b)/g, '$1').replace(/(\d),(?=\d)/g, '$1.');
-    const written: string[] = plain.match(/\d+(?:\.\d+)?/g) ?? [];
-    return measures.every((measure) => {
-        if (!text.includes(measure.label.toLowerCase())) return false;
-        if (measure.kind === 'text') return text.includes(measure.text.toLowerCase());
-        const values = measure.kind === 'range' ? [measure.min, measure.max] : measure.values;
-        return values.every((value) => {
-            const position = written.indexOf(String(value));
-            if (position !== -1) written.splice(position, 1);
-            return position !== -1;
-        });
-    });
 }

@@ -15,6 +15,10 @@ const OPENINGS = [
 ] as const;
 const CATEGORIES = ['aberturas', 'puertas', 'ventanas'];
 
+/** Whether a product is a door or a window of the openings of the company. */
+export const isOpening = ({ categories }: { readonly categories: readonly string[] }): boolean =>
+    categories.some((slug) => CATEGORIES.includes(slug));
+
 /**
  * Way of opening that the name of a door or window says, or `null`. It only fills the filters of a
  * test load: the client has to confirm it (see `docs/36-textos-para-validar.md`).
@@ -26,6 +30,6 @@ export function readOpening({
     readonly title: string;
     readonly categories: readonly string[];
 }): string | null {
-    if (!categories.some((slug) => CATEGORIES.includes(slug))) return null;
+    if (!isOpening({ categories })) return null;
     return OPENINGS.find((name) => title.includes(name)) ?? null;
 }

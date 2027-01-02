@@ -24,6 +24,7 @@ const DATA = path.join(fileURLToPath(new URL('../../..', import.meta.url)), 'dat
 const PDF = Buffer.from('%PDF-1.7\n%%EOF');
 const LOST = 'linea-5000';
 const EDITED = 'baranda-fintegral';
+const WINDOW = 'ventana-corrediza';
 const USERS_PASSWORD = 'A passw0rd for the tests!';
 
 const source: FileSource = async ({ url }) => new Uint8Array(url.endsWith('.pdf') ? PDF : PNG);
@@ -178,5 +179,45 @@ describe('load of the old site', () => {
         expect(await find(LOST)).toMatchObject([
             { id: draft.id, publications: [{ status: 'published' }] }
         ]);
+    }, 120_000);
+
+    it('gives its lines and colors to a window that was left without them', async () => {
+        const { items } = await panel<ProductAdminListResponse>(
+            'GET',
+            `/products?pageSize=100&q=${encodeURIComponent('Ventana Corrediza')}`
+        );
+        const found = items.find(({ publications }) =>
+            publications.some(({ slug }) => slug === WINDOW)
+        );
+        if (!found) throw new Error('Not loaded');
+        const read = () => panel<ProductAdminResponse>('GET', `/products/${found.id}`);
+        const before = await read();
+        await panel('PUT', `/products/${found.id}/finishes`, { finishes: [] });
+        for (const { id } of before.lines.slice(1)) {
+            await panel('DELETE', `/products/${found.id}/lines/${id}`);
+        }
+
+        // The first run is cut after saving a line, and the next one finishes.
+        const failed = await load({ source: null, failAt: /finishes$/ });
+        const halfway = await read();
+        const finished = await load({ source: null });
+        const after = await read();
+
+        expect(failed.problems).toHaveLength(1);
+        expect(halfway.lines).toHaveLength(3);
+        expect(halfway.finishes).toEqual([]);
+        expect(finished.problems).toEqual([]);
+        expect(after.lines.map(({ lineId }) => lineId).sort()).toEqual(
+            before.lines.map(({ lineId }) => lineId).sort()
+        );
+        expect(after.finishes).toHaveLength(16);
+
+        // With some color, somebody chose them.
+        const [kept] = after.finishes;
+        await panel('PUT', `/products/${found.id}/finishes`, {
+            finishes: [{ finishId: kept?.finishId, productLineId: null }]
+        });
+        await load({ source: null });
+        expect((await read()).finishes).toHaveLength(1);
     }, 120_000);
 });

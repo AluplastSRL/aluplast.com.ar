@@ -12,7 +12,8 @@ import {
 import type { Measure as LegacyMeasure, NormalizedProduct, RawProduct } from '../schemas.ts';
 import { CATALOG_PATHS } from '../urls.ts';
 import type { Manifests } from './manifests.ts';
-import { OPENING, readOpening } from './openings.ts';
+import { OPENING_LINES, readOpeningLines } from './opening-choices.ts';
+import { isOpening, OPENING, readOpening } from './openings.ts';
 import { capitalize, htmlToMarkdown, toMatchKey, toSlug } from './text.ts';
 
 /** Categories, lines and finishes are named by slug until the API gives them an id. */
@@ -42,10 +43,12 @@ export interface PlannedProduct {
     /** Drafts of the old site stay as drafts. */
     readonly isPublished: boolean;
     readonly categorySlugs: readonly string[];
-    readonly lineSlug: string | null;
+    readonly lineSlugs: readonly string[];
     readonly models: readonly ProductModelInsert[];
-    /** The only combination of the product, if the old site published one. */
+    /** Colors and fabrics that it offers. */
     readonly finishSlugs: readonly string[];
+    /** True if they are the only combination of the product, as the old site published it. */
+    readonly isCombination: boolean;
     readonly attributes: readonly { readonly key: string; readonly options: readonly string[] }[];
     readonly imageUrls: readonly string[];
     readonly documentUrls: readonly string[];
@@ -224,6 +227,12 @@ function planProduct({
         if (finish === undefined) throw new Error(`Unknown finish: ${name}`);
         return [finish.values.slug];
     });
+    // The old site shows its structure colors for every door and window, and not for each one.
+    const colorSlugs = isOpening(product)
+        ? finishes.flatMap(({ values }) =>
+              values.kind === 'structure' && values.sites?.includes(site) ? [values.slug] : []
+          )
+        : [];
     return {
         values: {
             name: product.title.trim(),
@@ -246,7 +255,10 @@ function planProduct({
         categorySlugs: unique(product.categories).sort(
             (a, b) => Number(parents.has(`${site}/${b}`)) - Number(parents.has(`${site}/${a}`))
         ),
-        lineSlug: product.line === null ? null : toSlug({ text: product.line }),
+        lineSlugs: [
+            ...(product.line === null ? [] : [toSlug({ text: product.line })]),
+            ...readOpeningLines(product)
+        ],
         models: product.models.map(({ code, title, raw: texts, measures }, index) => ({
             code,
             name: title,
@@ -255,7 +267,8 @@ function planProduct({
             notes: texts.join('\n').trim() || null,
             position: index
         })),
-        finishSlugs,
+        finishSlugs: finishSlugs.length > 0 ? finishSlugs : colorSlugs,
+        isCombination: finishSlugs.length > 0,
         attributes: choicesOf(product).map(({ name, values }) => ({
             key: toSlug({ text: name }),
             options: values.map((text) => toSlug({ text }))
@@ -276,14 +289,22 @@ export function planCatalog({ manifests }: { readonly manifests: Manifests }): C
     const lines = unique(manifests.products.flatMap(({ line }) => (line === null ? [] : [line])));
     return {
         categories: planCategories(manifests),
-        lines: lines.map((name) => ({
-            name,
-            slug: toSlug({ text: name }),
-            // Those of the products that were published in it.
-            sites: SITES.filter((site) =>
-                manifests.products.some(({ line, catalog }) => line === name && catalog === site)
-            )
-        })),
+        lines: [
+            ...lines.map((name) => ({
+                name,
+                slug: toSlug({ text: name }),
+                // Those of the products that were published in it.
+                sites: SITES.filter((site) =>
+                    manifests.products.some(
+                        ({ line, catalog }) => line === name && catalog === site
+                    )
+                )
+            })),
+            ...OPENING_LINES.map((line) => ({
+                ...line,
+                sites: ['institutional' as const]
+            }))
+        ],
         finishes,
         attributes: planAttributes(manifests),
         products: manifests.products.map((product, position) => {

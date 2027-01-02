@@ -1,0 +1,48 @@
+---
+import { type Combinations, pairKey } from '../../lib/product-combinations.ts';
+import Swatch from './Swatch.astro';
+
+/**
+ * Structures and fabrics of a piece that the catalog has as different products. Choosing a pair
+ * shows the product that has it, and a pair that nobody published can be asked for.
+ */
+interface Props {
+    combinations: Combinations;
+    /** What is asked for when that pair has no product. */
+    subject: string;
+}
+
+const { combinations, subject } = Astro.props;
+const { current, structures, fabrics, pages } = combinations;
+const groups = [
+    { title: 'Estructura', name: 'structure-of-pair', finishes: structures, chosen: current.structure },
+    { title: 'Tela', name: 'fabric-of-pair', finishes: fabrics, chosen: current.fabric }
+];
+const isUncommon = (id: string) =>
+    pages[`${current.structure.id} ${id}`] === undefined;
+---
+
+<div data-pairs={JSON.stringify(pages)} data-pair={pairKey(current)} data-subject={subject} data-only-script class="grid gap-4">
+    {
+        groups.map(({ title, name, finishes, chosen }, index) => (
+            <fieldset class="option-group" data-pair-part={title}>
+                <legend>
+                    <strong class="font-strong text-ink">{title}:</strong> <span data-chosen>{chosen.name}</span>
+                </legend>
+                <div class="flex flex-wrap gap-3">
+                    {finishes.map((finish) => (
+                        <span class:list={[(finish.swatch?.kind === 'image' || finish.colorHex !== null) && 'size-13']}>
+                            <Swatch
+                                {finish}
+                                group={name}
+                                isChecked={finish.id === chosen.id}
+                                isUncommon={index === 1 ? isUncommon(finish.id) : undefined}
+                            />
+                        </span>
+                    ))}
+                </div>
+            </fieldset>
+        ))
+    }
+    <p role="status" data-pair-status class="answers text-label font-strong empty:hidden"></p>
+</div>

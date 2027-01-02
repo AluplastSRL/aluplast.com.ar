@@ -11,12 +11,7 @@ import {
 import { formatCount, formatMeasure, formatMoney } from '../src/lib/format.ts';
 import { categorySections } from '../src/lib/navigation.ts';
 import { cardNote } from '../src/lib/product-card.ts';
-import {
-    groupFinishes,
-    nameVariant,
-    notesCoverMeasures,
-    sortFiles
-} from '../src/lib/product-view.ts';
+import { groupFinishes, nameVariant, sortFiles } from '../src/lib/product-view.ts';
 import { formAddress } from '../src/scripts/form-address.ts';
 import { category, file } from './support.ts';
 
@@ -190,30 +185,6 @@ describe('texts of a product', () => {
         expect(priceOf(12_345_600)).toBe('$ 123.456');
         expect(priceOf(150)).toBe('$ 1,50');
         expect(formatCount({ total: 1 })).toBe('1 producto');
-    });
-
-    it('does not repeat the measures that the notes already say', () => {
-        const measures = [
-            { kind: 'set', label: 'Base', values: [800], unit: 'mm' },
-            { kind: 'set', label: 'Altura', values: [1600, 2000], unit: 'mm' }
-        ] as const;
-        const covers = (notes: string | null) =>
-            notesCoverMeasures({
-                notes,
-                measures: measures.map((measure) => ({ ...measure, values: [...measure.values] }))
-            });
-
-        expect(covers('Base 800 mm · Altura 1.600/2000 mm')).toBe(true);
-        expect(covers('Base 800 mm')).toBe(false);
-        expect(covers('800 x 1600/2000 mm')).toBe(false);
-        const twice = ['Base', 'Fondo'].map((label) => ({
-            kind: 'set' as const,
-            label,
-            values: [800],
-            unit: 'mm' as const
-        }));
-        expect(notesCoverMeasures({ notes: 'Base y fondo: 800 mm', measures: twice })).toBe(false);
-        expect(covers(null)).toBe(false);
     });
 });
 

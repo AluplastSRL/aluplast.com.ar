@@ -42,6 +42,8 @@ export function mainCategory({
 export interface ProductSuggestions {
     readonly title: string;
     readonly products: readonly ProductCard[];
+    /** Category that has all of them, if they are not chosen one by one. */
+    readonly category: CategoryPublicResponse | null;
 }
 
 /** Products related in the panel or, while nobody relates any, others of the same category. */
@@ -56,6 +58,7 @@ export async function loadSuggestions({
         return (Object.keys(RELATION_TITLES) as ProductRelationKind[])
             .map((kind) => ({
                 title: RELATION_TITLES[kind],
+                category: null,
                 products: product.related.flatMap((item) =>
                     item.kind === kind ? [item.product] : []
                 )
@@ -69,6 +72,12 @@ export async function loadSuggestions({
     });
     const products = (list?.items ?? []).filter(({ id }) => id !== product.id);
     return products.length > 0
-        ? [{ title: `Más en ${category.name}`, products: products.slice(0, MAX_SIMILAR) }]
+        ? [
+              {
+                  title: `Más en ${category.name}`,
+                  products: products.slice(0, MAX_SIMILAR),
+                  category
+              }
+          ]
         : [];
 }

@@ -1,0 +1,64 @@
+---
+import type { MediaPublic } from '@repo/schemas';
+import type { ProductDescription } from '../../lib/product-text.ts';
+import Picture from '../Picture.astro';
+import RichNodes from '../RichNodes.astro';
+import SectionTitle from '../SectionTitle.astro';
+
+/** The rest of the description, next to a picture. */
+interface Props {
+    description: ProductDescription;
+    picture: MediaPublic | null;
+}
+
+const { description, picture } = Astro.props;
+const { statement, rest } = description;
+---
+
+<section id="producto" class="page-width pt-section" aria-labelledby="titulo-producto">
+    <div class:list={['split', picture ? 'about' : 'split-whole']}>
+        <div>
+            <SectionTitle id="titulo-producto">El producto</SectionTitle>
+            {statement && <p class="mt-5.5 text-name leading-snug font-strong text-pretty">{statement}</p>}
+            {
+                rest.length > 0 && (
+                    <div class="rich-text more mt-4.5 max-w-text text-large text-muted">
+                        <RichNodes nodes={rest} />
+                    </div>
+                )
+            }
+        </div>
+        {
+            picture && (
+                <div class="photo relative overflow-clip rounded-card bg-tray">
+                    <Picture media={picture} alt="" sizes="(min-width: 64rem) 36rem, 100vw" class="trimmed" />
+                </div>
+            )
+        }
+    </div>
+</section>
+
+<style>
+    /* The bold words of a long text would compete with the sentence over it. */
+    .more :global(strong) {
+        font-weight: inherit;
+    }
+
+    .photo {
+        aspect-ratio: 1 / 1.08;
+    }
+
+    @media (width < 64rem) {
+        .photo {
+            aspect-ratio: 1;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .about {
+            --split: minmax(0, 7fr) minmax(0, 5fr);
+
+            align-items: center;
+        }
+    }
+</style>

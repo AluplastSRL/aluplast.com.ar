@@ -1,0 +1,87 @@
+---
+import type { ProductPublicResponse } from '@repo/schemas';
+import { formatMoney } from '../../lib/format.ts';
+import { AVAILABILITY_NAMES, nameVariant } from '../../lib/product-view.ts';
+
+/** Combinations that the panel loaded for a product, with their price if it is shown. */
+interface Props {
+    product: ProductPublicResponse;
+}
+
+const { product } = Astro.props;
+const { variants } = product;
+const [first] = variants.filter(({ availability }) => availability !== 'unavailable');
+// With nothing else to choose, the only combination is the product itself.
+const isWhole =
+    variants.length === 1 &&
+    product.lines.length <= 1 &&
+    product.finishes.every(
+        ({ finish }) =>
+            first?.finishes.some(({ id }) => id === finish.id) ||
+            !first?.finishes.some(({ kind }) => kind === finish.kind)
+    );
+const only = isWhole ? first : undefined;
+const taxes = (included: boolean | null) =>
+    included === null ? '' : included ? ' (impuestos incluidos)' : ' (más impuestos)';
+const priceOf = ({ price, availability, taxIncluded }: (typeof variants)[number]) =>
+    price && availability === 'available'
+        ? `${formatMoney({ money: price })}${taxes(taxIncluded)}`
+        : null;
+const inputOf = (variant: (typeof variants)[number]) => ({
+    type: 'radio' as const,
+    name: 'variant',
+    value: variant.id,
+    'data-name': nameVariant({ variant, product }),
+    'data-line': variant.lineId,
+    'data-kinds': variant.finishes.map(({ kind }) => kind).join(' '),
+    autocomplete: 'off'
+});
+---
+
+{
+    only && (
+        <>
+            <input {...inputOf(only)} checked hidden />
+            {/* Without a name or a price of its own, it says nothing that the page does not say. */}
+            {only.name && <p class="font-strong">{only.name}</p>}
+            {(only.name || priceOf(only)) && (
+                <p class="text-large font-title">
+                    {priceOf(only) ?? AVAILABILITY_NAMES[only.availability]}
+                </p>
+            )}
+        </>
+    )
+}
+{
+    !only && variants.length > 0 && (
+        <fieldset class="option-group">
+            <legend>
+                <strong class="font-strong text-ink">Combinaciones</strong>
+            </legend>
+            {variants.map((variant) => (
+                <label class="flex min-h-11 flex-wrap items-center gap-x-2.5 border-b border-line py-2.5">
+                    <input
+                        {...inputOf(variant)}
+                        disabled={variant.availability === 'unavailable'}
+                        class="size-5 flex-none accent-accent"
+                    />
+                    <span class="grow">{nameVariant({ variant, product })}</span>
+                    <span class="font-strong">
+                        {priceOf(variant) ?? AVAILABILITY_NAMES[variant.availability]}
+                    </span>
+                </label>
+            ))}
+            <label class="flex min-h-11 items-center gap-2.5 py-2.5">
+                <input
+                    type="radio"
+                    name="variant"
+                    value=""
+                    checked
+                    autocomplete="off"
+                    class="size-5 flex-none accent-accent"
+                />
+                Otra, a consultar
+            </label>
+        </fieldset>
+    )
+}
