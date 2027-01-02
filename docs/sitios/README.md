@@ -18,6 +18,7 @@ Por ahora, solo el institucional (`apps/web`). El plan y lo que falta decidir es
 - **Una sección sin contenido no se muestra.** No se completa con textos supuestos.
 - Si faltan los textos del sitio o las categorías, el inicio responde 503 con un aviso, para que un buscador no guarde una página incompleta.
 - **Copia de las respuestas:** el sitio guarda en memoria lo que dice la API durante `API_CACHE_SECONDS` (60). Un cambio en el panel tarda hasta un minuto en verse. Si la API falla, sigue usando la última respuesta buena hasta una hora. Lo que alguien busca no se guarda.
+- **Límite por visitante:** 300 páginas por minuto y por dirección, con `CLIENT_IP_HEADER`. La API no cuenta las lecturas del sitio si los dos tienen la misma `SITE_KEY`.
 - Las páginas salen comprimidas con gzip, salvo en desarrollo.
 - `/health/` dice que el proceso vive y tiene sus variables. No depende de la API.
 
@@ -74,7 +75,7 @@ Una librería que usa el servidor va en `dependencies`, no en `devDependencies`:
 | `/sucursales/` y cada una | Solo lo cargado. «Cómo llegar» usa el mapa, la posición o la dirección |
 | `/colores/` | Estructura y telas, con su serie |
 | `/nosotros/` | Bloque «Quiénes somos», trayectoria, video, empresas y sucursales |
-| `/contacto/` | Bloque «Contacto» y sucursales. No tiene formulario: se escribe por WhatsApp o se arma un pedido |
+| `/contacto/` | Formulario, bloque «Contacto» y sucursales. El formulario envía directo a la API y no guarda nada en el navegador. Sin JavaScript no se muestra y quedan los demás medios |
 
 `lib/content.ts` tiene lo común: páginas de un listado, extractos y mapas. Una lista paginada usa `loadList`, que manda a la primera página si se pide una que no existe.
 

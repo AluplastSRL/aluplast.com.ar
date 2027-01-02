@@ -29,6 +29,6 @@ Resumen de lo implementado y de lo que falta. El detalle de acceso está en [bac
 | Tema | Detalle |
 |---|---|
 | Segundo factor | Se aprobó empezar sin él. Conviene decidirlo de nuevo, al menos para administradores, antes de producción |
-| Retención de datos personales | Falta la decisión del cliente sobre cuánto se guardan los pedidos |
+| Retención de datos personales | Falta la decisión del cliente sobre cuánto se guardan los pedidos y las consultas |
 | Sitios públicos | El que muestre un texto en Markdown tiene que rechazar enlaces que ejecutan código |
 | Límites en memoria | Suponen un solo proceso de la API |

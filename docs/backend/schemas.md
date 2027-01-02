@@ -16,6 +16,7 @@ import { type Product, productInsertSchema } from '@repo/schemas';
 | `media/` | Archivos, límites de subida y galerías |
 | `catalog/` | Categorías, líneas, terminaciones, atributos, productos y sus partes |
 | `content/` | Proyectos, novedades, servicios, sucursales, asociados, preguntas, reseñas, bloques fijos y redirecciones |
+| `inquiries/` | Consultas del formulario de contacto |
 | `orders/` | Pedido, productos pedidos e historial |
 | `system/` | Auditoría y correos pendientes |
 

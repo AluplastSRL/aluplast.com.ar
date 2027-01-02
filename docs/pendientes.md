@@ -23,7 +23,7 @@ La lista de preguntas está en [32-pedido-cliente-2026-12-30.md](32-pedido-clien
 | Logos en vectorial, fotos y videos originales | Diseño final |
 | Validar los textos de [36-textos-para-validar.md](36-textos-para-validar.md) y cargarlos | Descripciones de categorías y preguntas frecuentes |
 | Foto o video real de la portada, y logo cuadrado de al menos 112 px | Imagen al compartir y resultado en Google |
-| Destinatarios de los avisos de pedidos | Producción |
+| Destinatarios de los avisos de pedidos y consultas (hoy son los mismos) | Producción |
 | Cuentas de Cloudinary, Brevo, Sentry, R2, Google Business y Meta | Conectar cada proveedor |
 | Cuánto tiempo se guardan los datos personales | Producción |
 
