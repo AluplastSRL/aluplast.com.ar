@@ -1,0 +1,72 @@
+---
+import type { MediaPublic } from '@repo/schemas';
+import { splitGallery } from '../lib/content.ts';
+import Icon from './Icon.astro';
+import Picture from './Picture.astro';
+import VideoDialog from './VideoDialog.astro';
+
+/** Photos and videos of a project or a news item. Each photo opens complete. */
+interface Props {
+    media: readonly MediaPublic[];
+    title: string;
+}
+
+const { media, title } = Astro.props;
+const { pictures, videos } = splitGallery({ media });
+---
+
+{
+    pictures.length > 0 && (
+        <ul class:list={['grid gap-4', pictures.length > 1 && 'sm:grid-cols-2 first-wide']}>
+            {pictures.map((picture, index) => (
+                <li class="zooms overflow-clip rounded-card bg-line">
+                    <a href={picture.url} class="block h-full">
+                        <Picture
+                            media={picture}
+                            alt={picture.altText ?? `${title}, foto ${index + 1}`}
+                            isPriority={index === 0}
+                            class="size-full object-cover"
+                        />
+                    </a>
+                </li>
+            ))}
+        </ul>
+    )
+}
+{
+    videos.length > 0 && (
+        <ul class="mt-6 flex flex-wrap gap-3">
+            {videos.map((video, index) => {
+                const name = videos.length > 1 ? `Ver el video ${index + 1}` : 'Ver el video';
+                return (
+                    <li>
+                        <VideoDialog
+                            {video}
+                            title={video.altText ?? title}
+                            label={`${name}: ${video.altText ?? title}`}
+                            class="lifts inline-flex min-h-12.5 items-center gap-2.5 rounded-pill border-2 px-7 font-strong"
+                        >
+                            <Icon name="play" />
+                            {name}
+                        </VideoDialog>
+                    </li>
+                );
+            })}
+        </ul>
+    )
+}
+
+<style>
+    /* With an odd number of photos, the first one fills the row that would be left halved. */
+    .first-wide > :first-child:nth-last-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .first-wide > * {
+        aspect-ratio: 4 / 3;
+    }
+
+    .first-wide > :first-child:nth-last-child(odd) {
+        aspect-ratio: 16 / 9;
+    }
+</style>

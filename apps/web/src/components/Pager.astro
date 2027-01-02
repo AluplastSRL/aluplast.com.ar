@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+
+/** Previous and next page of a list. */
+interface Props {
+    page: number;
+    pages: number;
+    hrefOf: (page: number) => string;
+}
+
+const { page, pages, hrefOf } = Astro.props;
+---
+
+{
+    pages > 1 && (
+        <nav aria-label="Páginas" class="mt-9 flex items-center justify-center gap-4">
+            {page > 1 && (
+                <a
+                    href={hrefOf(page - 1)}
+                    rel="prev"
+                    aria-label="Página anterior"
+                    class="round-button"
+                >
+                    <Icon name="previous" />
+                </a>
+            )}
+            <span class="font-strong">
+                Página {page} de {pages}
+            </span>
+            {page < pages && (
+                <a
+                    href={hrefOf(page + 1)}
+                    rel="next"
+                    aria-label="Página siguiente"
+                    class="round-button"
+                >
+                    <Icon name="next" />
+                </a>
+            )}
+        </nav>
+    )
+}

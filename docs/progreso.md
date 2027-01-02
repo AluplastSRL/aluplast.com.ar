@@ -1,5 +1,26 @@
 # Progreso
 
+## 01/01/2027: las demás páginas del sitio institucional (S4)
+
+- Hecho: proyectos, noticias, servicios, sucursales, colores, nosotros y contacto, con sus fichas. Todos los enlaces del menú y del pie llevan a una página. Cómo funcionan, en `docs/sitios/README.md`.
+- No había boceto de estas pantallas: siguen el estilo de las aprobadas y falta la revisión del responsable.
+- Contacto no tiene formulario: lleva a WhatsApp, al teléfono y a «Mi pedido». Un formulario propio necesita una ruta nueva en la API.
+- Con los datos locales, Nosotros muestra solo empresas y sucursales: el texto de la empresa no está cargado.
+- Si falta una parte de los datos, la página muestra lo que tiene y responde 503.
+- Revisión independiente: seis hallazgos, todos corregidos.
+- Evidencia: lint, controles, tipos, unitarias, build, integración (169 pruebas) y 37 pruebas de navegador aprobadas. La imagen de Docker responde 503 sin la API y 200 con ella. Sin desbordes horizontales a 320, 390 y 768 px.
+- Sin verificar: lector de pantalla, Firefox, Safari y teléfonos reales, y rendimiento.
+
+## 01/01/2027: «Mi pedido» (S3)
+
+- Hecho: agregar desde la ficha con modelo, medidas y cantidad; cantidad en el menú; `/pedido/` con productos, datos y comprobante. WhatsApp queda como segunda opción.
+- En el navegador se guardan solo los productos, nunca los datos de la persona.
+- Un reintento no duplica el pedido, tampoco al recargar o desde otra pestaña.
+- Diferencia con el boceto: sin la casilla de mosquitero, que no tiene un dato detrás. El comprobante muestra el número de pedido.
+- El correo de aviso sigue pendiente hasta conectar Brevo: los pedidos se ven en el panel.
+- Revisión independiente: nueve hallazgos, ninguno grave, todos corregidos.
+- Evidencia: la misma de S4.
+
 ## 01/01/2027: catálogo y ficha de producto del sitio institucional (S2)
 
 - Hecho: `/catalogo/` y sus categorías con búsqueda, filtros y páginas; ficha de producto con fotos, línea, color y tela, combinaciones, ficha técnica, modelos, medidas, ventajas y otros productos. Cómo funciona, en `docs/sitios/README.md`.

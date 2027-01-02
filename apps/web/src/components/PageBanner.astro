@@ -1,0 +1,36 @@
+---
+import type { MediaPublic } from '@repo/schemas';
+import type { NavigationLink } from '../lib/navigation.ts';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Curve from './Curve.astro';
+import Picture from './Picture.astro';
+
+/** Head of a page over a picture. The slot goes under the title and `aside`, next to it. */
+interface Props {
+    title: string;
+    picture?: MediaPublic | null;
+    links?: readonly NavigationLink[];
+}
+
+const { title, picture = null, links } = Astro.props;
+---
+
+<section class="on-dark relative bg-night text-on-dark">
+    <div class="backdrop">{picture && <Picture media={picture} alt="" isPriority />}</div>
+    <div class="backdrop-veil" aria-hidden="true"></div>
+    <div class="page-width relative pt-[clamp(1.75rem,4vw,3.5rem)] pb-[clamp(2rem,4vw,3.5rem)]">
+        <Breadcrumbs {links} current={title} />
+        <div class="mt-4.5 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <div class="max-w-180 min-w-0">
+                <h1
+                    class="text-statement leading-[1.03] font-title tracking-tight text-balance wrap-anywhere"
+                >
+                    {title}
+                </h1>
+                <slot />
+            </div>
+            <slot name="aside" />
+        </div>
+    </div>
+    <Curve class="relative text-canvas" />
+</section>

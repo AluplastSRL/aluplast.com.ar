@@ -1,0 +1,58 @@
+---
+import { projectPublicListResponseSchema } from '@repo/schemas';
+import PageBanner from '../../components/PageBanner.astro';
+import Pager from '../../components/Pager.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Unavailable from '../../components/Unavailable.astro';
+import Page from '../../layouts/Page.astro';
+import { markUnavailable } from '../../lib/api.ts';
+import { loadList, pageHref } from '../../lib/content.ts';
+import { firstImage } from '../../lib/home-selection.ts';
+import { PATHS } from '../../lib/navigation.ts';
+import { loadSite } from '../../lib/site.ts';
+
+const [site, result] = await Promise.all([
+    loadSite(),
+    loadList({
+        url: Astro.url,
+        path: '/projects',
+        pageSize: 12,
+        schema: projectPublicListResponseSchema,
+        response: Astro.response
+    })
+]);
+if ('redirectTo' in result) return Astro.redirect(result.redirectTo);
+const { list, page, pages } = result;
+if (!site.isComplete) markUnavailable({ response: Astro.response });
+const picture = list?.items.map(({ media }) => firstImage(media)).find((image) => image !== null);
+---
+
+<Page title="Proyectos | Aluplast" {site}>
+    {
+        list ? (
+            <>
+                <PageBanner title="Proyectos" {picture} />
+                <div class="page-width pt-6 pb-section">
+                    {list.items.length > 0 ? (
+                        <ul class="grid gap-5.5 sm:grid-cols-2 lg:grid-cols-3">
+                            {list.items.map((project) => (
+                                <li class="min-w-0">
+                                    <ProjectCard {project} />
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p class="text-large">Todavía no hay proyectos publicados.</p>
+                    )}
+                    <Pager
+                        {page}
+                        {pages}
+                        hrefOf={(next) => pageHref({ path: PATHS.projects, page: next })}
+                    />
+                </div>
+            </>
+        ) : (
+            <Unavailable />
+        )
+    }
+</Page>

@@ -1,0 +1,46 @@
+---
+import { buildPagePath, type ProjectPublicResponse } from '@repo/schemas';
+import { firstImage } from '../lib/home-selection.ts';
+import Picture from './Picture.astro';
+
+/** Project of a list: its photo with the name over it. */
+interface Props {
+    project: ProjectPublicResponse;
+    level?: 2 | 3;
+}
+
+const { project, level = 2 } = Astro.props;
+const Name = level === 2 ? 'h2' : 'h3';
+const image = firstImage(project.media);
+const place = [project.location, project.year].filter((text) => text !== null).join(', ');
+---
+
+<article
+    class:list={[
+        'zooms on-dark relative flex aspect-4/3 h-full w-full items-end overflow-clip rounded-card text-on-dark',
+        image ? 'bg-night' : 'bg-navy'
+    ]}
+>
+    {
+        image && (
+            <>
+                <Picture media={image} alt="" class="absolute inset-0 size-full object-cover" />
+                <div
+                    aria-hidden="true"
+                    class="absolute inset-0 bg-linear-to-t from-veil-strong to-transparent to-60%"
+                />
+            </>
+        )
+    }
+    <div class="relative p-[clamp(1.125rem,2vw,1.625rem)]">
+        <Name class="text-card leading-tight font-title">
+            <a
+                href={buildPagePath({ kind: 'project', slug: project.slug })}
+                class="after:absolute after:inset-0"
+            >
+                {project.title}
+            </a>
+        </Name>
+        {place && <p class="mt-1">{place}</p>}
+    </div>
+</article>

@@ -10,6 +10,7 @@ import { formatCount } from '../../lib/format.ts';
 import { PATHS } from '../../lib/navigation.ts';
 import ButtonLink from '../ButtonLink.astro';
 import Icon from '../Icon.astro';
+import Pager from '../Pager.astro';
 import ProductCard from '../ProductCard.astro';
 
 /** Products of a catalog page, the filters in use and the other pages of the list. */
@@ -74,32 +75,4 @@ const pageHref = (page: number) => catalogHref({ path, query: { ...query, page }
         </div>
     )
 }
-{
-    pages > 1 && (
-        <nav aria-label="Páginas" class="mt-9 flex items-center justify-center gap-4">
-            {query.page > 1 && (
-                <a
-                    href={pageHref(query.page - 1)}
-                    rel="prev"
-                    aria-label="Página anterior"
-                    class="round-button"
-                >
-                    <Icon name="previous" />
-                </a>
-            )}
-            <span class="font-strong">
-                Página {query.page} de {pages}
-            </span>
-            {query.page < pages && (
-                <a
-                    href={pageHref(query.page + 1)}
-                    rel="next"
-                    aria-label="Página siguiente"
-                    class="round-button"
-                >
-                    <Icon name="next" />
-                </a>
-            )}
-        </nav>
-    )
-}
+<Pager page={query.page} {pages} hrefOf={pageHref} />

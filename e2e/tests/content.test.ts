@@ -191,7 +191,9 @@ test('the other sections are loaded and published', async ({ page, request }) =>
     await button(page, 'Publicar').click();
     await expect(page.getByText('Publicado', { exact: true })).toBeVisible();
     const news = await read(request, 'sites/institutional/news');
-    expect(news.items).toMatchObject([
+    // Other tests publish news at the same time.
+    const own = news.items.filter(({ title }: { title: string }) => title.endsWith('de prueba'));
+    expect(own).toMatchObject([
         { kind: 'social_post', title: 'Publicación de prueba', socialNetwork: 'instagram' },
         { kind: 'article', slug: 'articulo-de-prueba', publishedAt: '2026-03-15T03:00:00.000Z' }
     ]);

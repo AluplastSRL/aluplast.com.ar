@@ -1,0 +1,44 @@
+---
+import type { BranchPublicResponse } from '@repo/schemas';
+import { phoneHref, whatsappHref } from '../lib/contact.ts';
+import { fullAddress, mapHref } from '../lib/content.ts';
+
+/** How to reach a branch: only what is loaded. */
+interface Props {
+    branch: BranchPublicResponse;
+}
+
+const { branch } = Astro.props;
+const { phone, whatsapp, email, openingHours } = branch;
+const address = fullAddress(branch);
+const map = mapHref({ ...branch, address: branch.address && address });
+const links = [
+    ...(phone ? [{ name: phone, label: 'Teléfono', href: phoneHref({ phone }) }] : []),
+    ...(whatsapp
+        ? [{ name: whatsapp, label: 'WhatsApp', href: whatsappHref({ phone: whatsapp }) }]
+        : []),
+    ...(email ? [{ name: email, label: 'Correo', href: `mailto:${email}` }] : [])
+];
+---
+
+<address class="flex flex-col items-start gap-1 not-italic">
+    <p>{address}</p>
+    {openingHours && <p class="whitespace-pre-line text-muted">{openingHours}</p>}
+    {
+        links.map(({ name, label, href }) => (
+            <p>
+                {label}:{' '}
+                <a {href} class="relative inline-block py-1.5 font-strong wrap-anywhere">
+                    {name}
+                </a>
+            </p>
+        ))
+    }
+    {
+        map && (
+            <a href={map} class="relative inline-block py-1.5 font-strong underline">
+                Cómo llegar
+            </a>
+        )
+    }
+</address>

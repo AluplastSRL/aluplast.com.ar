@@ -51,6 +51,31 @@ Una librería que usa el servidor va en `dependencies`, no en `devDependencies`:
 - Las notas de un modelo reemplazan a sus medidas si ya las dicen todas, con su nombre. Ante la duda se ven las dos.
 - Una combinación muestra su precio solo si está disponible, como en las tarjetas.
 
+## Mi pedido
+- La ficha agrega el producto con lo elegido, las medidas y la cantidad. El mismo producto con las mismas opciones suma cantidad.
+- **En el navegador se guardan solo los productos** (`localStorage`, `scripts/order-store.ts`). Los datos de la persona están en el formulario y se envían; no se guardan ni se registran.
+- `/pedido/` tiene tres pasos: productos, datos y comprobante. El navegador envía el pedido directo a la API, para que el límite de envíos sea por visitante y no por sitio.
+- **Doble envío:** la `idempotencyKey` se guarda hasta que el pedido llega, también entre pestañas y al recargar. Si la API responde 409, un intento anterior llegó con otro contenido: se usa una clave nueva.
+- Si la API rechaza un producto, el pedido lo señala. Si rechaza un dato, señala el campo.
+- Al enviar se quita solo lo enviado: lo agregado mientras tanto queda.
+- Una combinación define su línea y los colores que trae; los que deja abiertos se siguen eligiendo. Un color que está solo en algunas líneas pide elegir la línea.
+- Los textos de presentación y de confirmación salen del bloque «Textos del pedido» del panel.
+- Sin JavaScript no hay pedido: la página lo dice y ofrece WhatsApp.
+
+## Otras páginas
+
+| Dirección | Contenido |
+|---|---|
+| `/proyectos/` y cada obra | Doce por página. La ficha muestra texto, fotos, videos y otras obras |
+| `/novedades/` y cada artículo | Las publicaciones de redes llevan a la red: no tienen página |
+| `/servicios/` y cada servicio | La API los da todos juntos; la página busca el suyo |
+| `/sucursales/` y cada una | Solo lo cargado. «Cómo llegar» usa el mapa, la posición o la dirección |
+| `/colores/` | Estructura y telas, con su serie |
+| `/nosotros/` | Bloque «Quiénes somos», trayectoria, video, empresas y sucursales |
+| `/contacto/` | Bloque «Contacto» y sucursales. No tiene formulario: se escribe por WhatsApp o se arma un pedido |
+
+`lib/content.ts` tiene lo común: páginas de un listado, extractos y mapas. Una lista paginada usa `loadList`, que manda a la primera página si se pide una que no existe.
+
 ## Textos con formato
 Usar siempre `RichText.astro`. `lib/rich-text.ts` lee el Markdown y lo pasa a piezas propias, que Astro escribe escapadas: no hay HTML del texto en la página. Un enlace que no sea interno, `http`, `https`, `mailto` o `tel` queda como texto. No usar `set:html`.
 

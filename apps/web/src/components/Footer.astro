@@ -99,7 +99,12 @@ const columns = [
                         <ul class="grid grid-cols-[repeat(auto-fill,minmax(9.375rem,1fr))] gap-x-5 gap-y-4 leading-[1.4]">
                             {branches.map((branch) => (
                                 <li>
-                                    <span class="block font-strong">{branch.name}</span>
+                                    <a
+                                        href={buildPagePath({ kind: 'branch', slug: branch.slug })}
+                                        class="block font-strong"
+                                    >
+                                        {branch.name}
+                                    </a>
                                     {branch.address && (
                                         <span class="block text-navy-muted">{streetOf(branch)}</span>
                                     )}

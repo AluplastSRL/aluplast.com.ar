@@ -1,58 +1,9 @@
-import { type APIRequestContext, expect } from '@playwright/test';
-import { ADMIN_SESSION, API_URL, PANEL_URL, PICTURE, test } from './support.ts';
+import { expect } from '@playwright/test';
+import { ADMIN_SESSION, send, test, upload } from './support.ts';
 
 const WEB_URL = 'http://127.0.0.1:4321';
 
 test.use({ storageState: ADMIN_SESSION });
-
-/** Loads content as the panel does and returns the answer. */
-async function send({
-    request,
-    method = 'post',
-    path,
-    data
-}: {
-    readonly request: APIRequestContext;
-    readonly method?: 'post' | 'put';
-    readonly path: string;
-    readonly data?: object;
-}) {
-    const answer = await request[method](`${API_URL}/admin/${path}`, {
-        ...(data && { data }),
-        headers: { origin: PANEL_URL }
-    });
-    expect(answer.ok(), `${path}: ${answer.status()}`).toBe(true);
-    return answer.json();
-}
-
-/** Uploads a picture and returns its id. */
-async function upload({
-    request,
-    altText
-}: {
-    readonly request: APIRequestContext;
-    readonly altText: string;
-}): Promise<string> {
-    const ticket = await send({
-        request,
-        path: 'media/uploads',
-        data: {
-            kind: 'image',
-            originalName: PICTURE.name,
-            mimeType: PICTURE.mimeType,
-            byteSize: PICTURE.buffer.length,
-            altText
-        }
-    });
-    const sent = await request.fetch(ticket.upload.url, {
-        method: ticket.upload.method,
-        data: PICTURE.buffer,
-        headers: { origin: PANEL_URL, 'content-type': PICTURE.mimeType }
-    });
-    expect(sent.ok()).toBe(true);
-    await send({ request, path: `media/${ticket.media.id}/confirm` });
-    return ticket.media.id;
-}
 
 test('a product is found with the filters and asked for with what was chosen', async ({ page }) => {
     const { request } = page;

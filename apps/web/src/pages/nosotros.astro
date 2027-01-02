@@ -1,0 +1,60 @@
+---
+import { defaultSeo, partnerPublicListResponseSchema } from '@repo/schemas';
+import BranchList from '../components/BranchList.astro';
+import FactoryVideo from '../components/home/FactoryVideo.astro';
+import Partners from '../components/home/Partners.astro';
+import TrackRecord from '../components/home/TrackRecord.astro';
+import PageBanner from '../components/PageBanner.astro';
+import RichText from '../components/RichText.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import Unavailable from '../components/Unavailable.astro';
+import Page from '../layouts/Page.astro';
+import { markUnavailable, readSite } from '../lib/api.ts';
+import { findMedia, loadSite } from '../lib/site.ts';
+
+const [site, partners] = await Promise.all([
+    loadSite(),
+    readSite({ path: '/partners', schema: partnerPublicListResponseSchema })
+]);
+if (!site.isComplete || partners === null) markUnavailable({ response: Astro.response });
+const { about, track_record, factory_video: video } = site.contents;
+const mediaOf = (id: string | null | undefined) => findMedia({ media: site.media, id });
+const title = about?.title ?? 'Nosotros';
+const seo = defaultSeo({ name: title, texts: [about?.body] });
+---
+
+<Page title={`${seo.title} | Aluplast`} description={seo.description} {site}>
+    {
+        site.isAvailable ? (
+            <>
+                <PageBanner {title} picture={mediaOf(about?.imageMediaId)} />
+                {about && (
+                    <div class="page-width max-w-220 pt-6 pb-section text-large">
+                        <RichText markdown={about.body} {title} />
+                    </div>
+                )}
+                {track_record && <TrackRecord content={track_record} />}
+                {video && (
+                    <FactoryVideo
+                        content={video}
+                        video={mediaOf(video.videoMediaId)}
+                        poster={mediaOf(video.posterMediaId)}
+                    />
+                )}
+                {partners !== null && partners.items.length > 0 && (
+                    <Partners partners={partners.items} />
+                )}
+                {site.branches.length > 0 && (
+                    <section aria-labelledby="sucursales" class="page-width py-section">
+                        <div class="mb-6">
+                            <SectionTitle id="sucursales">Fábrica y sucursales</SectionTitle>
+                        </div>
+                        <BranchList branches={site.branches} level={3} />
+                    </section>
+                )}
+            </>
+        ) : (
+            <Unavailable />
+        )
+    }
+</Page>
