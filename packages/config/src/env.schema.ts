@@ -8,20 +8,43 @@ const webOrigin = z
     })
     .transform((value) => new URL(value).origin);
 
+/** Header where a site says to the API who it is. */
+export const SITE_KEY_HEADER = 'x-site-key';
+
+/** The same secret in the API and in the sites. Without it, a site counts as one visitor. */
+const siteKey = z
+    .string()
+    .regex(/^[\x21-\x7e]{32,}$/, 'Must be 32 characters or more, without spaces')
+    .optional();
+
+/** Header where the trusted proxy writes the visitor address. Never guess it. */
+const clientIpHeader = z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional();
+
 /** Environment of the panel server. The browser receives this address. */
 export const adminEnvSchema = z.object({ API_URL: webOrigin });
 
 /** Environment of the institutional site. Its pages link to the Design site. */
-export const webEnvSchema = z.object({
-    API_URL: webOrigin,
-    DESIGN_URL: webOrigin,
-    /** Public address of the site, which search engines and social networks see. */
-    WEB_URL: webOrigin,
-    /** Only the published site allows it. Any other copy asks not to appear in search engines. */
-    ALLOW_INDEXING: z.stringbool().default(false),
-    /** Seconds that the site keeps the answers of the API. With 0 it always asks. */
-    API_CACHE_SECONDS: z.coerce.number().int().min(0).max(3600).default(60)
-});
+export const webEnvSchema = z
+    .object({
+        API_URL: webOrigin,
+        DESIGN_URL: webOrigin,
+        /** Public address of the site, which search engines and social networks see. */
+        WEB_URL: webOrigin,
+        /** Only the published site allows it. Any other copy asks not to appear in search engines. */
+        ALLOW_INDEXING: z.stringbool().default(false),
+        /** Seconds that the site keeps the answers of the API. With 0 it always asks. */
+        API_CACHE_SECONDS: z.coerce.number().int().min(0).max(3600).default(60),
+        SITE_KEY: siteKey,
+        CLIENT_IP_HEADER: clientIpHeader
+    })
+    // With the key the API does not count the visits: somebody has to do it.
+    .refine(({ SITE_KEY, CLIENT_IP_HEADER }) => !SITE_KEY || CLIENT_IP_HEADER, {
+        path: ['CLIENT_IP_HEADER'],
+        message: 'SITE_KEY needs it'
+    });
 
 /** Environment of the HTTP API. */
 export const apiEnvSchema = z.object({
@@ -38,11 +61,8 @@ export const apiEnvSchema = z.object({
     ADMIN_URL: webOrigin,
     WEB_URL: webOrigin,
     DESIGN_URL: webOrigin,
-    /** Header where the trusted proxy writes the visitor address. Never guess it. */
-    CLIENT_IP_HEADER: z
-        .string()
-        .regex(/^[a-z0-9-]+$/)
-        .optional(),
+    SITE_KEY: siteKey,
+    CLIENT_IP_HEADER: clientIpHeader,
     /** Comma-separated addresses that receive the notice of each order. */
     ORDER_NOTIFICATION_EMAILS: z
         .string()

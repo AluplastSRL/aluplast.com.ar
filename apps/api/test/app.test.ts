@@ -11,15 +11,17 @@ const failing = async () => Promise.reject(new Error('password=hunter2'));
 function buildApp({
     checkDatabase = async () => undefined,
     isProduction = false,
-    clientIpHeader = testConfig.clientIpHeader
+    clientIpHeader = testConfig.clientIpHeader,
+    siteKey = null
 }: {
     readonly checkDatabase?: () => Promise<void>;
     readonly isProduction?: boolean;
     readonly clientIpHeader?: string | null;
+    readonly siteKey?: string | null;
 } = {}) {
     const logger = createLogger({ level: 'error', write: () => undefined });
     const { db } = createDbClient({ connectionString: 'postgres://127.0.0.1:1/none' });
-    const config = { ...testConfig, isProduction, clientIpHeader };
+    const config = { ...testConfig, isProduction, clientIpHeader, siteKey };
     const auth = createAuth({ db, config, logger });
     return createApp({ checkDatabase, services: { db, auth, config, logger } });
 }
@@ -158,5 +160,36 @@ describe('API protections', () => {
         expect(compressed.headers.get('vary')?.toLowerCase()).toContain('accept-encoding');
         expect(text).toBe(await plain.text());
         expect(size).toBeLessThan(text.length / 5);
+    });
+});
+
+describe('General limit', () => {
+    it('does not count the reading of a site that has the key', async () => {
+        const siteKey = 'k'.repeat(32);
+        const app = buildApp({ siteKey });
+        const ask = async (path: string, key?: string, method = 'GET') => {
+            const headers = { 'x-test-ip': '203.0.113.7', ...(key && { 'x-site-key': key }) };
+            return (await app.request(path, { method, headers })).status;
+        };
+        // An unknown site is rejected before the database.
+        const path = '/api/v1/sites/none/projects';
+        await Promise.all(Array.from({ length: 1200 }, () => ask(path)));
+
+        expect(await ask(path)).toBe(429);
+        expect(await ask(path, 'another key')).toBe(429);
+        expect(await ask(path, siteKey)).toBe(400);
+        // The key only opens the public content.
+        expect(await ask('/api/v1/admin/orders', siteKey)).toBe(429);
+        expect(await ask(path, siteKey, 'POST')).toBe(429);
+    });
+
+    it('leaves the limit whole for who shares the address of the site', async () => {
+        const siteKey = 'k'.repeat(32);
+        const app = buildApp({ siteKey });
+        const ask = async (headers = {}) =>
+            (await app.request('/api/v1/sites/none/projects', { headers })).status;
+        await Promise.all(Array.from({ length: 1201 }, () => ask({ 'x-site-key': siteKey })));
+
+        expect(await ask()).toBe(400);
     });
 });

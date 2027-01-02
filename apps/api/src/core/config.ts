@@ -10,6 +10,8 @@ export interface ApiConfig {
     readonly isProduction: boolean;
     /** Header written by the trusted proxy with the visitor address, if there is one. */
     readonly clientIpHeader: string | null;
+    /** Secret of the public sites, which limit their own visitors. */
+    readonly siteKey: string | null;
     readonly orderRecipients: readonly string[];
     readonly mediaDirectory: string;
 }
@@ -26,6 +28,7 @@ export function createApiConfig({ env }: { readonly env: ApiEnv }): ApiConfig {
         authSecret: env.AUTH_SECRET,
         isProduction: env.NODE_ENV === 'production',
         clientIpHeader: env.CLIENT_IP_HEADER ?? null,
+        siteKey: env.SITE_KEY ?? null,
         orderRecipients: env.ORDER_NOTIFICATION_EMAILS,
         mediaDirectory: env.MEDIA_DIRECTORY
     };

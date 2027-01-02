@@ -99,7 +99,8 @@ Cada app tiene un `.env.example` sin secretos. Para cambiar un valor local, copi
 | api | `NODE_ENV` | `development` | No. Sin valor equivale a `production` |
 | api | `AUTH_SECRET` | aleatorio en cada arranque | Sí. En desarrollo se genera si falta |
 | api | `API_URL`, `ADMIN_URL`, `WEB_URL`, `DESIGN_URL` | `http://localhost` y su puerto | Sí. En desarrollo se completan si faltan |
-| api | `CLIENT_IP_HEADER` | sin valor | Solo detrás de un proxy propio |
+| web, api | `CLIENT_IP_HEADER` | sin valor | Solo detrás de un proxy propio |
+| web, api | `SITE_KEY` | sin valor | No. El mismo secreto en las dos, de 32 caracteres o más |
 | api | `ORDER_NOTIFICATION_EMAILS` | sin valor | No |
 | api | `MEDIA_DIRECTORY` | `.media` | No |
 

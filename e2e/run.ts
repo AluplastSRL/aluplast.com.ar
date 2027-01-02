@@ -51,6 +51,7 @@ try {
             authSecret,
             isProduction: false,
             clientIpHeader: null,
+            siteKey: null,
             orderRecipients: [],
             mediaDirectory
         }

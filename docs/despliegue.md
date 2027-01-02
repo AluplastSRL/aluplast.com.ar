@@ -21,7 +21,9 @@
 | api | `CLIENT_IP_HEADER` | La cabecera que agrega el proxy. Sin ella, el límite general no se aplica y todas las visitas comparten los demás límites por dirección. Definirla solo si todo el tráfico pasa por el proxy |
 | api | `ORDER_NOTIFICATION_EMAILS` | Quién recibe el aviso de un pedido. Vacía, nadie se entera por correo |
 | admin | `API_URL` | Dirección pública de la API |
-| web | `API_URL`, `DESIGN_URL`, `WEB_URL` | Direcciones públicas de la API, del sitio Design y del propio sitio |
+| web | `API_URL`, `DESIGN_URL`, `WEB_URL` | Direcciones públicas de la API, del sitio Design y del propio sitio, con `https`. El sitio no sigue redirecciones de la API |
+| api y web | `SITE_KEY` | El mismo valor aleatorio en las dos. Sin ella, todas las visitas del sitio comparten un solo límite en la API |
+| web | `CLIENT_IP_HEADER` | La misma cabecera que en la API, con la dirección sola, sin puerto. Obligatoria si hay `SITE_KEY`. Comprobarla al desplegar: pedir más de 300 páginas en un minuto tiene que responder 429 |
 | web | `ALLOW_INDEXING` | `true` solo en producción y recién en el lanzamiento (G5). En staging no se define: todas las páginas piden no ser indexadas |
 
 La lista completa está en [bootstrap.md](bootstrap.md). Sin `NODE_ENV`, la API se comporta como en producción.

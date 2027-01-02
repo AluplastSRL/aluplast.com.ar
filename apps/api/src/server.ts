@@ -30,6 +30,10 @@ if (config.isProduction && config.clientIpHeader === null) {
     });
 }
 
+if (config.isProduction && config.siteKey === null) {
+    logger.warn({ message: 'SITE_KEY is not set: all the visits of a site share one limit' });
+}
+
 // In production the emails stay pending until the provider is connected: none is lost.
 const worker = config.isProduction
     ? null
