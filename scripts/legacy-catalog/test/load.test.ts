@@ -17,6 +17,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { readType } from '../src/load/files.ts';
 import { createLoadPlan, readManifests } from '../src/load/index.ts';
+import { readOpeningLines } from '../src/load/opening-choices.ts';
 import { readOpening } from '../src/load/openings.ts';
 import { parseDate } from '../src/load/plan-content.ts';
 import { parseTarget } from '../src/load/target.ts';
@@ -178,5 +179,34 @@ describe('readOpening', () => {
         expect(read('Ventana Corrediza', 'ventanas')).toBe('Corrediza');
         expect(read('Puerta Balcón', 'puertas')).toBeNull();
         expect(read('Línea 7100 - Puerta Rebatir', 'mamparas')).toBeNull();
+    });
+});
+
+describe('choices of a door or window', () => {
+    const find = (slug: string) => catalog.products.find((product) => product.slug === slug);
+
+    it('reads its lines from the features that name them', () => {
+        expect(find('ventana-corrediza')?.lineSlugs).toEqual(['gamma', 'monaco', 'mediterranea']);
+        // This one is published only in two, and one of them has no performance.
+        expect(find('puerta-plegadiza')?.lineSlugs).toEqual(['gamma', 'herrero']);
+        expect(find('puerta-plegadiza')?.finishSlugs).toHaveLength(16);
+        expect(find('puerta-plegadiza')?.isCombination).toBe(false);
+    });
+
+    it('offers the three with a performance when nothing names them', () => {
+        const product = { categories: ['ventanas'], features: [], options: [] };
+
+        expect(readOpeningLines(product)).toEqual(['gamma', 'monaco', 'mediterranea']);
+        expect(readOpeningLines({ ...product, categories: ['mamparas'] })).toEqual([]);
+    });
+
+    it('leaves the other products as they were published', () => {
+        const others = catalog.products.filter(
+            ({ categorySlugs }) =>
+                !['aberturas', 'puertas', 'ventanas'].some((slug) => categorySlugs.includes(slug))
+        );
+
+        expect(others.every(({ lineSlugs }) => lineSlugs.length <= 1)).toBe(true);
+        expect(others.every(({ finishSlugs }) => finishSlugs.length <= 2)).toBe(true);
     });
 });

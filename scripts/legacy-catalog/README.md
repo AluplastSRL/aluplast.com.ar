@@ -47,6 +47,7 @@ pnpm legacy:load --api https://api.staging.ejemplo.com
 - **Repetir:** agrega lo que falta, incluidas las fotos que antes fallaron y la descripción de las que no la tienen. No cambia los textos editados en el panel ni devuelve lo que está archivado o en la papelera.
 - **Descripción de las fotos:** el sitio anterior no la publica. Se usa el nombre de lo que muestran, para reemplazarla después por una mejor.
 - **Sitios de líneas y colores:** según dónde los publica el sitio anterior. Solo se asignan al crearlos.
+- **Líneas y colores de puertas y ventanas** (`opening-choices.ts`): las líneas se leen de lo publicado en cada producto. Si no nombra ninguna, se suponen Gamma, Mónaco y Mediterránea. Los 16 colores de estructura van en todas. Es un supuesto a confirmar (`docs/36`). Una puerta o ventana ya cargada sin colores ni combinaciones se completa, también si alguien se los quitó a propósito. Si tiene algún color, o una línea que no es de las previstas, no se toca.
 - **Cuidado con los borradores:** una carga interrumpida los deja a medias, así que la siguiente publica los que tengan la misma dirección que algo del sitio anterior. Para ocultar algo, archivarlo.
 - **Galerías vacías:** si a algo se le quitan todas las imágenes, la próxima corrida las vuelve a poner.
 - **Base:** conviene una sin los datos ficticios de `pnpm db:seed`, para no mezclarlos.
