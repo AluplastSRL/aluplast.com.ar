@@ -1,5 +1,19 @@
 # Progreso
 
+## 02/01/2027: ficha de producto nueva (S11)
+
+- El responsable aprobó el boceto y se pasó al sitio. Cómo funciona, en `docs/sitios/README.md`.
+- **Fotos** con flechas, miniaturas y pantalla completa. **Línea y color** con sus muestras: al elegir un color, su muestra aparece entre las fotos.
+- **Modelos** en una escala de anchos: se escribe el ancho del espacio y se marcan los que entran.
+- **Muebles:** estructura y tela se eligen por separado y llevan al producto que las tiene. No se fusionó ninguno. Ya no piden medidas.
+- **Barra fija** para agregar al pedido cuando el formulario no está a la vista.
+- **Datos de prueba, a confirmar por Aluplast** (`docs/36`): los 16 colores en las 14 puertas y ventanas, y las tres líneas en Puerta Pivotante. Las líneas de las otras 13 salen de lo publicado.
+- **API y base:** sin cambios ni migraciones.
+- **Revisión independiente:** doce hallazgos, corregidos. Los principales: al cambiar de tela y agregar enseguida, el pedido podía llevar el mueble anterior; una combinación sin línea ofrecía colores que el pedido rechazaba; y la comparación de modelos podía ocultar medidas y notas.
+- **Evidencia:** lint, controles, tipos, unitarias, build, integración (181 pruebas) y 50 pruebas de navegador aprobadas. La imagen de Docker del sitio se construye. Vista de 320 a 1440 px, y sin JavaScript.
+- **Sin verificar:** Firefox, Safari, teléfonos reales y lector de pantalla.
+- **Por decidir:** el boceto muestra cada color también en un perfil y en una casa. Para eso hacen falta dos fotos nuevas por color en la base y en el panel.
+
 ## 02/01/2027: catálogo nuevo (S10)
 
 - El responsable aprobó el boceto y se pasó al sitio. Cómo funciona, en `docs/sitios/README.md`.

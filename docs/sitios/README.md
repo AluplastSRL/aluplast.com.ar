@@ -52,7 +52,13 @@ Una librería que usa el servidor va en `dependencies`, no en `devDependencies`:
 
 ## Ficha de producto
 - Se muestra lo que está cargado: fotos, línea, color y tela, combinaciones, ficha técnica, modelos, medidas y ventajas. Lo demás no aparece.
-- Al elegir una línea quedan solo sus fotos y sus colores, más los comunes a todas. Lo elegido se escribe en el mensaje de WhatsApp.
+- **Partes:** cada bloque es un componente de `components/product/`. `product-view` envuelve la página y reparte el trabajo entre las clases de `scripts/product-*.ts`: galería, opciones, modelos y pares.
+- Al elegir una línea quedan solo sus fotos y sus colores, más los comunes a todas. Al elegir un color, su muestra se suma a las fotos. Lo elegido se escribe en el mensaje de WhatsApp.
+- **Textos:** la primera frase de la descripción va bajo el nombre, la segunda destacada y el resto debajo (`lib/product-text.ts`). Si separar el texto perdiera un enlace o una lista, queda entero. Una ventaja que solo nombra una línea del producto no se repite.
+- **Modelos** (`lib/product-models.ts`): si todos tienen un ancho con mínimo y máximo, se comparan en una escala y el visitante escribe el ancho de su espacio para ver cuáles entran. Si no, se listan con sus medidas.
+- **Medidas:** no se piden en la categoría `muebles`, salvo que el producto las exija (`acceptsMeasures`).
+- **Muebles que son el mismo en otro color** (`lib/product-combinations.ts`): siguen siendo productos separados. Se ofrecen juntos si comparten categoría y su única línea, y si cada uno tiene una estructura y una tela. Elegir otro par trae la página de ese producto sin recargar. Un par que no existe se puede consultar, no agregar.
+- **Barras:** con el formulario fuera de la pantalla aparece una fija, arriba en la computadora y abajo en el celular.
 - La ruta usa la primera categoría del producto, que en el panel es la principal.
 - Sin productos relacionados en el panel, se ofrecen otros de la misma categoría.
 - Las notas de un modelo reemplazan a sus medidas si ya las dicen todas, con su nombre. Ante la duda se ven las dos.
