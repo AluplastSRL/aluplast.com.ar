@@ -18,7 +18,7 @@ const groups = groupFinishes({ finishes }).map((group) => {
 
 {
     lines.length === 1 && (
-        <p class="text-large">
+        <p class="text-large" data-fixed="line" data-id={lines[0]?.id} data-name={lines[0]?.name}>
             <strong class="font-title">Línea:</strong> {lines[0]?.name}
             {lines[0]?.tier && ` (${TIER_NAMES[lines[0].tier].toLowerCase()})`}
         </p>
@@ -51,11 +51,18 @@ const groups = groupFinishes({ finishes }).map((group) => {
 }
 {
     groups.map(({ kind, title, series, only }) => only ? (
-        <p class="text-large">
+        <p
+            class="text-large"
+            data-fixed="finish"
+            data-kind={kind}
+            data-id={only.finish.id}
+            data-name={only.finish.name}
+            data-lines={only.lineIds?.join(' ')}
+        >
             <strong class="font-title">{title}:</strong> {only.finish.name}
         </p>
     ) : (
-        <fieldset class="min-w-0" data-choice={title}>
+        <fieldset class="min-w-0" data-choice={title} data-kind={kind}>
             <legend class="pb-2.5 text-large">
                 <strong class="font-title">{title}:</strong>{' '}
                 <span data-chosen>{kind === 'fabric' ? 'elija una' : 'elija uno'}</span>

@@ -85,6 +85,30 @@
         background: var(--color-veil);
     }
 
+    /* Main action of a form, with the look of the red link. */
+    .main-button {
+        min-height: 3.5rem;
+        padding-inline: 1.25rem;
+        border-radius: var(--radius-pill);
+        background: var(--color-action);
+        color: var(--color-on-action);
+        font-weight: var(--font-weight-strong);
+    }
+
+    .field {
+        display: block;
+        width: 100%;
+        border: 1px solid var(--color-navy-field);
+        border-radius: var(--radius-thumb);
+        background: var(--color-surface);
+        font-size: var(--text-body);
+    }
+
+    .field[aria-invalid="true"] {
+        border-color: var(--color-action);
+        box-shadow: inset 0 0 0 1px var(--color-action);
+    }
+
     /* Line that grows under a link. */
     .underlined {
         background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 2px no-repeat;

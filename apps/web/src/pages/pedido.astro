@@ -1,0 +1,142 @@
+---
+import { PAGE_SEGMENTS } from '@repo/schemas';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import Icon from '../components/Icon.astro';
+import Form from '../components/order/Form.astro';
+import Line from '../components/order/Line.astro';
+import Page from '../layouts/Page.astro';
+import { whatsappHref } from '../lib/contact.ts';
+import { getSiteUrls } from '../lib/env.ts';
+import { PATHS } from '../lib/navigation.ts';
+import { loadSite } from '../lib/site.ts';
+
+const site = await loadSite();
+const whatsapp = site.contents.contact?.whatsapp;
+const messages = site.contents.order_messages;
+const steps = [
+    ['products', '1. Productos'],
+    ['details', '2. Datos'],
+    ['sent', '3. Enviado']
+] as const;
+---
+
+<Page title="Mi pedido | Aluplast" description={null} {site}>
+    <order-page
+        data-endpoint={new URL('/api/v1/orders', getSiteUrls().apiUrl).href}
+        data-products={`/${PAGE_SEGMENTS.product}/`}
+        class="page-width block pt-3 pb-section"
+    >
+        <Breadcrumbs current="Mi pedido" />
+        <h1 class="mt-4.5 text-statement leading-none font-title tracking-tight">Mi pedido</h1>
+        {messages?.introduction && <p class="mt-3 max-w-[60ch] text-large">{messages.introduction}</p>}
+        <noscript>
+            <p class="mt-6 max-w-[50ch] text-large">
+                Para armar un pedido, su navegador tiene que permitir JavaScript. También puede
+                consultar{' '}
+                {whatsapp ? (
+                    <a href={whatsappHref({ phone: whatsapp })} class="underline">por WhatsApp</a>
+                ) : (
+                    <a href={PATHS.contact} class="underline">con nosotros</a>
+                )}.
+            </p>
+        </noscript>
+        <div class="order">
+            <ol class="my-7 flex flex-wrap gap-2.5">
+                {
+                    steps.map(([step, name]) => (
+                        <li
+                            data-mark={step}
+                            class="rounded-pill bg-surface px-5 py-2 text-label font-strong aria-[current]:bg-accent aria-[current]:text-on-dark"
+                        >
+                            {name}
+                        </li>
+                    ))
+                }
+            </ol>
+            <p role="status" class="sr-only"></p>
+            <div class="grid grid-cols-1 items-start gap-[clamp(1.5rem,4vw,4rem)] lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <div>
+                    <section data-step="products">
+                        <h2 tabindex="-1" class="text-card font-title outline-none">Productos</h2>
+                        <ul data-lines></ul>
+                        <template><Line /></template>
+                        <p data-empty hidden class="mt-3 text-large text-muted">
+                            Su pedido está vacío. Elija un producto del catálogo y agréguelo para pedir
+                            su presupuesto.
+                        </p>
+                        <div class="mt-7 flex">
+                            <ButtonLink href={PATHS.catalog} look="outline">
+                                Agregar un producto
+                            </ButtonLink>
+                        </div>
+                    </section>
+                    <section data-step="details" hidden>
+                        <h2 tabindex="-1" class="text-card font-title outline-none">Sus datos</h2>
+                        <Form />
+                    </section>
+                    <section data-step="sent" hidden class="flex flex-col items-start gap-4">
+                        <h2 tabindex="-1" class="text-section font-title outline-none">
+                            Pedido enviado
+                        </h2>
+                        <p class="text-large">
+                            Su número de pedido es <strong data-reference class="font-title"></strong>.
+                            Guárdelo para hablar con nosotros.
+                        </p>
+                        <p class="text-large">
+                            {messages?.confirmation ?? 'Un asesor lo contactará con el presupuesto.'}
+                        </p>
+                        {
+                            whatsapp && (
+                                <ButtonLink href={whatsappHref({ phone: whatsapp })} look="outline">
+                                    <Icon name="whatsapp" />
+                                    Escribir por WhatsApp
+                                </ButtonLink>
+                            )
+                        }
+                    </section>
+                </div>
+                <aside
+                    data-summary
+                    hidden
+                    aria-label="Resumen"
+                    class="on-dark flex flex-col gap-4 rounded-card bg-navy p-7 text-on-dark lg:sticky lg:top-28"
+                >
+                    <h2 class="text-card font-title">Resumen</h2>
+                    <dl class="flex justify-between border-y border-navy-line py-3">
+                        <dt>Unidades</dt>
+                        <dd data-units class="font-title"></dd>
+                    </dl>
+                    <p data-problem role="alert" class="font-strong empty:hidden"></p>
+                    <button type="button" data-next class="main-button">Continuar con sus datos</button>
+                    <button form="datos" data-send hidden class="main-button">Enviar el pedido</button>
+                    <button type="button" data-back hidden class="min-h-11 font-strong underline">
+                        Volver a los productos
+                    </button>
+                    <p class="text-label text-navy-muted">
+                        Un asesor prepara el presupuesto. No se realiza ningún pago en el sitio.
+                    </p>
+                </aside>
+            </div>
+        </div>
+    </order-page>
+</Page>
+
+<style>
+    order-page:not([data-ready]) .order {
+        display: none;
+    }
+
+    order-page[aria-busy="true"] [data-send] {
+        opacity: 0.6;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+</style>
+
+<script>
+    import { defineOrderPage } from '../scripts/order-page.ts';
+    defineOrderPage();
+</script>
